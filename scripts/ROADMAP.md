@@ -1,0 +1,353 @@
+# Savah Roadmap: Build Visible, Catch Errors Early
+
+> Rule of this roadmap: **every step ends with something you can see or run**, and **every step has a check that catches errors before the next step begins**.
+> Durations are rough estimates for a solo developer. Adjust freely; the order matters more than the dates.
+
+---
+
+## Starting point
+
+Phase 0 begins from **Savah v0.0.0-base** (see `Savah-v0.0.0-base.zip`), which already builds an engine for phone control. So Phase 0 is
+"get the base building and running on your phone, then add the quality gates and Dev Console"; Phases 1 and 4 wrap and extend the existing engine
+instead of writing it from scratch. The ADB setup scripts are in the project's `scripts/` folder.
+
+---
+
+## How to use this roadmap
+
+Each step has three parts:
+
+- **Build**: what to make
+- **See it**: the visible result that proves it works
+- **Catch errors**: the specific check that must pass before moving on
+
+If "Catch errors" fails, fix it before continuing. Never stack new work on an unverified step.
+
+---
+
+## Permanent Error-Catching Toolkit (set up in Phase 0, used forever)
+
+| Tool | Catches |
+|---|---|
+| Android Lint + detekt + ktlint | Code smells, bugs, style drift |
+| Unit tests (JUnit) | Logic errors in validator, router, tools |
+| StrictMode (debug builds) | Main-thread disk/network, leaks |
+| LeakCanary | Memory leaks |
+| In-app **Dev Console** | Live action log, latency, last errors, privilege status |
+| Crash/exception log saved to file | Errors that happen when you are not watching |
+| `FakeBrain` scenario tests | Whole task flows without any AI |
+| Action-log replay | Reproduces bugs exactly |
+| Benchmark script | Speed regressions |
+| Git: one commit per working step | Easy rollback when something breaks |
+
+---
+
+## Phase 0: Foundation (Days 1-2)
+
+**Goal: a running app on your phone on day one.**
+
+### Step 0.1: Project skeleton (Day 1)
+- **Build**: open the Savah v0.0.0-base project in Android Studio, build it, install it on your phone.
+- **See it**: the app opens to its home screen; About shows "Savah", version 0.0.0-base, device model and Android version.
+- **Catch errors**: clean build from scratch succeeds; app launches without crashes.
+
+### Step 0.2: Quality gates (Day 1)
+- **Build**: add Lint, detekt, ktlint, StrictMode (debug), LeakCanary, and a script that runs them all.
+- **See it**: one command prints a pass/fail report.
+- **Catch errors**: the script fails if you deliberately add a bad line (prove the gate works).
+
+### Step 0.3: Dev Console screen (Day 1)
+- **Build**: a screen with a scrolling log view and a button "Add test log line".
+- **See it**: log lines appear live and survive rotation.
+- **Catch errors**: unhandled exceptions are caught and shown in this console and written to a file.
+
+### Step 0.4: ADB setup script (Day 2)
+- **Build**: run `scripts/setup_adb.ps1` (or `scripts/setup_adb.sh`), which grants the Tier 1 permissions from the spec and prints which succeeded or failed. Add the matching service classes to the manifest first (see spec section 1b).
+- **See it**: a **Privilege Status** screen in the app showing green/red for each permission.
+- **Catch errors**: run the script twice (must be safe to repeat); revoke one permission manually and confirm the app shows red.
+
+**Phase 0 done when**: the app runs, you see privilege status, quality gates run, and the Dev Console shows errors.
+
+---
+
+## Phase 1: Action Engine (Days 3-6)
+
+**Goal: the heart of the app (tools, validation, logging) working with no AI at all.**
+
+### Step 1.1: Tool contract (Day 3)
+- **Build**: `Tool` interface, schema definition, registry, risk levels.
+- **See it**: Dev Console lists all registered tools and their schemas.
+- **Catch errors**: unit tests reject unknown tools and bad arguments.
+
+### Step 1.2: First real tool, `open_app` (Day 3)
+- **Build**: launch any installed app by name or package.
+- **See it**: type "Chrome" into a debug box and tap Run; Chrome opens.
+- **Catch errors**: unknown app name returns a clear error (not a crash); measure launch time and print it.
+
+### Step 1.3: Validator + risk gate (Day 4)
+- **Build**: validation pipeline, `low/medium/high` risk, confirmation dialog for high risk.
+- **See it**: a test "dangerous" tool shows a confirmation popup.
+- **Catch errors**: tests prove high-risk actions can never execute without confirmation.
+
+### Step 1.4: Executor + verifier (Day 5)
+- **Build**: runs actions with timeout and retry, then checks the expected outcome (e.g., foreground app changed).
+- **See it**: log shows `proposed -> approved -> executed -> verified`.
+- **Catch errors**: simulate a failure; log shows `failed -> retried -> reported`.
+
+### Step 1.5: Action log + replay (Day 6)
+- **Build**: save every action to the database; add a replay button.
+- **See it**: Dev Console history list, with a "replay" button per entry.
+- **Catch errors**: replaying a log produces the same results (or clearly shows differences).
+
+**Phase 1 done when**: you can run actions by hand, see the full pipeline in the log, and tests cover validation.
+
+---
+
+## Phase 2: Local Data (Days 7-12)
+
+**Goal: the useful parts (tasks, notes, calendar, reminders) work offline.**
+
+### Step 2.1: Database + migrations (Day 7)
+- **Build**: Room database for tasks, notes, reminders.
+- **See it**: add and list tasks in a simple screen.
+- **Catch errors**: migration test (change schema, confirm old data survives).
+
+### Step 2.2: Task and note tools (Day 8)
+- **Build**: `create_task`, `update_task`, `create_note`, `search_notes` as registered tools.
+- **See it**: run them from the debug box; data appears on the screens.
+- **Catch errors**: unit tests for edge cases (empty title, past due date, duplicate).
+
+### Step 2.3: Reminders and alarms (Days 9-10)
+- **Build**: exact alarms and notifications for reminders.
+- **See it**: create a reminder for 1 minute from now; notification fires.
+- **Catch errors**: reboot the phone and confirm reminders are restored; test with battery saver on.
+
+### Step 2.4: Calendar (Day 11)
+- **Build**: read/write the system calendar, `create_event`.
+- **See it**: event created by the app appears in the phone's calendar app.
+- **Catch errors**: handle permission denied and missing calendar gracefully.
+
+### Step 2.5: Daily plan view (Day 12)
+- **Build**: one screen merging today's tasks, events, reminders.
+- **See it**: a clean "Today" screen.
+- **Catch errors**: test with empty day, overloaded day, overlapping events.
+
+**Phase 2 done when**: all productivity features work offline and survive reboot.
+
+---
+
+## Phase 3: Privilege Layer (Days 13-18)
+
+**Goal: unlock the strong capabilities, safely.**
+
+### Step 3.1: Privilege manager (Day 13)
+- **Build**: detects tiers 0-4 and each capability's best mechanism.
+- **See it**: Privilege Status screen with live tier info.
+- **Catch errors**: unit tests with mocked tier availability; confirm fallback order.
+
+### Step 3.2: Accessibility Service (Days 14-15)
+- **Build**: service enabled automatically via `WRITE_SECURE_SETTINGS`; `read_screen` returns a structured tree.
+- **See it**: open any app, press "Read screen" and see the element tree in the console.
+- **Catch errors**: test on 3+ different apps (including one with a weak tree); confirm service reconnects after being killed.
+
+### Step 3.3: Shizuku integration (Days 16-17)
+- **Build**: connect to Shizuku; run safe commands (`input`, `am start`, `settings get`).
+- **See it**: a console panel showing command output.
+- **Catch errors**: handle Shizuku not running; confirm fallback to Accessibility.
+
+### Step 3.4: Device Owner (Day 18, optional, do this on a spare or reset phone first)
+- **Build**: admin receiver, a few safe policies (e.g., suspend/unsuspend a harmless app).
+- **See it**: suspend a test app, then restore it.
+- **Catch errors**: **test the removal path first**: confirm you can remove admin via ADB before trusting it on your main device.
+
+**Phase 3 done when**: the app knows which privileges it has and can use the best one with a safe fallback.
+
+---
+
+## Phase 4: Phone Control (Days 19-25)
+
+**Goal: reliable screen and app control, still with no AI.**
+
+### Step 4.1: Screen tools (Days 19-20)
+- **Build**: `find_element`, `tap`, `type_text`, `scroll`, `press_key`, `wait_for`.
+- **See it**: a scripted test that opens a settings screen and toggles a harmless switch.
+- **Catch errors**: run each tool 50 times and record success rate; failures show in the console.
+
+### Step 4.2: Observe-act-verify loop (Days 21-22)
+- **Build**: after each action, re-read the screen and verify the expected change.
+- **See it**: log shows the "before/after" for each step.
+- **Catch errors**: break the expected state on purpose; the loop must detect it and stop, not continue blindly.
+
+### Step 4.3: Fallback vision (Days 23-24)
+- **Build**: screenshot + on-device OCR when the accessibility tree is empty.
+- **See it**: read text from an app that hides its tree.
+- **Catch errors**: compare OCR result against known text; record accuracy.
+
+### Step 4.4: Scripted scenarios (Day 25)
+- **Build**: 10 "golden scenarios" (e.g., open app, search, toggle setting, read notification) as automated tests.
+- **See it**: one button runs all scenarios and shows a pass/fail table.
+- **Catch errors**: this table becomes your regression suite for the rest of the project.
+
+**Phase 4 done when**: scenarios pass reliably (target above 95%) without any AI involved.
+
+---
+
+## Phase 5: Voice and Fast Path (Days 26-31)
+
+**Goal: speak a command and see it happen quickly.**
+
+### Step 5.1: Rule-based router (Days 26-27)
+- **Build**: pattern matching for common commands ("open X", "remind me to X at Y", "add task X").
+- **See it**: type a sentence, see the matched tool and arguments instantly.
+- **Catch errors**: test table of 50 phrases (including typos and variations); track match accuracy.
+
+### Step 5.2: Speech-to-text (Days 28-29)
+- **Build**: offline speech with Vosk first (switch to Whisper later if accuracy is not enough).
+- **See it**: press mic, speak, see the transcript.
+- **Catch errors**: test in quiet and noisy rooms; record word accuracy and latency.
+
+### Step 5.3: Voice to action (Day 30)
+- **Build**: transcript -> router -> validator -> executor.
+- **See it**: say "open Chrome"; Chrome opens.
+- **Catch errors**: measure end-to-end time (target: fast path under 100 ms after transcript).
+
+### Step 5.4: Spoken feedback (Day 31)
+- **Build**: text-to-speech confirmations and questions.
+- **See it**: the app says what it did.
+- **Catch errors**: make sure it never speaks over itself or loops.
+
+**Phase 5 done when**: you can control the phone by voice for basic commands, fully offline.
+
+---
+
+## Phase 6: The AI Brain (Days 32-40)
+
+**Goal: add the local model without making anything slower or less safe.**
+
+### Step 6.1: Brain interface + FakeBrain (Day 32)
+- **Build**: `Brain` interface, `RuleBrain`, `FakeBrain`.
+- **See it**: pick the active brain from a dropdown in the console.
+- **Catch errors**: the same scenarios pass with `FakeBrain` and `RuleBrain` (proves the contract works).
+
+### Step 6.2: Model benchmark (Days 33-34)
+- **Build**: a simple benchmark screen that loads a model (start with Gemma 4 E2B via LiteRT-LM) and measures load time, first-token time, tokens/sec, RAM.
+- **See it**: a results table for each model you try.
+- **Catch errors**: **this decides your real targets.** If numbers are too slow, try a smaller model or GPU/NPU backend before building more.
+
+### Step 6.3: LocalLlmBrain (Days 35-37)
+- **Build**: prompt builder (tool list + state), strict JSON output, parser, one retry on bad output.
+- **See it**: type "open Chrome and search for weather" and watch the proposed actions in the console.
+- **Catch errors**: run 100 sample prompts; measure valid-JSON rate and correct-tool rate. Record it as your accuracy baseline.
+
+### Step 6.4: Agent loop (Days 38-39)
+- **Build**: multi-step loop with step budget, time budget, and verification after each action.
+- **See it**: a multi-step task completes with a readable step-by-step log.
+- **Catch errors**: test failure cases (app missing, element not found, model output nonsense); the loop must stop cleanly.
+
+### Step 6.5: Swap test (Day 40)
+- **Build**: add a second model adapter (e.g., E4B or another).
+- **See it**: switch models from the dropdown without changing any other code.
+- **Catch errors**: run the same 100 prompts on both and compare accuracy and speed.
+
+**Phase 6 done when**: the AI works behind the interface, is measurably accurate, and is truly swappable.
+
+---
+
+## Phase 7: Reliability and Strength (Days 41-48)
+
+**Goal: it keeps working when things go wrong.**
+
+### Step 7.1: Foreground service + watchdog (Days 41-42)
+- **Build**: stable background service; watchdog restarts brain, accessibility link, and listeners.
+- **See it**: kill components manually; watch them recover in the console.
+- **Catch errors**: leave it running overnight; check the log for gaps or crashes.
+
+### Step 7.2: Safe mode + kill switch (Day 43)
+- **Build**: crash-loop detection, drop to `RuleBrain`, persistent notification kill button.
+- **See it**: trigger repeated crashes on purpose; app enters safe mode.
+- **Catch errors**: confirm the kill switch stops an in-progress task within one second.
+
+### Step 7.3: Undo and dry-run (Days 44-45)
+- **Build**: undo for reversible tools; dry-run mode that shows planned actions without doing them.
+- **See it**: toggle dry-run and run a task; nothing changes but the plan is shown.
+- **Catch errors**: verify no tool performs side effects in dry-run (test every tool).
+
+### Step 7.4: Notifications + context (Days 46-47)
+- **Build**: notification listener, usage stats, filtered context for the Brain.
+- **See it**: a live feed of notifications and usage in the console.
+- **Catch errors**: make sure sensitive content is never logged where it should not be.
+
+### Step 7.5: Backup and export (Day 48)
+- **Build**: automatic database backup and manual export.
+- **See it**: a backup file appears; restore it on a fresh install.
+- **Catch errors**: restore test must reproduce all data.
+
+**Phase 7 done when**: failures are survivable, visible, and reversible.
+
+---
+
+## Phase 8: Speed and Hardening (Days 49-56)
+
+**Goal: measure, optimize, stress-test.**
+
+### Step 8.1: Benchmark suite (Days 49-50)
+- **Build**: automated measurements for every target in the spec.
+- **See it**: a report with numbers vs targets.
+- **Catch errors**: store each report; any regression against the last one is flagged.
+
+### Step 8.2: Optimize hot paths (Days 51-53)
+- **Build**: improve the slowest items (model warm-up, screen reads, DB queries, startup).
+- **See it**: before/after numbers.
+- **Catch errors**: golden scenarios still pass after every optimization.
+
+### Step 8.3: Battery and memory (Days 54-55)
+- **Build**: measure idle and active battery drain and RAM; tune background behavior.
+- **See it**: a 24-hour battery report.
+- **Catch errors**: no memory growth over a long run (LeakCanary and a soak test).
+
+### Step 8.4: Stress and chaos tests (Day 56)
+- **Build**: random interruptions (calls, rotation, low battery, app updates, kill the service).
+- **See it**: pass/fail table.
+- **Catch errors**: every failure becomes a new regression test.
+
+**Phase 8 done when**: the benchmark report meets your targets and a multi-day soak test is clean.
+
+---
+
+## Phase 9: Advanced Growth (ongoing)
+
+Pick from this list based on what you actually use:
+
+- Per-app profiles (known layouts for apps you use most)
+- Learned routines and proactive suggestions
+- Better speech (Whisper) and a wake word
+- Multimodal input (screen + camera) with a vision-capable model
+- Automation rules ("when X happens, do Y")
+- Plugin system for new tools
+- Optional remote brain for hard tasks, off by default
+
+---
+
+## Weekly Habit (keeps errors early)
+
+1. Run the full quality gate and golden scenarios every time you finish a step.
+2. Read the Dev Console error log once a day.
+3. Commit working steps only; tag each phase when it is done.
+4. Re-run the benchmark weekly after Phase 6.
+5. Update the spec when a decision changes.
+
+---
+
+## Summary Timeline
+
+| Phase | What you can show | Days |
+|---|---|---|
+| 0 Foundation | App + privilege status + dev console | 1-2 |
+| 1 Action Engine | Run and log actions manually | 3-6 |
+| 2 Local Data | Tasks, notes, reminders, calendar offline | 7-12 |
+| 3 Privilege Layer | Accessibility, Shizuku, admin tiers | 13-18 |
+| 4 Phone Control | Reliable scripted phone control | 19-25 |
+| 5 Voice | Speak a command, it runs | 26-31 |
+| 6 AI Brain | Local model drives the app, swappable | 32-40 |
+| 7 Reliability | Watchdog, safe mode, undo, backup | 41-48 |
+| 8 Hardening | Benchmarks, soak and chaos tests | 49-56 |

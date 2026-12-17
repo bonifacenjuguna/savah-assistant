@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The one big button of the "overlay is off" card. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#55FFFFFF">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="315" android:startColor="#FF6A9BFF" android:endColor="#FF3D6BFF" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+</ripple>
