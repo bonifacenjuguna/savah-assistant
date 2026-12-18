@@ -12,5 +12,6 @@
 | [SMART_ANALYSIS.md](SMART_ANALYSIS.md) | Conflict, logic, structure and dependency analysis; rule catalogue and how to add rules |
 | [FLOW_DEBUGGER.md](FLOW_DEBUGGER.md) | The flow debugger: breakpoints, watches, replay and path exploration |
 | [LOGIC.md](LOGIC.md), [TEMPLATES.md](TEMPLATES.md), [VARIABLES.md](VARIABLES.md) | Logic blocks, templates and variables |
+| [ROADMAP.md](ROADMAP.md), [PROJECT_SPEC.md](PROJECT_SPEC.md) | The plan: what Savah is, how it is built, and which step you are on |
 | [../NOTICES.md](../NOTICES.md) | Third-party components and their licences |
 | [../CHANGELOG.md](../CHANGELOG.md) | What changed in each version |

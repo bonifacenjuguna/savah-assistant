@@ -80,14 +80,14 @@ object SvxCodec {
 
     /** Reads, checks and parses a plain (not password-protected) package. Throws [BackupException] on any problem. */
     fun read(bytes: ByteArray): ParsedBackup {
-        if (bytes.size > MAX_FILE_BYTES) throw BackupException(BackupException.Code.TOO_LARGE, "This file is too large to be an Savah backup.")
+        if (bytes.size > MAX_FILE_BYTES) throw BackupException(BackupException.Code.TOO_LARGE, "This file is too large to be a Savah backup.")
         if (SvxCrypto.isEncrypted(bytes)) throw BackupException(BackupException.Code.NEEDS_PASSWORD, "This backup is protected with a password.")
         if (bytes.size < 4 || bytes[0] != 'P'.code.toByte() || bytes[1] != 'K'.code.toByte() || bytes[2].toInt() != 3 || bytes[3].toInt() != 4)
-            throw BackupException(BackupException.Code.NOT_A_BACKUP, "This is not an Savah backup file.")
+            throw BackupException(BackupException.Code.NOT_A_BACKUP, "This is not a Savah backup file.")
 
         val entries = unpack(bytes)
         val manifestBytes = entries["manifest.json"]
-            ?: throw BackupException(BackupException.Code.NOT_A_BACKUP, "This is not an Savah backup: it has no manifest.")
+            ?: throw BackupException(BackupException.Code.NOT_A_BACKUP, "This is not a Savah backup: it has no manifest.")
         val manifest = parseManifest(manifestBytes)
 
         // every listed file must exist and match its size and checksum; nothing unlisted may be present
@@ -149,7 +149,7 @@ object SvxCodec {
                         if (n < 0) break
                         size += n; total += n
                         if (size > MAX_ENTRY_BYTES || total > MAX_TOTAL_BYTES)
-                            throw BackupException(BackupException.Code.TOO_LARGE, "The backup expands to more data than Savah accepts.")
+                            throw BackupException(BackupException.Code.TOO_LARGE, "The backup expands to more data tha Savah accepts.")
                         buf.write(chunk, 0, n)
                     }
                     out[name] = buf.toByteArray()
@@ -164,7 +164,7 @@ object SvxCodec {
 
     private fun parseManifest(bytes: ByteArray): Manifest {
         val o = try { JSONObject(String(bytes, Charsets.UTF_8)) } catch (e: Exception) { throw BackupException(BackupException.Code.NOT_A_BACKUP, "The manifest of this file is not readable.") }
-        if (o.optString("format") != FORMAT) throw BackupException(BackupException.Code.NOT_A_BACKUP, "This is not an Savah backup file.")
+        if (o.optString("format") != FORMAT) throw BackupException(BackupException.Code.NOT_A_BACKUP, "This is not a Savah backup file.")
         val version = o.optInt("formatVersion", -1)
         if (version < 1) throw BackupException(BackupException.Code.INVALID, "The backup has no valid version.")
         if (version > FORMAT_VERSION)

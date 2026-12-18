@@ -389,7 +389,9 @@ class LogicTest {
         val started = System.nanoTime()
         val r = SafeRegex.fullMatch("(a+)+\$", "a".repeat(60) + "!")
         assertTrue("took too long", (System.nanoTime() - started) / 1_000_000 < 5_000)
-        assertNull(r)
+        // Newer JDKs (9+) solve this classic pattern quickly and answer false; older ones run out of budget and answer null.
+        // Either way it must finish fast and must never say true.
+        assertTrue("must be stopped (null) or quickly false, was $r", r == null || r == false)
         assertEquals(true, SafeRegex.fullMatch("a+", "aaa"))
         assertNull(SafeRegex.fullMatch("(", "x"))
         assertNotNull(SafeRegex.check("x".repeat(SafeRegex.MAX_PATTERN + 1)))

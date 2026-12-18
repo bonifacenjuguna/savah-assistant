@@ -151,7 +151,7 @@ object BackupManager {
                 val n = it.read(buf)
                 if (n < 0) break
                 total += n
-                if (total > SvxCodec.MAX_FILE_BYTES) throw BackupException(BackupException.Code.TOO_LARGE, "This file is too large to be an Savah backup.")
+                if (total > SvxCodec.MAX_FILE_BYTES) throw BackupException(BackupException.Code.TOO_LARGE, "This file is too large to be a Savah backup.")
                 out.write(buf, 0, n)
             }
             return out.toByteArray()

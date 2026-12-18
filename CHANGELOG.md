@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.0.1-beta.1
+
+First step on the roadmap (Phase 0, Steps 0.1 to 0.4). Version name is now `0.0.1-beta.1`, version code 2.
+
+- **Privilege Status** screen (Menu > Your data and safety, or Settings > Support): green or red for every privilege tier from the
+  spec (standard permissions, ADB grants, Accessibility, Shizuku, Device Owner). Re-reads Android every 1.5 seconds. Tap a red row to
+  copy its ADB command, or copy all fixes at once.
+- **Dev Console** screen (Menu > More, or Settings > Support): live view of the on-device app log, "Add test log line", a handled test
+  error, a confirmed test crash, copy, share and clear. Handled errors and crashes land in the same log.
+- **Quality gate**: `scripts/quality.ps1` and `scripts/quality.sh` run unit tests, Android Lint, the Python reference checks and a script
+  syntax check, and print one pass/fail table. `-SelfTest` / `--self-test` proves the gate fails on a bad line. Debug builds also get
+  StrictMode (logged once per problem, never crashes) and LeakCanary. detekt and ktlint come later (see `docs/ROADMAP.md`).
+- **ADB scripts rewritten** (`setup_adb.ps1` and `setup_adb.sh`, now equal in behaviour):
+  - fixed the PowerShell `":$cur:"` bug (`$cur:` was read as a scope-qualified variable) that broke `-EnableAccessibility`;
+  - grants every dangerous permission the app declares, plus `WRITE_SECURE_SETTINGS`, `READ_LOGS`, `DUMP`, the app-ops, notification
+    access, battery whitelist and (optionally) Accessibility;
+  - new **VERIFY** step reads every grant back from the phone instead of listing what the app declares, so a revoked permission shows as `[FAIL]`;
+  - new `-VerifyOnly` / `--verify-only` (changes nothing), `--serial`, clearer exit codes (0 good, 1 failed or not granted, 2 setup problem);
+  - failure detection no longer trips on harmless words in the output;
+  - Device Owner is detected by its component name, not by the word "Device Owner" appearing anywhere.
+- **Removed `INTERNET` from the merged manifest.** ML Kit merged it in even though the base removed it from the app's own manifest.
+  Savah is offline by design. Text recognition uses the bundled model and does not need it.
+- Fixed a test that did not compile in the base: `ScriptGenerationTest` passed the node list as the first argument of `FlowGraph`,
+  which is the version number. It now uses named arguments. (This stopped `gradlew test` and the quality gate.)
+- Fixed 7 failing unit tests that had never been run in the base (609 tests, 602 passed before):
+  - **Encrypted backups used the wrong header.** `SvxCrypto` wrote `AVXE` while the docs, the Python reference and the test files all say
+    `SVXE`. Fixed in the code (4 tests). No encrypted backup made by the base needs to be kept: none could be read back by the reference.
+  - **Script line numbers were always 0** in logs, traces and breakpoints: `EvaluatorException("")` never fills in its line number.
+    It now reads the line through `ScriptRuntime.constructError` (2 tests).
+  - The runaway-regex test assumed an old Java: newer Java answers `false` quickly instead of running out of budget. The test now
+    accepts both, and still fails if the answer is `true` or it takes too long (1 test).
+  - "an Savah backup" is now "a Savah backup" in messages.
+- Fixed the 12 Android Lint errors so the quality gate can pass (65 warnings remain and do not block):
+  - `OcrReader`: the Android 11+ screenshot code now lives in a function marked `@RequiresApi(30)`; behaviour is the same (4 errors).
+  - `SavahTiles`: the old `startActivityAndCollapse(Intent)` is only used below Android 14, so the lint rule is suppressed there (1 error).
+  - `remember { Repo.init(ctx) }` returned Unit in three screens; it now returns `true` (3 errors).
+  - Notification layouts keep `android:tint` because they are RemoteViews, which the system inflates and which do not support `app:tint`
+    (4 errors, marked `tools:ignore`).
+- Added `scripts/setup_python_checks.ps1` / `.sh` and `tools/requirements.txt`: checks Python, installs only the missing packages
+  (`cryptography`, `tzdata`; Python itself through winget on Windows), then runs the three reference checks.
+- Added `docs/ROADMAP.md` and `docs/PROJECT_SPEC.md` to the repository, with a progress table in the roadmap.
+- Tests: `PrivilegeReportTest` (counting, fix commands, report text, and a check that the scripts use the same package and component
+  names as the app).
+
 ## 0.0.0-base
 
 The starting point for Savah. A copy of the earlier automation app, renamed and trimmed.

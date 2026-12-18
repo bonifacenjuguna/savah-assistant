@@ -49,6 +49,7 @@ class MainActivity : FragmentActivity() {
     private val libraryVm: LibraryViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        if (savah.assistant.BuildConfig.DEBUG) DebugGates.installStrictMode()   // debug builds only, logs and never crashes
         installSplashScreen()   // must run before super.onCreate: hands over from the launch theme to Theme.Savah
         super.onCreate(savedInstanceState)
         Core.init(this)
@@ -122,6 +123,8 @@ enum class Dest(val title: String, val icon: ImageVector, val tab: Boolean) {
     INSPECTOR("UI Inspector", Icons.Outlined.Search, false),
     PERMISSIONS("Permission Centre", Icons.Outlined.Shield, false),
     NOTIFICATIONS("Notifications", Icons.Outlined.NotificationsActive, false),
+    PRIVILEGE("Privilege Status", Icons.Outlined.VerifiedUser, false),
+    CONSOLE("Dev Console", Icons.Outlined.Terminal, false),
     DEVELOPER("Developer", DevCodeIcon, false),
     SCHEDULES("Schedules", Icons.Outlined.Schedule, false),
     TEMPLATES("Templates", Icons.Outlined.AutoAwesomeMosaic, false),
@@ -340,6 +343,8 @@ fun SavahApp(vm: LibraryViewModel, requested: String?, consumed: () -> Unit) {
                     Dest.INSPECTOR -> InspectorScreen(back)
                     Dest.PERMISSIONS -> PermissionCentreScreen(toggle, requestPerm, back)
                     Dest.NOTIFICATIONS -> NotificationsScreen(requestPerm, back)
+                    Dest.PRIVILEGE -> PrivilegeStatusScreen(back)
+                    Dest.CONSOLE -> DevConsoleScreen(back)
                     Dest.DEVELOPER -> DeveloperScreen(back)
                     Dest.BACKUP -> BackupRestoreScreen(back)
                     Dest.SCHEDULES -> SchedulerScreen(back)

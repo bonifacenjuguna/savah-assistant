@@ -1,5 +1,6 @@
 package savah.assistant.tiles
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.graphics.drawable.Icon
 import android.os.Build
@@ -56,6 +57,8 @@ abstract class SavahTile : TileService() {
         if (isLocked && Core.store.appLockEnabled && Core.store.guardEntryPoints) unlockAndRun { launchCollapse(what) } else launchCollapse(what)
     }
 
+    // The Intent version of startActivityAndCollapse is only called below Android 14 (the else branch). Android 14+ uses the PendingIntent version.
+    @SuppressLint("StartActivityAndCollapseDeprecated")
     private fun launchCollapse(what: String) {
         val i = TileActionActivity.intent(this, what)
         if (Build.VERSION.SDK_INT >= 34) {

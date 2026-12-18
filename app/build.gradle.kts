@@ -35,8 +35,8 @@ android {
         applicationId = "savah.assistant"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.0.0-base"
+        versionCode = 2
+        versionName = "0.0.1-beta.1"
     }
 
     signingConfigs {
@@ -62,6 +62,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    // Step 0.2 quality gate: `scripts/quality.ps1` (or .sh) runs lint and the unit tests. Lint errors fail the build; warnings are
+    // only reported, so the existing code base does not block you. Tighten this later.
+    lint {
+        abortOnError = true
+        warningsAsErrors = false
+        checkReleaseBuilds = false
+        htmlReport = true
+        textReport = true
+    }
     buildFeatures { compose = true; buildConfig = true }
 }
 
@@ -89,4 +98,6 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
     debugImplementation("androidx.compose.ui:ui-tooling")
+    // Step 0.2 quality gate: reports leaked activities and objects in debug builds only (no code needed, it installs itself).
+    debugImplementation("com.squareup.leakcanary:leakcanary-android:2.14")
 }

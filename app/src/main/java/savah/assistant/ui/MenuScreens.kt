@@ -59,7 +59,7 @@ private fun NotificationsOverview(requestPerm: (Array<String>, (Boolean) -> Unit
     val mode = themeMode()
     val tick = rememberTick(1500)
     val allowed = remember(tick) { Permissions.notifications(ctx) }
-    remember { savah.assistant.notifrules.NotifRepo.init(ctx) }
+    remember { savah.assistant.notifrules.NotifRepo.init(ctx); true }   // runs once; returns true because remember must not return Unit
     val rules by savah.assistant.notifrules.NotifRepo.rules.collectAsStateWithLifecycle()
     val records by savah.assistant.notifrules.NotifRepo.records.collectAsStateWithLifecycle()
     val engine = remember(tick) { Core.status(ctx, Engine.NOTIFICATION) }

@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.graphics.Bitmap
 import android.os.Build
 import android.view.Display
+import androidx.annotation.RequiresApi
 import savah.assistant.core.Core
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -33,8 +34,13 @@ object OcrReader {
         return try { recognise(bmp)?.take(MAX_CHARS) } finally { bmp.recycle() }
     }
 
-    private suspend fun screenshot(service: AccessibilityService): Bitmap? = suspendCancellableCoroutine { cont ->
-        if (Build.VERSION.SDK_INT < 30) { cont.resume(null); return@suspendCancellableCoroutine }
+    private suspend fun screenshot(service: AccessibilityService): Bitmap? {
+        if (Build.VERSION.SDK_INT < 30) return null
+        return screenshotApi30(service)
+    }
+
+    @RequiresApi(30)
+    private suspend fun screenshotApi30(service: AccessibilityService): Bitmap? = suspendCancellableCoroutine { cont ->
         try {
             service.takeScreenshot(Display.DEFAULT_DISPLAY, executor, object : AccessibilityService.TakeScreenshotCallback {
                 override fun onSuccess(result: AccessibilityService.ScreenshotResult) {

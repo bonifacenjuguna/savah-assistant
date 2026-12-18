@@ -30,7 +30,7 @@ import savah.assistant.core.*
 import savah.assistant.storage.MediaItem
 
 fun appVersionName(ctx: android.content.Context): String =
-    runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "0.0.2"
+    runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "0.0.1-beta.1"
 
 // ======================================================================================================
 // Activity and History: the one place where everything that happened is listed
@@ -176,6 +176,10 @@ fun SettingsScreen(go: (Dest) -> Unit) {
                 ListRow("Keep Savah running", "Battery settings that stop flows from being cut off", Icons.Outlined.BatteryChargingFull, onClick = { go(Dest.RELIABILITY) })
                 RowDivider()
                 ListRow("Replay the tour", "A short walk through Savah", Icons.Outlined.Lightbulb, onClick = { TourNav.show() })
+                RowDivider()
+                ListRow("Privilege Status", "Green or red for every permission tier", Icons.Outlined.VerifiedUser, onClick = { go(Dest.PRIVILEGE) })
+                RowDivider()
+                ListRow("Dev Console", "Live log, test errors and crashes", Icons.Outlined.Terminal, onClick = { go(Dest.CONSOLE) })
                 RowDivider()
                 ListRow("Developer", "Crash report, diagnostics, event log", DevCodeIcon, onClick = { go(Dest.DEVELOPER) })
                 RowDivider()

@@ -182,9 +182,10 @@ class ScriptHost(
     }
 
     fun currentLine(): Int {
-        // Context.getSourcePositionFromStack is package-private in Rhino 1.7.15. A RhinoException
-        // captures the current script position when it is constructed, so read it from one.
-        return runCatching { EvaluatorException("").lineNumber() }.getOrDefault(0).coerceAtLeast(0)
+        // Context.getSourcePositionFromStack is package-private in Rhino 1.7.15. A plain EvaluatorException(String) does NOT
+        // fill in its line number (it stays 0), but ScriptRuntime.constructError(String, String) reads the current script
+        // position itself and builds the error with it, so the line is read from that.
+        return runCatching { ScriptRuntime.constructError("Error", "").lineNumber() }.getOrDefault(0).coerceAtLeast(0)
     }
 
     private fun jsError(message: String): RuntimeException = ScriptRuntime.constructError("Error", message)

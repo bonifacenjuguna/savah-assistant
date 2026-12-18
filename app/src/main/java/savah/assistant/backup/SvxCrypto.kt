@@ -20,7 +20,7 @@ import javax.crypto.spec.SecretKeySpec
  * without the file failing to open. The plain package inside is the ZIP described in SvxCodec.
  */
 object SvxCrypto {
-    private val MAGIC = byteArrayOf('A'.code.toByte(), 'V'.code.toByte(), 'X'.code.toByte(), 'E'.code.toByte())
+    private val MAGIC = byteArrayOf('S'.code.toByte(), 'V'.code.toByte(), 'X'.code.toByte(), 'E'.code.toByte())
     const val VERSION = 1
     private const val KDF_PBKDF2_SHA256 = 1
     const val DEFAULT_ITERATIONS = 600_000

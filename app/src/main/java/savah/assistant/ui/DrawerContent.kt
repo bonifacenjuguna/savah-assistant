@@ -36,8 +36,8 @@ import savah.assistant.core.*
 private val menuGroups: List<Pair<String, List<Dest>>> = listOf(
     "Automate" to listOf(Dest.TEMPLATES, Dest.VARIABLES, Dest.SCRIPTS, Dest.SCHEDULES, Dest.NOTIFICATIONS, Dest.ANALYSIS),
     "Capture and inspect" to listOf(Dest.CAPTURE, Dest.INSPECTOR, Dest.ACTIVITY),
-    "Your data and safety" to listOf(Dest.PERMISSIONS, Dest.BACKUP),
-    "More" to listOf(Dest.DEVELOPER, Dest.HELP)
+    "Your data and safety" to listOf(Dest.PERMISSIONS, Dest.PRIVILEGE, Dest.BACKUP),
+    "More" to listOf(Dest.DEVELOPER, Dest.CONSOLE, Dest.HELP)
 )
 
 /** Side menu: compact, logo and version on top, About last as a button. */

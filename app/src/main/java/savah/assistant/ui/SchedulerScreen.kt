@@ -82,7 +82,7 @@ private fun zoneName(id: ZoneId) = id.getDisplayName(TextStyle.FULL, Locale.getD
 fun SchedulerScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val mode = themeMode()
-    remember { ScheduleRepo.init(ctx) }
+    remember { ScheduleRepo.init(ctx); true }   // runs once; returns true because remember must not return Unit
     val schedules by ScheduleRepo.schedules.collectAsStateWithLifecycle()
     val runs by ScheduleRepo.runs.collectAsStateWithLifecycle()
     val flows by Core.workflows.collectAsStateWithLifecycle()

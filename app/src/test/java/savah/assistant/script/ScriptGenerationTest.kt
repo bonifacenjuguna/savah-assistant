@@ -103,7 +103,7 @@ class ScriptGenerationTest {
     }
 
     @Test fun `a flow with nothing connected still gives a valid script`() {
-        val g = FlowToScript.generate(Workflow("x", "Empty", graph = FlowGraph(listOf(FlowNode("t", NodeKind.TRIGGER, 0f, 0f)), emptyList())))
+        val g = FlowToScript.generate(Workflow("x", "Empty", graph = FlowGraph(nodes = listOf(FlowNode("t", NodeKind.TRIGGER, 0f, 0f)), edges = emptyList())))
         assertNull(ScriptEngine.syntax(g.source))
     }
 

@@ -2,7 +2,7 @@
 
 An advanced on-device phone-control assistant for Android. Personal use, sideloaded, works offline.
 
-**Version 0.0.0-base.** This is the base the assistant will be built on: a working automation engine (flows, triggers,
+**Version 0.0.1-beta.1** (started from 0.0.0-base). The base the assistant is built on: a working automation engine (flows, triggers,
 scheduler, notification rules, scripts, overlay, capture, backups, app lock) with its website, accounts and updater removed.
 
 - Package and application ID: `savah.assistant`
@@ -25,7 +25,19 @@ scripts/setup_adb.ps1 -EnableAccessibility     # Windows PowerShell
 scripts/setup_adb.sh --enable-accessibility    # macOS / Linux / Git Bash
 ```
 
-It grants the special permissions and prints `[ OK ]` or `[FAIL]` for each. Run it again any time; it is safe to repeat.
+It grants the special permissions, then **reads each one back** from the phone and prints `[ OK ]` or `[FAIL]`. Run it again any time; it is
+safe to repeat. `-VerifyOnly` / `--verify-only` changes nothing and only reports. The same result is shown in the app under
+Menu > Your data and safety > **Privilege Status**. If PowerShell refuses to run the file: `Set-ExecutionPolicy -Scope Process Bypass`.
+
+## Quality gate
+
+```
+scripts/quality.ps1              # Windows: unit tests, Android Lint, reference checks, script syntax, one pass/fail table
+scripts/quality.sh               # macOS / Linux / Git Bash
+scripts/quality.ps1 -SelfTest    # proves the gate fails when it should (adds a bad line, expects failure, removes it)
+```
+
+Debug builds also run StrictMode (problems are written once to the log) and LeakCanary. Open **Menu > More > Dev Console** to watch the log live.
 
 ## Layout
 
@@ -34,7 +46,7 @@ It grants the special permissions and prints `[ OK ]` or `[FAIL]` for each. Run 
 | `app/src/main/java/savah/assistant/` | The app: `accessibility`, `automation`, `overlay`, `capture`, `schedule`, `notifrules`, `script`, `vars`, `logic`, `debug`, `aai` (Smart Analysis), `backup`, `security`, `ui` and more |
 | `docs/` | How each part works |
 | `tools/` | Reference implementations that cross-check the backup, schedule and notification-rule logic |
-| `scripts/` | ADB setup scripts |
+| `scripts/` | ADB setup (`setup_adb.*`) and the quality gate (`quality.*`) |
 | `branding/` | Logo files |
 
 See [CHANGELOG.md](CHANGELOG.md), [NOTICES.md](NOTICES.md) and [docs/README.md](docs/README.md).

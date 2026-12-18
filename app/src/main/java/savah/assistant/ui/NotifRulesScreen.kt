@@ -78,7 +78,7 @@ private fun cooldownText(s: Int) = when { s < 60 -> "$s seconds"; s < 3600 -> "$
 fun NotifRulesPane(history: Boolean) {
     val ctx = LocalContext.current
     val mode = themeMode()
-    remember { NotifRepo.init(ctx) }
+    remember { NotifRepo.init(ctx); true }   // runs once; returns true because remember must not return Unit
     val rules by NotifRepo.rules.collectAsStateWithLifecycle()
     val records by NotifRepo.records.collectAsStateWithLifecycle()
     val samples by NotifRepo.samples.collectAsStateWithLifecycle()
