@@ -2,7 +2,7 @@
 
 An advanced on-device phone-control assistant for Android. Personal use, sideloaded, works offline.
 
-**Version 0.0.1-beta.1** (started from 0.0.0-base). The base the assistant is built on: a working automation engine (flows, triggers,
+**Version 0.0.1-beta.2** (started from 0.0.0-base). Step 1.1 is in: a tool contract (registry, schemas, risk levels, argument checks). The base the assistant is built on: a working automation engine (flows, triggers,
 scheduler, notification rules, scripts, overlay, capture, backups, app lock) with its website, accounts and updater removed.
 
 - Package and application ID: `savah.assistant`
@@ -13,7 +13,7 @@ scheduler, notification rules, scripts, overlay, capture, backups, app lock) wit
 1. Open the folder in Android Studio (or create `local.properties` with `sdk.dir=...`).
 2. Run `./gradlew assembleDebug` (Windows: `gradlew.bat assembleDebug`). The APK is in `app/build/outputs/apk/debug/`.
 3. Tests: `./gradlew test`. Reference checks (Python 3, plus `cryptography` for the backup one):
-   `python tools/backup-checks/run_checks.py`, `python tools/schedule-checks/run_checks.py`, `python tools/notif-checks/run_checks.py`.
+   `python tools/backup-checks/run_checks.py`, `python tools/schedule-checks/run_checks.py`, `python tools/notif-checks/run_checks.py`, `python tools/tool-checks/run_checks.py`.
 4. Release signing is optional; see the comment at the top of `app/build.gradle.kts`.
 
 ## Give it the extra permissions (ADB)

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.0.1-beta.2
+
+Step 1.1 (Phase 1, the tool contract) and a Dev Console fix. Version code 3. Built, waiting for your check on the phone.
+
+- **Tool contract** (new package `savah.assistant.tools`, described in `docs/TOOLS.md`): a `Tool` has a spec with named, typed arguments,
+  a risk level (low, medium, high), an expected outcome, a timeout, a retry count and an undo flag. A registry holds the tools, and one
+  validator checks every call before anything can run: unknown tool (with a "did you mean"), missing, extra, wrong-type, out-of-range,
+  not-allowed and too-long arguments, all reported at once. `"5"` is not a number and `"true"` is not a boolean. Only high-risk tools
+  need confirmation (the confirmation dialog itself is Step 1.3). Nothing runs a tool from the screen yet.
+- **Four built-in tools**: `echo` (low), `get_time` (low), `log_note` (medium) and `test_dangerous` (high, does nothing).
+  Real phone tools start with `open_app` in Step 1.2.
+- **Tools screen** (Dev Console > Registered tools, or `--es screen tools`): every tool with a coloured risk chip, tap one to see its
+  JSON schema, copy one or all schemas, and a "Check a call" box that validates pasted JSON and says what would happen. It only checks.
+- **Dev Console lines are now coloured**: red for errors and their stack lines, amber for warnings, grey for debug, normal for info,
+  the time stamp dimmed. Colours follow the theme (light and AMOLED). New button "All levels" writes one line of each level so you can see it.
+- Docs and tests: `tools/tool-checks` (6 checks: tool names, every tool registered, risk set, `docs/TOOLS.md` matches the code, no real
+  high-risk tool before the confirmation gate); unit tests `ToolContractTest`, `BuiltInToolsTest` and `LogLinesTest`; smoke test
+  taps #13 to #16.
+
 ## 0.0.1-beta.1
 
 First step on the roadmap (Phase 0, Steps 0.1 to 0.4). Version name is now `0.0.1-beta.1`, version code 2.

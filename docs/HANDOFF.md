@@ -10,12 +10,24 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
-- **Current version: 0.0.1-beta.1** (versionCode 2). Phase 0 (Steps 0.1 to 0.4) is built and the quality gate passes.
-- Gate result at the last run (2026-12-18): 609 unit tests passed, Android Lint 0 errors (69 warnings reviewed, none blocking),
-  reference checks backup 18/18, schedule 43/43, notifications 45/45.
+- **Current version: 0.0.1-beta.2** (versionCode 3). Step 1.1 (tool contract) and the coloured Dev Console are **built, waiting for the owner's check**
+  (quality gate and phone taps #13 to #16 in `SMOKE_TEST.md`).
+- Last confirmed gate result (version 0.0.1-beta.1, owner said "all quality checks pass", 2026-12-18): 609 unit tests, Android Lint 0 errors,
+  backup 18/18, schedule 43/43, notifications 45/45. Beta.2 adds 3 test classes (about 55 tests) and `tools/tool-checks` (6 checks): the owner
+  has not sent the new table yet.
 - ADB setup on the owner's phone (Android 13): 24 actions ok, 0 failed, 20 verified ok.
-- **Next step: Step 1.1, the tool contract** (see `ROADMAP.md`).
-- Still open from Phase 0: detekt and ktlint (Step 0.2), and the on-device checks in `SMOKE_TEST.md` that the owner has not confirmed yet.
+- **Next step: Step 1.2, `open_app`** (see `ROADMAP.md`). It is the first tool that does something real: add it to `BuiltInTools.all()`, add a row in
+  `docs/TOOLS.md`, and add the "debug box" screen that runs a validated call.
+- **Version naming:** the owner asked for the name `0.0.1-beta.2` for Step 1.1. The playbook rule would give `0.0.2-beta.1` for a roadmap step.
+  Ask which one for Step 1.2 only if the owner does not say; otherwise follow the owner's message.
+- Still open: detekt and ktlint (Step 0.2), and the on-device checks in `SMOKE_TEST.md` that the owner has not confirmed yet.
+
+## What exists for tools (Step 1.1)
+- Code: `app/src/main/java/savah/assistant/tools/` (`ToolModel.kt` spec, risk, results; `ToolValidation.kt` the rules; `ToolRegistry.kt`;
+  `ToolSchema.kt` JSON text; `ToolCallParser.kt` JSON in, verdict text out; `BuiltInTools.kt`). Screen: `ui/ToolsScreen.kt` (Dest.TOOLS).
+- Docs: `docs/TOOLS.md`. Check: `tools/tool-checks/run_checks.py` keeps `BuiltInTools.kt` and `docs/TOOLS.md` in step.
+- Nothing runs a tool from the UI yet. The Tools screen only validates.
+- Dev Console colours: `core/LogLines.kt` decides the level of each line, `ui/DevConsoleScreen.kt` paints it.
 
 ## The owner's setup (do not ask again)
 - Windows PC, **Windows PowerShell 5.1** (keep `.ps1` files ASCII only), Android Studio, Python 3.14 installed with `cryptography` and `tzdata`.

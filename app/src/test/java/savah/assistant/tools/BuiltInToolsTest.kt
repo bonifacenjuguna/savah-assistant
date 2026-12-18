@@ -1,0 +1,111 @@
+package savah.assistant.tools
+
+import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDateTime
+
+/** Step 1.1: the built-in tools, the JSON schema text, and the reader for call text. */
+class BuiltInToolsTest {
+
+    private val registry = ToolRegistry().apply { BuiltInTools.all().forEach { register(it) } }
+
+    @Test fun oneToolOfEachRiskLevelExists() {
+        assertEquals(setOf(RiskLevel.LOW, RiskLevel.MEDIUM, RiskLevel.HIGH), registry.specs().map { it.risk }.toSet())
+        assertEquals(listOf("echo", "get_time", "log_note", "test_dangerous"), registry.specs().map { it.name })
+    }
+    @Test fun theDangerousTestToolIsHighRiskAndNeedsConfirmation() {
+        assertTrue(registry.get("test_dangerous")!!.spec.risk.needsConfirmation)
+    }
+    @Test fun echoRepeatsAndShouts() {
+        val r = BuiltInTools.Echo.perform(mapOf("text" to "hi", "times" to 3L, "shout" to true)) as ToolResult.Success
+        assertEquals("HI HI HI", r.message)
+        assertEquals("hi", (BuiltInTools.Echo.perform(mapOf("text" to "hi")) as ToolResult.Success).message)
+    }
+    @Test fun echoThroughTheRegistryWorksEndToEnd() {
+        val v = registry.validate(ToolCall("echo", mapOf("text" to "yo", "times" to 2.0))) as Validation.Valid
+        val r = runBlocking { registry.get("echo")!!.execute(v.args) } as ToolResult.Success
+        assertEquals("yo yo", r.message)
+    }
+    @Test fun getTimeFormats() {
+        val t = LocalDateTime.of(2026, 12, 18, 9, 5, 7)
+        assertEquals("2026-12-18T09:05:07", (BuiltInTools.GetTime.perform(emptyMap(), t) as ToolResult.Success).message)
+        assertEquals("09:05:07", (BuiltInTools.GetTime.perform(mapOf("format" to "time"), t) as ToolResult.Success).message)
+        assertEquals("2026-12-18", (BuiltInTools.GetTime.perform(mapOf("format" to "date"), t) as ToolResult.Success).message)
+    }
+    @Test fun builtInToolsRejectBadCalls() {
+        assertFalse(registry.validate(ToolCall("echo", mapOf("text" to "x", "times" to 6))).isValid)
+        assertFalse(registry.validate(ToolCall("get_time", mapOf("format" to "weird"))).isValid)
+        assertFalse(registry.validate(ToolCall("test_dangerous")).isValid)
+        assertFalse(registry.validate(ToolCall("rm_rf", mapOf("path" to "/"))).isValid)
+    }
+
+    // ---- schema text ----
+    @Test fun everySchemaIsValidJsonWithTheRightShape() {
+        for (spec in registry.specs()) {
+            val o = JSONObject(ToolSchema.toJson(spec))
+            assertEquals(spec.name, o.getString("name"))
+            assertEquals(spec.risk.label, o.getString("risk"))
+            assertEquals(spec.risk.needsConfirmation, o.getBoolean("needs_confirmation"))
+            val p = o.getJSONObject("parameters")
+            assertEquals("object", p.getString("type"))
+            assertFalse(p.getBoolean("additionalProperties"))
+            assertEquals(spec.args.size, p.getJSONObject("properties").length())
+            assertEquals(spec.args.count { it.required }, p.getJSONArray("required").length())
+        }
+    }
+    @Test fun schemaCarriesLimitsAndAllowedValues() {
+        val props = JSONObject(ToolSchema.toJson(BuiltInTools.Echo.spec)).getJSONObject("parameters").getJSONObject("properties")
+        assertEquals(1, props.getJSONObject("times").getInt("minimum")); assertEquals(5, props.getJSONObject("times").getInt("maximum"))
+        assertEquals(200, props.getJSONObject("text").getInt("maxLength"))
+        val fmt = JSONObject(ToolSchema.toJson(BuiltInTools.GetTime.spec)).getJSONObject("parameters").getJSONObject("properties").getJSONObject("format")
+        assertEquals(3, fmt.getJSONArray("enum").length())
+    }
+    @Test fun schemaListIsValidJsonArray() {
+        assertEquals(registry.size(), org.json.JSONArray(ToolSchema.allToJson(registry.specs())).length())
+    }
+    @Test fun quoteEscapesWhatJsonNeeds() {
+        val nasty = "a\"b\\c\nd\te\u0001f"
+        assertEquals(nasty, JSONObject("{\"v\":" + ToolSchema.quote(nasty) + "}").getString("v"))
+    }
+    @Test fun schemaIsStable() {
+        assertEquals(ToolSchema.toJson(BuiltInTools.Echo.spec), ToolSchema.toJson(BuiltInTools.Echo.spec))
+    }
+
+    // ---- reading call text ----
+    @Test fun parserReadsAGoodCall() {
+        val (call, problem) = ToolCallParser.parse("""{"tool": "echo", "args": {"text": "hi", "times": 2, "shout": false}}""")
+        assertNull(problem); assertNotNull(call)
+        assertEquals("echo", call!!.tool); assertEquals("hi", call.args["text"]); assertEquals(false, call.args["shout"])
+        assertTrue(registry.validate(call).isValid)
+    }
+    @Test fun parserAllowsACallWithoutArgs() {
+        assertEquals(emptyMap<String, Any?>(), ToolCallParser.parse("""{"tool": "get_time"}""").first!!.args)
+    }
+    @Test fun parserTurnsJsonNullIntoMissing() {
+        val call = ToolCallParser.parse("""{"tool": "echo", "args": {"text": null}}""").first!!
+        assertNull(call.args["text"])
+        assertFalse(registry.validate(call).isValid)
+    }
+    @Test fun parserRejectsText() {
+        assertNotNull(ToolCallParser.parse("open chrome please").second)
+        assertNotNull(ToolCallParser.parse("""{"args": {}}""").second)
+        assertNotNull(ToolCallParser.parse("""{"tool": 5}""").second)
+        assertNotNull(ToolCallParser.parse("""{"tool": "echo", "args": [1,2]}""").second)
+    }
+    @Test fun nestedValuesAreRejectedByTheValidator() {
+        val call = ToolCallParser.parse("""{"tool": "echo", "args": {"text": {"a": 1}}}""").first!!
+        assertFalse(registry.validate(call).isValid)
+    }
+    @Test fun describeSaysWhatWillHappen() {
+        val ok = ToolCallParser.describe(registry.validate(ToolCall("test_dangerous", mapOf("label" to "x"))))
+        assertTrue(ok, ok.startsWith("OK") && ok.contains("confirmation"))
+        val bad = ToolCallParser.describe(registry.validate(ToolCall("nope")))
+        assertTrue(bad, bad.startsWith("REJECTED") && bad.contains("Unknown tool"))
+    }
+}

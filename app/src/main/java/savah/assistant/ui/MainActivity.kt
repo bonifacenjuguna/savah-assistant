@@ -142,7 +142,8 @@ enum class Dest(val title: String, val icon: ImageVector, val tab: Boolean) {
     APPEARANCE("Appearance", Icons.Outlined.Palette, false),
     SECURITY("Security and lock", Icons.Outlined.Lock, false),
     AUTO_BACKUP("Automatic backups", Icons.Outlined.Backup, false),
-    RELIABILITY("Keep Savah running", Icons.Outlined.BatteryChargingFull, false)
+    RELIABILITY("Keep Savah running", Icons.Outlined.BatteryChargingFull, false),
+    TOOLS("Tools", Icons.Outlined.Build, false)
 }
 
 /** Returns a function that asks for runtime permissions and reports whether all were granted. */
@@ -344,7 +345,8 @@ fun SavahApp(vm: LibraryViewModel, requested: String?, consumed: () -> Unit) {
                     Dest.PERMISSIONS -> PermissionCentreScreen(toggle, requestPerm, back)
                     Dest.NOTIFICATIONS -> NotificationsScreen(requestPerm, back)
                     Dest.PRIVILEGE -> PrivilegeStatusScreen(back)
-                    Dest.CONSOLE -> DevConsoleScreen(back)
+                    Dest.CONSOLE -> DevConsoleScreen(back) { go(Dest.TOOLS) }
+                    Dest.TOOLS -> ToolsScreen(back)
                     Dest.DEVELOPER -> DeveloperScreen(back)
                     Dest.BACKUP -> BackupRestoreScreen(back)
                     Dest.SCHEDULES -> SchedulerScreen(back)
