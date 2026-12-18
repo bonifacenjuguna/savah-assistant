@@ -37,6 +37,8 @@ scripts/quality.sh               # macOS / Linux / Git Bash
 scripts/quality.ps1 -SelfTest    # proves the gate fails when it should (adds a bad line, expects failure, removes it)
 ```
 
+`quality.ps1` is the only command to remember: it finds and runs every check, including any new `tools/<name>-checks/run_checks.py` you add. Use `-Fast` after small changes, the plain command before a commit, and `-Device` before a tag (it also builds, installs and prints the phone smoke test, `docs/SMOKE_TEST.md`). `-List` shows what would run.
+
 Debug builds also run StrictMode (problems are written once to the log) and LeakCanary. Open **Menu > More > Dev Console** to watch the log live.
 
 ## Layout
@@ -45,8 +47,8 @@ Debug builds also run StrictMode (problems are written once to the log) and Leak
 |---|---|
 | `app/src/main/java/savah/assistant/` | The app: `accessibility`, `automation`, `overlay`, `capture`, `schedule`, `notifrules`, `script`, `vars`, `logic`, `debug`, `aai` (Smart Analysis), `backup`, `security`, `ui` and more |
 | `docs/` | How each part works |
-| `tools/` | Reference implementations that cross-check the backup, schedule and notification-rule logic |
-| `scripts/` | ADB setup (`setup_adb.*`) and the quality gate (`quality.*`) |
+| `tools/` | Python checks, one folder per area (`*-checks`): reference implementations for backups, schedules and notification rules, plus repo hygiene. All run by `scripts/quality.*` |
+| `scripts/` | ADB setup (`setup_adb.*`), the quality gate (`quality.*`) and Python setup (`setup_python_checks.*`) |
 | `branding/` | Logo files |
 
 See [CHANGELOG.md](CHANGELOG.md), [NOTICES.md](NOTICES.md) and [docs/README.md](docs/README.md).

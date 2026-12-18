@@ -32,6 +32,14 @@ First step on the roadmap (Phase 0, Steps 0.1 to 0.4). Version name is now `0.0.
   - The runaway-regex test assumed an old Java: newer Java answers `false` quickly instead of running out of budget. The test now
     accepts both, and still fails if the answer is `true` or it takes too long (1 test).
   - "an Savah backup" is now "a Savah backup" in messages.
+- **One entry point for all checks.** `scripts/quality.*` now finds every `tools/*-checks/run_checks.py` by itself, so new Python checks
+  need no script changes. New switches: `-Fast`, `-List`, `-NoGradle`, and `-Device` (build, install on the phone, verify privileges,
+  print the smoke test). The script syntax gate now covers every `.ps1`.
+- New `tools/repo-checks`: 14 fast checks that keep the version consistent across build file, CHANGELOG, README, HANDOFF and ROADMAP,
+  keep `.ps1` files ASCII only, keep every script paired as `.ps1` and `.sh`, and guard the privacy rules (INTERNET stays removed,
+  allowBackup stays off, no hard-coded secrets).
+- New `docs/HANDOFF.md` (project memory for a new chat), `docs/BUILD_PLAYBOOK.md` (what every build must finish with, including the commit
+  message and description) and `docs/SMOKE_TEST.md` (3 minutes of taps on the phone). The roadmap Progress table is updated.
 - Fixed the 12 Android Lint errors so the quality gate can pass (65 warnings remain and do not block):
   - `OcrReader`: the Android 11+ screenshot code now lives in a function marked `@RequiresApi(30)`; behaviour is the same (4 errors).
   - `SavahTiles`: the old `startActivityAndCollapse(Intent)` is only used below Android 14, so the lint rule is suppressed there (1 error).

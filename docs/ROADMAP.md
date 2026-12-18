@@ -7,15 +7,46 @@
 
 ## Progress (updated with every commit)
 
-Legend: ✅ built and committed · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
+Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
+
+**Current version: 0.0.1-beta.1.** Last gate run (2026-12-18): 609 unit tests passed, Android Lint 0 errors, backup 18/18, schedule 43/43,
+notifications 45/45. Next: **Step 1.1**.
 
 | Step | Status | Notes |
 |---|---|---|
-| 0.1 Project skeleton | ✅ built · 🔲 build + launch check | Version is now **0.0.1-beta.1** (versionCode 2). About shows version, device and Android version. |
-| 0.2 Quality gates | ⚠️ partly done | Done: Android Lint, unit tests, StrictMode (debug), LeakCanary (debug), `scripts/quality.*` with `--self-test`. **Not yet:** detekt and ktlint (see the step). |
-| 0.3 Dev Console | ✅ built · 🔲 rotation + crash check | Menu > More > Dev Console. |
-| 0.4 ADB setup script + Privilege Status | ✅ built · 🔲 twice-run + revoke check | Script ran on Android 13 with 0 failures. New screen: Menu > Your data and safety > Privilege Status. |
-| 1.1 and later | ⏳ | Next: Step 1.1, the tool contract. |
+| 0.1 Project skeleton | ✅ | Builds and installs on the phone (Android 13). Version 0.0.1-beta.1. 🔲 About shows the version (smoke test #2). |
+| 0.2 Quality gates | ⚠️ | ✅ Lint (0 errors), unit tests (609), Python reference checks, repo checks, `-SelfTest`, StrictMode, LeakCanary, one entry point `scripts/quality.*`. **Missing:** detekt and ktlint. |
+| 0.3 Dev Console | 🟢 🔲 | Built. Phone check: smoke test #4 to #7 (log line, handled error, rotation, crash survives restart). |
+| 0.4 ADB setup + Privilege Status | ✅ script · 🟢 🔲 screen | Script verified on Android 13: 24 actions ok, 0 failed, 20 verified ok. Screen built; phone check: smoke test #3, #8, #9. |
+| Quality system (new) | ✅ | `quality.*` auto-runs every `tools/*-checks/run_checks.py`; `-Fast`, `-List`, `-SelfTest`, `-Device`; `docs/SMOKE_TEST.md`; repo checks keep versions, scripts and privacy rules consistent. |
+| Handoff system (new) | ✅ | `docs/HANDOFF.md` and `docs/BUILD_PLAYBOOK.md` let a new chat continue without memory. |
+| 1.1 Tool contract | ⏳ | **Next.** |
+| 1.2 to 8.x | ⏳ | See the phases below. |
+
+### The quality system (the entry point for everything)
+
+`scripts\quality.ps1` (Windows) or `scripts/quality.sh` is the **only command you need to remember**. It runs every check and prints one pass/fail table.
+
+| You run | What it does | Time |
+|---|---|---|
+| `quality.ps1 -Fast` | Unit tests, Python checks, script syntax (no Lint) | about 3 min |
+| `quality.ps1` | Everything in the table below | about 6 min |
+| `quality.ps1 -Device` | Everything, then builds, installs on the phone, verifies privileges and prints the smoke test | about 12 min |
+| `quality.ps1 -List` | Shows what would run, runs nothing | instant |
+| `quality.ps1 -SelfTest` | Proves the gate fails on a deliberately bad line | about 1 min |
+
+| Gate | Catches |
+|---|---|
+| Unit tests (JUnit) | Logic mistakes in Kotlin |
+| Android Lint | Crashes on older Android, bad API use, Compose mistakes |
+| Every `tools/*-checks/run_checks.py` | Anything written in Python: formats, schedules, rules, repo hygiene |
+| Script syntax | A broken `.ps1` or `.sh` before you run it |
+| `-Device` only: build, install, privilege verify | Things that only fail on a real phone |
+
+**The Python checks keep growing, and the entry point never changes.** To add a check, either append a function to `tools/repo-checks/run_checks.py`,
+or create a new folder `tools/<anything>-checks/` with a `run_checks.py` that prints `PASS`/`FAIL` lines and exits non-zero on failure.
+`quality.*` finds it by itself on the next run. Add a check whenever a real mistake gets past the existing ones, not "just in case".
+Each build also extends `docs/SMOKE_TEST.md` when it adds something only visible on the phone (see `docs/BUILD_PLAYBOOK.md`).
 
 ---
 
@@ -61,27 +92,27 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 **Goal: a running app on your phone on day one.**
 
 ### Step 0.1: Project skeleton (Day 1)
-- **Status**: ✅ built (0.0.1-beta.1). 🔲 Your check: clean build from scratch, launch, open About.
+- **Status**: ✅ done. Builds and runs on the phone. 🔲 Smoke test #1 and #2 (launch, About shows 0.0.1-beta.1).
 - **Build**: open the Savah v0.0.0-base project in Android Studio, build it, install it on your phone.
 - **See it**: the app opens to its home screen; About shows "Savah", version 0.0.0-base, device model and Android version.
 - **Catch errors**: clean build from scratch succeeds; app launches without crashes.
 
 ### Step 0.2: Quality gates (Day 1)
-- **Status**: ⚠️ Lint, unit tests, StrictMode, LeakCanary and the gate script are in. detekt and ktlint are deliberately **not** added yet: they could not be test-built together with Kotlin 2.0.20 and the Compose plugin in the environment this step was written in, and a broken Gradle sync would block your first build. Add them as the first task after the first successful build (`io.gitlab.arturbosch.detekt` and `org.jlleitschuh.gradle.ktlint`, pinned to versions that support Kotlin 2.0.x), then tick this step fully.
+- **Status**: ⚠️ Lint, unit tests, StrictMode, LeakCanary, the repo checks and the gate script are in and passing. detekt and ktlint are deliberately **not** added yet: they could not be test-built together with Kotlin 2.0.20 and the Compose plugin in the environment this step was written in, and a broken Gradle sync would block your first build. Add them as the first task after the first successful build (`io.gitlab.arturbosch.detekt` and `org.jlleitschuh.gradle.ktlint`, pinned to versions that support Kotlin 2.0.x), then tick this step fully.
 - **How**: `scripts\quality.ps1` (Windows) or `scripts/quality.sh`. Prove the gate works with `-SelfTest` / `--self-test`. StrictMode problems appear in the Dev Console as `W/StrictMode`; LeakCanary shows its own notification in debug builds.
 - **Build**: add Lint, detekt, ktlint, StrictMode (debug), LeakCanary, and a script that runs them all.
 - **See it**: one command prints a pass/fail report.
 - **Catch errors**: the script fails if you deliberately add a bad line (prove the gate works).
 
 ### Step 0.3: Dev Console screen (Day 1)
-- **Status**: ✅ built. 🔲 Your check: rotate the phone (lines stay), tap "Handled error" and "Throw unhandled crash (test)", reopen the app, and confirm the crash card and the log line are there.
+- **Status**: 🟢 built, gate passes. 🔲 Your check (smoke test #4 to #7): rotate the phone (lines stay), tap "Handled error" and "Throw unhandled crash (test)", reopen the app, and confirm the crash card and the log line are there.
 - **Where**: Menu > More > Dev Console, or `adb shell am start -n savah.assistant/.ui.MainActivity --es screen console`.
 - **Build**: a screen with a scrolling log view and a button "Add test log line".
 - **See it**: log lines appear live and survive rotation.
 - **Catch errors**: unhandled exceptions are caught and shown in this console and written to a file.
 
 ### Step 0.4: ADB setup script (Day 2)
-- **Status**: ✅ built. The script now reads every grant back from the phone (`[9] VERIFY`) and has `-VerifyOnly`. 🔲 Your check: run it twice (must stay green), then `adb shell pm revoke savah.assistant android.permission.READ_LOGS` and confirm the row turns red in **Privilege Status** and `-VerifyOnly` reports `[FAIL] READ_LOGS`.
+- **Status**: ✅ script verified on Android 13 (24 ok, 0 failed, 20 verified). 🟢 Privilege Status screen built. The script reads every grant back from the phone (`[9] VERIFY`) and has `-VerifyOnly`. 🔲 Your check (smoke test #3, #8, #9): run it twice (must stay green), then `adb shell pm revoke savah.assistant android.permission.READ_LOGS` and confirm the row turns red in **Privilege Status** and `-VerifyOnly` reports `[FAIL] READ_LOGS`.
 - **Where**: Menu > Your data and safety > Privilege Status, or `--es screen privilege`.
 - **Build**: run `scripts/setup_adb.ps1` (or `scripts/setup_adb.sh`), which grants the Tier 1 permissions from the spec and prints which succeeded or failed. Add the matching service classes to the manifest first (see spec section 1b).
 - **See it**: a **Privilege Status** screen in the app showing green/red for each permission.

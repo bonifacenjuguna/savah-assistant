@@ -1,0 +1,3 @@
+# Packages the reference checks in tools/*/run_checks.py need. scripts/setup_python_checks.ps1 installs only the ones that are missing.
+cryptography
+tzdata
