@@ -7,7 +7,8 @@ import re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-KT = "app/src/main/java/savah/assistant/tools/BuiltInTools.kt"
+TOOLS_DIR = "app/src/main/java/savah/assistant/tools"
+KT = TOOLS_DIR + "/BuiltInTools.kt"
 NAME_RULE = re.compile(r"^[a-z][a-z0-9_]{1,39}$")
 
 
@@ -16,14 +17,15 @@ def read(rel):
 
 
 def kotlin_tools():
-    """Returns [(object_name, tool_name, RISK)] for every `object X : Tool` in BuiltInTools.kt."""
-    text = read(KT)
+    """Returns [(class_name, tool_name, RISK)] for every `object X : Tool` or `class X(...) : Tool` in the tools folder."""
     out = []
-    for m in re.finditer(r"object\s+(\w+)\s*:\s*Tool\s*\{(.*?)(?=\n    /\*\*|\n    object |\Z)", text, re.S):
-        body = m.group(2)
-        name = re.search(r'name\s*=\s*"([^"]*)"', body)
-        risk = re.search(r"risk\s*=\s*RiskLevel\.(\w+)", body)
-        out.append((m.group(1), name.group(1) if name else None, risk.group(1) if risk else None))
+    for f in sorted((ROOT / TOOLS_DIR).glob("*.kt")):
+        text = f.read_text(encoding="utf-8")
+        for m in re.finditer(r"(?:object|class)\s+(\w+)\s*(?:\([^)]*\))?\s*:\s*Tool\s*\{(.*?)(?=\n    /\*\*|\n    object |\Z)", text, re.S):
+            body = m.group(2)
+            name = re.search(r'name\s*=\s*"([^"]*)"', body)
+            risk = re.search(r"risk\s*=\s*RiskLevel\.(\w+)", body)
+            out.append((m.group(1), name.group(1) if name else None, risk.group(1) if risk else None))
     return out
 
 
@@ -36,7 +38,7 @@ def doc_rows():
 
 
 def check_some_tools_found():
-    if not kotlin_tools(): return "found no 'object X : Tool' in BuiltInTools.kt: has the file moved or the format changed?"
+    if not kotlin_tools(): return "found no 'object X : Tool' or 'class X : Tool' in the tools folder: has a file moved or the format changed?"
 
 
 def check_names_are_valid_and_unique():
@@ -49,9 +51,9 @@ def check_names_are_valid_and_unique():
 
 def check_every_tool_is_registered():
     text = read(KT)
-    m = re.search(r"fun all\(\)\s*:\s*List<Tool>\s*=\s*listOf\(([^)]*)\)", text)
-    if not m: return "could not find 'fun all(): List<Tool> = listOf(...)' in BuiltInTools.kt"
-    listed = {x.strip() for x in m.group(1).split(",") if x.strip()}
+    m = re.search(r"fun all\([^)]*\)\s*:\s*List<Tool>\s*=\s*listOf\((.*)", text)
+    if not m: return "could not find 'fun all(...): List<Tool> = listOf(...)' in BuiltInTools.kt"
+    listed = set(re.findall(r"\b([A-Z]\w*)\b", m.group(1)))
     missing = [o for o, _, _ in kotlin_tools() if o not in listed]
     if missing: return f"tool object(s) never registered in all(): {missing}"
 
@@ -81,7 +83,7 @@ def check_a_high_risk_tool_cannot_do_harm_yet():
 
 
 CHECKS = [
-    ("tools: BuiltInTools.kt is readable", check_some_tools_found),
+    ("tools: the tool classes are found", check_some_tools_found),
     ("tools: names are valid and unique", check_names_are_valid_and_unique),
     ("tools: every tool object is registered in all()", check_every_tool_is_registered),
     ("tools: every tool has a risk level", check_every_tool_has_a_risk),

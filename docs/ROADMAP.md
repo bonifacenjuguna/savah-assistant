@@ -9,8 +9,8 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-**Current version: 0.0.1-beta.2.** Last confirmed gate run (0.0.1-beta.1, 2026-12-18): 609 unit tests passed, Android Lint 0 errors, backup 18/18,
-schedule 43/43, notifications 45/45. Beta.2 (Step 1.1) is built and waits for your gate run and phone check. Next: **Step 1.2**.
+**Current version: 0.0.2-beta.1.** Step 1.1 (0.0.1-beta.2) is confirmed on the phone and committed. Step 1.2 (0.0.2-beta.1) is built and waits for your gate run and
+phone check. Last confirmed gate run (0.0.1-beta.2, 2026-12-18): all gates passed, backup 18/18, schedule 43/43, notifications 45/45, tools 6/6. Next: **Step 1.3**.
 
 | Step | Status | Notes |
 |---|---|---|
@@ -20,9 +20,10 @@ schedule 43/43, notifications 45/45. Beta.2 (Step 1.1) is built and waits for yo
 | 0.4 ADB setup + Privilege Status | ✅ script · 🟢 🔲 screen | Script verified on Android 13: 24 actions ok, 0 failed, 20 verified ok. Screen built; phone check: smoke test #3, #8, #9. |
 | Quality system (new) | ✅ | `quality.*` auto-runs every `tools/*-checks/run_checks.py`; `-Fast`, `-List`, `-SelfTest`, `-Device`; `docs/SMOKE_TEST.md`; repo checks keep versions, scripts and privacy rules consistent. |
 | Handoff system (new) | ✅ | `docs/HANDOFF.md` and `docs/BUILD_PLAYBOOK.md` let a new chat continue without memory. |
-| 1.1 Tool contract | 🟢 🔲 | Built (0.0.1-beta.2). Phone check: smoke test #13 to #16. Also fixed: Dev Console lines are coloured by level. |
-| 1.2 `open_app` | ⏳ | **Next.** |
-| 1.3 to 8.x | ⏳ | See the phases below. |
+| 1.1 Tool contract | ✅ | Built in 0.0.1-beta.2, gate passes, phone check done. Also fixed: Dev Console lines are coloured by level. |
+| 1.2 `open_app` | 🟢 🔲 | Built (0.0.2-beta.1). Phone check: smoke test #17 to #20. |
+| 1.3 Validator + risk gate | ⏳ | **Next (Day 4).** |
+| 1.4 to 8.x | ⏳ | See the phases below. |
 
 ### The quality system (the entry point for everything)
 
@@ -128,7 +129,7 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 **Goal: the heart of the app (tools, validation, logging) working with no AI at all.**
 
 ### Step 1.1: Tool contract (Day 3)
-- **Status**: 🟢 built in 0.0.1-beta.2, waiting for your gate run. 🔲 Your check (smoke test #13 to #16). Details: `docs/TOOLS.md`. Four built-in tools
+- **Status**: ✅ done in 0.0.1-beta.2 (gate passed, phone check confirmed). Details: `docs/TOOLS.md`. Four built-in tools
   (`echo`, `get_time`, `log_note`, `test_dangerous`) prove the three risk levels. Running a tool comes in Step 1.2.
 - **Where**: Dev Console > Registered tools, or `--es screen tools`.
 - **Build**: `Tool` interface, schema definition, registry, risk levels.
@@ -136,6 +137,8 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 - **Catch errors**: unit tests reject unknown tools and bad arguments.
 
 ### Step 1.2: First real tool, `open_app` (Day 3)
+- **Status**: 🟢 built in 0.0.2-beta.1, waiting for your gate run. 🔲 Your check (smoke test #17 to #20).
+- **Where**: Dev Console > Registered tools > "Open an app".
 - **Build**: launch any installed app by name or package.
 - **See it**: type "Chrome" into a debug box and tap Run; Chrome opens.
 - **Catch errors**: unknown app name returns a clear error (not a crash); measure launch time and print it.

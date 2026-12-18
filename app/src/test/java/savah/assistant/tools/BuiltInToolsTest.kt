@@ -13,11 +13,11 @@ import java.time.LocalDateTime
 /** Step 1.1: the built-in tools, the JSON schema text, and the reader for call text. */
 class BuiltInToolsTest {
 
-    private val registry = ToolRegistry().apply { BuiltInTools.all().forEach { register(it) } }
+    private val registry = ToolRegistry().apply { BuiltInTools.all(FakeLauncher()).forEach { register(it) } }
 
     @Test fun oneToolOfEachRiskLevelExists() {
         assertEquals(setOf(RiskLevel.LOW, RiskLevel.MEDIUM, RiskLevel.HIGH), registry.specs().map { it.risk }.toSet())
-        assertEquals(listOf("echo", "get_time", "log_note", "test_dangerous"), registry.specs().map { it.name })
+        assertEquals(listOf("echo", "get_time", "log_note", "open_app", "test_dangerous"), registry.specs().map { it.name })
     }
     @Test fun theDangerousTestToolIsHighRiskAndNeedsConfirmation() {
         assertTrue(registry.get("test_dangerous")!!.spec.risk.needsConfirmation)

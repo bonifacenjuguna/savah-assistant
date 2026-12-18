@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.0.2-beta.1
+
+Step 1.2 (Phase 1): the first real tool, `open_app`. Version code 4. Built, waiting for your check on the phone.
+
+- **`open_app` tool**: opens an installed app by name or package ("Chrome", "google maps", "com.android.settings"). Case, accents and
+  spaces do not matter. An unknown name fails with a clear message and "Did you mean ...?"; a name that fits two apps (two "Files")
+  opens nothing and lists their packages; an app without a screen, or one Android refuses to open, is a normal failure, never a crash.
+- **Tool runner** (`ToolRunner`): validates a call, refuses every high-risk tool (they wait for the confirmation dialog in Step 1.3),
+  runs the rest with the tool's own timeout and measures the time in milliseconds. A tool that throws or hangs becomes a failure.
+- **Tools screen**: new "Open an app" box (type Chrome, tap Run open_app) and a Run button next to Check. The result is shown with its
+  time and also written to the Dev Console log (normal line for success, amber for a failure).
+- Docs and tests: `docs/TOOLS.md` (open_app, how names are matched, the runner); `tools/tool-checks` now also finds tools written as
+  classes; unit tests `AppResolverTest`, `OpenAppToolTest` (includes the runner: high-risk never runs, throw, timeout, timing);
+  smoke test taps #17 to #20.
+
 ## 0.0.1-beta.2
 
 Step 1.1 (Phase 1, the tool contract) and a Dev Console fix. Version code 3. Built, waiting for your check on the phone.

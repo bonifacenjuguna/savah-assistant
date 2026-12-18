@@ -21,5 +21,9 @@ Tests find logic mistakes. This list finds the things that only look or feel wro
 | 14 | Dev Console > Handled error | The error line and its stack lines under it are all red. Rotate the phone: colours stay |
 | 15 | Dev Console > Registered tools | 4 tools: echo and get_time green "low", log_note amber "medium", test_dangerous red "high". Tap echo: the schema opens |
 | 16 | Tools > Check, with the example call; then change `echo` to `ecco`; then change `"times": 2` to `"times": 9` | OK in green. Then red "Unknown tool 'ecco'. Did you mean 'echo'?". Then red "'times' must be at most 5". Also try `test_dangerous` with a `label`: OK, and it says it would need confirmation |
+| 17 | Dev Console > Registered tools > "Open an app": type `Chrome`, tap Run open_app | Chrome opens. Come back to Savah: a green line "Opened Chrome (com.android.chrome) (NN ms)" |
+| 18 | Same box: type `chrmoe`, Run | Red "No installed app matches 'chrmoe'. Did you mean: Chrome?" and nothing opens |
+| 19 | Check a call: `{"tool": "test_dangerous", "args": {"label": "x"}}`, tap Run | Red "Not run. 'test_dangerous' is high risk and needs your confirmation first" |
+| 20 | Dev Console | The run lines are there: normal for the success, amber for the failures |
 
 When a build adds a screen or a permission, add its taps here in the same commit.

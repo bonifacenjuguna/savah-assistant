@@ -5,12 +5,12 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
- * The first tools. They exist to prove the contract (one of each risk level) and to give Step 1.2 something to build on.
- * Real phone tools (`open_app` and the rest of the list in PROJECT_SPEC.md) arrive in their own steps.
+ * The tools Savah starts with: four small ones that prove the contract (one of each risk level) and the first real one, `open_app`
+ * (see OpenAppTool.kt). The rest of the list in PROJECT_SPEC.md arrives in its own steps.
  */
 object BuiltInTools {
 
-    fun all(): List<Tool> = listOf(Echo, GetTime, LogNote, TestDangerous)
+    fun all(launcher: AppLauncher): List<Tool> = listOf(Echo, GetTime, LogNote, TestDangerous, OpenAppTool(launcher))
 
     /** LOW: repeats a text. Changes nothing. */
     object Echo : Tool {

@@ -32,9 +32,10 @@ Follow this at the end of **every** roadmap step, in this order. It is what keep
 2. Say honestly what could not be run here (Android build, tests, PowerShell scripts).
 3. Give the owner the exact commands, in this order, each in a code block:
    `.\scripts\quality.ps1 -Fast` (about 3 min), then `.\scripts\quality.ps1` (about 6 min), then `.\scripts\quality.ps1 -Device` before tagging.
-4. **Commit message and description, as two separate code blocks** (the subject line alone, then the description), then the commands:
+4. For every new thing the owner can try on the phone, give the exact text to type or paste (for example the JSON of a tool call), plus what he should see.
+5. **Commit message and description, as two separate code blocks** (the subject line alone, then the description), then the commands:
    `git add -A`, `git commit` (paste both), `git tag v<version>`.
-5. End with one line: "Next: Step x.y", and tell the owner to send the quality table and anything that failed.
+6. End with one line: "Next: Step x.y", and tell the owner to send the quality table and anything that failed.
 
 ## Commit format
 Subject: `feat: Savah <version> - <what this build adds>` (use `fix:`, `docs:`, `chore:` when it fits).

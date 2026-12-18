@@ -32,7 +32,13 @@ class ToolRegistry {
     }
 }
 
-/** The app's own registry, filled once with the built-in tools. */
+/** The app's own registry, filled once with the built-in tools. Needs a Context for the tools that talk to Android. */
 object Tools {
-    val registry: ToolRegistry by lazy { ToolRegistry().apply { BuiltInTools.all().forEach { register(it) } } }
+    @Volatile private var instance: ToolRegistry? = null
+
+    fun get(context: android.content.Context): ToolRegistry = instance ?: synchronized(this) {
+        instance ?: ToolRegistry().apply {
+            BuiltInTools.all(AndroidAppLauncher(context.applicationContext)).forEach { register(it) }
+        }.also { instance = it }
+    }
 }

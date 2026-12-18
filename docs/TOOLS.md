@@ -22,6 +22,7 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | `echo` | low | Repeats a text (1 to 5 times, optionally in capitals). Changes nothing. |
 | `get_time` | low | Tells the date and time (`iso`, `time` or `date`). Changes nothing. |
 | `log_note` | medium | Writes a note into Savah's own log. The only side effect. |
+| `open_app` | low | Opens an installed app by name or package (Step 1.2). Unknown or ambiguous names fail with a clear message and open nothing. |
 | `test_dangerous` | high | Pretends to be dangerous and does nothing. It exists so Step 1.3 has something to guard. |
 
 Real phone tools (`open_app` first, Step 1.2) are added the same way: write the tool, add it to `BuiltInTools.all()`, add a row here.
@@ -34,6 +35,15 @@ Real phone tools (`open_app` first, Step 1.2) are added the same way: write the 
  "parameters":{"type":"object","properties":{"text":{"type":"string","description":"...","maxLength":200}},"required":["text"],"additionalProperties":false}}
 ```
 
+## Running a tool (Step 1.2)
+`ToolRunner.run(registry, call)` is the small runner behind the Run buttons on the Tools screen: it validates the call, **refuses every
+high-risk tool** (they wait for the confirmation dialog), runs the rest with the tool's own timeout, and measures the time in ms.
+A tool that throws or hangs becomes a normal failure, never a crash. The time shown is how long Savah took to ask Android to open the
+app, not how long the app takes to appear (the Verifier in Step 1.4 checks that the app really came to the front).
+
+How `open_app` finds an app (`AppResolver`): exact package, then exact name, then a name that starts with the text, then a name that
+contains it. Case, accents and spaces do not matter. If two apps fit (for example two called "Files"), nothing opens and the message
+lists the packages. Only apps with a launcher icon are visible (the manifest `queries` entry).
+
 ## Not built yet
-Running a tool (Step 1.2 onward), the confirmation dialog (1.3), the executor and verifier (1.4) and the action log (1.5).
-The Tools screen only **checks** calls. It never runs them.
+The confirmation dialog (1.3), the executor with retry and the verifier (1.4) and the action log (1.5).

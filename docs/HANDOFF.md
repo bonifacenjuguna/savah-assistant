@@ -10,23 +10,25 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
-- **Current version: 0.0.1-beta.2** (versionCode 3). Step 1.1 (tool contract) and the coloured Dev Console are **built, waiting for the owner's check**
-  (quality gate and phone taps #13 to #16 in `SMOKE_TEST.md`).
-- Last confirmed gate result (version 0.0.1-beta.1, owner said "all quality checks pass", 2026-12-18): 609 unit tests, Android Lint 0 errors,
-  backup 18/18, schedule 43/43, notifications 45/45. Beta.2 adds 3 test classes (about 55 tests) and `tools/tool-checks` (6 checks): the owner
-  has not sent the new table yet.
-- ADB setup on the owner's phone (Android 13): 24 actions ok, 0 failed, 20 verified ok.
-- **Next step: Step 1.2, `open_app`** (see `ROADMAP.md`). It is the first tool that does something real: add it to `BuiltInTools.all()`, add a row in
-  `docs/TOOLS.md`, and add the "debug box" screen that runs a validated call.
-- **Version naming:** the owner asked for the name `0.0.1-beta.2` for Step 1.1. The playbook rule would give `0.0.2-beta.1` for a roadmap step.
-  Ask which one for Step 1.2 only if the owner does not say; otherwise follow the owner's message.
-- Still open: detekt and ktlint (Step 0.2), and the on-device checks in `SMOKE_TEST.md` that the owner has not confirmed yet.
+- **Current version: 0.0.2-beta.1** (versionCode 4). Step 1.2 (`open_app`) is **built, waiting for the owner's check** (gate run and phone taps #17 to #20
+  in `SMOKE_TEST.md`).
+- Step 1.1 (version 0.0.1-beta.2) is finished: gate passed, phone taps confirmed, committed and tagged by the owner (2026-12-18).
+- Last confirmed gate result (0.0.1-beta.2): all gates passed, backup 18/18, schedule 43/43, notifications 45/45, repo 14/14, tools 6/6.
+- ADB setup on the owner's phone (Android 13): run `.\scripts\setup_adb.ps1 -EnableAccessibility` if `-Device` shows a red permission; it grants them.
+- **Next step: Step 1.3, validator and risk gate (Day 4)**: the confirmation dialog for high-risk tools. `ToolRunner` currently refuses every
+  high-risk tool (`RunReport.NeedsConfirmation`); Step 1.3 replaces that with a real approval, and `tools/tool-checks` has a check
+  ("no real high-risk tool before the confirmation gate") that looks for `tools/RiskGate.kt`. Tests must prove a high-risk tool can never run
+  without a confirmation.
+- **Version naming:** the owner named 0.0.1-beta.2 himself for Step 1.1. The playbook rule (patch bump per roadmap step) was used for 1.2
+  (0.0.2-beta.1). Use the playbook rule unless the owner names a version.
+- Still open: detekt and ktlint (Step 0.2), and the Phase 0 phone checks in `SMOKE_TEST.md` if not yet confirmed.
 
 ## What exists for tools (Step 1.1)
-- Code: `app/src/main/java/savah/assistant/tools/` (`ToolModel.kt` spec, risk, results; `ToolValidation.kt` the rules; `ToolRegistry.kt`;
-  `ToolSchema.kt` JSON text; `ToolCallParser.kt` JSON in, verdict text out; `BuiltInTools.kt`). Screen: `ui/ToolsScreen.kt` (Dest.TOOLS).
+- Code: `app/src/main/java/savah/assistant/tools/` (`ToolModel.kt` spec, risk, results; `ToolValidation.kt` the rules; `ToolRegistry.kt` plus `Tools.get(context)`;
+  `ToolSchema.kt` JSON text; `ToolCallParser.kt` JSON in, verdict text out; `BuiltInTools.kt`; `OpenAppTool.kt`, `AppResolver.kt`, `AppLauncher.kt` for
+  `open_app`; `ToolRunner.kt` the small runner). Screen: `ui/ToolsScreen.kt` (Dest.TOOLS). Tests use `FakeLauncher` (`ToolTestSupport.kt`).
 - Docs: `docs/TOOLS.md`. Check: `tools/tool-checks/run_checks.py` keeps `BuiltInTools.kt` and `docs/TOOLS.md` in step.
-- Nothing runs a tool from the UI yet. The Tools screen only validates.
+- The Tools screen validates calls (Check) and runs them (Run) through `ToolRunner`, which never runs high-risk tools yet.
 - Dev Console colours: `core/LogLines.kt` decides the level of each line, `ui/DevConsoleScreen.kt` paints it.
 
 ## The owner's setup (do not ask again)
@@ -53,3 +55,7 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - 69 Lint warnings (see the last report). Worth fixing later: `ClickableViewAccessibility` in `FanWindows.kt`, `SelectedPhotoAccess` (Android 14 partial photo access),
   `OldTargetApi` (only matters for publishing).
 - detekt and ktlint are not installed yet.
+- **LeakCanary (the yellow "Leaks" app on the phone) reported 2 leaks** on 0.0.1-beta.2: `SavahNotificationListener` (4 times, 4.4 kB, the service object
+  stays referenced by Android's notification wrapper after `onDestroy`, typically after a reinstall or a listener restart) and
+  `ResourcesImpl.mAppContext` (2 times). Probably Android-internal and harmless, but the full traces were not read: look at them in a quiet step
+  (ask the owner to share the leak trace "as text" from LeakCanary).

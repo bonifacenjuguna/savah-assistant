@@ -30,7 +30,7 @@ import savah.assistant.core.*
 import savah.assistant.storage.MediaItem
 
 fun appVersionName(ctx: android.content.Context): String =
-    runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "0.0.1-beta.2"
+    runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "0.0.2-beta.1"
 
 // ======================================================================================================
 // Activity and History: the one place where everything that happened is listed

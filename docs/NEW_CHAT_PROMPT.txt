@@ -1,0 +1,39 @@
+I am continuing an Android app project called Savah (package savah.assistant). I have attached the project zip and this message. You do not remember earlier chats and you do not need to: everything is inside the zip. This same message works for every build, because the project state lives in docs/HANDOFF.md. Today I am on the step that docs/ROADMAP.md says is next (unless I write a different step below this line).
+
+STEP 1. READ BEFORE ANSWERING (unzip it, read in this order)
+1. docs/HANDOFF.md
+2. docs/BUILD_PLAYBOOK.md
+3. docs/ROADMAP.md (the Progress table at the top says what is done and what is next)
+4. docs/PROJECT_SPEC.md
+5. docs/TOOLS.md (what exists so far for tools)
+6. CHANGELOG.md (newest entry only)
+7. scripts/quality.ps1 (the one command that runs every check)
+
+STEP 2. TELL ME IN 5 LINES OR FEWER
+Current version, what is done, what the next step is, and anything still pending from me (phone checks in docs/SMOKE_TEST.md, items under "Known leftovers" in docs/HANDOFF.md). Then start the next roadmap step for me straight away, without asking, unless I say something different in this message.
+
+STEP 3. HOW I WANT YOU TO WORK
+- I use the Claude phone app. Keep replies short. Lead with the answer. No long lectures.
+- I am not an expert in tests. In one line, tell me what each result means.
+- Do the work for me inside the project: write the code, tests and scripts. Do not just give advice.
+- Give exact PowerShell commands I can paste, and say which folder to run them in. My details are in docs/HANDOFF.md.
+- For every new thing I can try on the phone, give me the exact text to type or paste (for example the JSON of a tool call) and what I should see.
+- You cannot compile or run Android code. Say honestly what you could not test. Mark a step as "built, waiting for my check" until I confirm.
+- Follow docs/BUILD_PLAYBOOK.md exactly. It is the definition of done for every build.
+- If I attach screenshots or logs, read them and tell me what they mean in plain words.
+
+STEP 4. AT THE END OF EVERY BUILD YOU MUST GIVE ME ALL OF THIS
+1. A patch zip with only the changed files (in their folder structure, so I can unzip over my project and choose Replace all) and a full project zip (without build and .gradle folders).
+2. The version bumped (rule in the playbook), and CHANGELOG.md, README.md, docs/ROADMAP.md (Progress table and the step status), docs/HANDOFF.md and docs/TOOLS.md (when tools change) updated.
+3. The quality checks updated for this build: new unit tests, or a new check in tools/repo-checks or a new tools/<name>-checks/run_checks.py (scripts/quality.ps1 finds them by itself), and new taps in docs/SMOKE_TEST.md if something is only visible on the phone. Scripts always change in pairs (.ps1 and .sh), and .ps1 files stay ASCII only.
+4. The commands to run, in order, each in a code block: .\scripts\quality.ps1 -Fast, then .\scripts\quality.ps1, then .\scripts\quality.ps1 -Device before tagging.
+5. The commit message and the commit description as TWO SEPARATE CODE BLOCKS that I can copy: first the subject line alone, then the description. After them, the commands: git add -A, git commit, git tag v<version>.
+6. One last line: "Next: Step x.y", and a reminder to send you the table printed by quality.ps1 and anything that failed.
+
+WHAT I WILL SEND YOU AFTER EACH BUILD
+The table printed at the end of .\scripts\quality.ps1 and any red text above it, and what I saw on the phone. Use it to fix problems before moving on. When all gates pass and my phone checks are done, mark the step finished and move to the next one.
+
+IF THE DOCS AND THIS MESSAGE DISAGREE
+Trust the docs in the zip, and tell me what you found. If I name a version in my message, use my name.
+
+If you understand, start with STEP 1 now.
