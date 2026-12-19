@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.0.4-beta.1
+
+Step 1.4 (Phase 1): the executor with retries and the verifier. Version code 7. Built, waiting for your check on the phone.
+
+App
+- **Every run now has a trace** shown under the result on the Tools screen and written to the Dev Console, for example
+  `proposed -> approved -> executed -> verified -> reported`. A failing run reads `proposed -> approved -> failed -> retried -> failed -> reported`.
+- **Retries**: a tool can say how many times it may be tried again (`retries`, at most 3). Only a failure marked retryable, or a timeout, is retried,
+  with a growing pause. **A high-risk tool is never retried**, and a crash or a plain failure is not retried either.
+- **Verifier**: after a success the tool checks that its expected outcome really happened. `open_app` now checks that the app came to the front
+  (needs Accessibility on; otherwise "not checked"). If the check looks and does not see it, the report is a failure ("NOT verified"), and it is not retried.
+- New test tool `test_flaky` (low risk, changes nothing): it fails its first tries on purpose, so you can watch the retries.
+
+Fixes to existing code
+- **Accessibility no longer stays off after a build.** Android (and some phone makers) can switch an app's Accessibility Service off when the app is
+  reinstalled, restarted or crashes. Savah now checks when it is opened, after a reinstall or update (every build) and after the phone starts, and switches its
+  own service back on. It needs the Secure settings permission from `setup_adb` (already granted on your phone). **Developer > Status > Keep Accessibility on**
+  turns this off. Each check writes one line (tag `Keeper`) to the Console, so the log shows whether it was off at that moment.
+
+- **Splash logo has no background.** The white disc behind the Savah mark is gone, so the mark sits straight on the splash background. It is a dark mark on the
+  light splash and a white mark on the dark and AMOLED splash (the default one switches with the phone's day/night mode). The old `splash_logo_color` drawable is deleted.
+  The launcher icon on the home screen is unchanged.
+
+Docs and tests
+- New repo check `splash logo has no background disc` (fails if a disc comes back, or a mark would be invisible on its background).
+- New unit tests `AccessibilityKeeperTest` and a repo check that keeps the keeper wired (receiver, app start, permission, test).
+- New unit tests `ExecutorTest` (trace for every path, retry limits, high risk never retried, failed or crashing or hanging checks, `open_app` verification,
+  `test_flaky`). The runner's old results are unchanged: `ok (42 ms)` still reads the same when nothing was retried or checked.
+- `tools/tool-checks` grew from 10 to 14 checks: high risk is never retried, retries are bounded, every trace stage is documented, the executor tests exist.
+- `docs/TOOLS.md` (the executor and the verifier), `docs/SMOKE_TEST.md` taps #32 to #41, tool count is now 6.
+
 ## 0.0.3-beta.1
 
 Step 1.3 (Phase 1): the risk gate, plus four fixes found on the phone in 0.0.2-beta.2. Version code 6. Built, waiting for your check on the phone.

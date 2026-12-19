@@ -19,7 +19,7 @@ Tests find logic mistakes. This list finds the things that only look or feel wro
 | 12 | Lock and unlock the phone, reopen Savah | Still works, Accessibility still green in Privilege Status |
 | 13 | Developer > Console > All levels | Four new lines: grey (D), normal with a coloured tag (I), amber (W), red (E). The time is dimmed |
 | 14 | Developer > Console > Handled error | The error line and its stack lines under it are all red. Rotate the phone: colours stay |
-| 15 | Developer > Tools > Registered tools | 5 tools: echo, get_time and open_app green "low", log_note amber "medium", test_dangerous red "high". Tap echo: the schema opens |
+| 15 | Developer > Tools > Registered tools | 6 tools: echo, get_time, open_app and test_flaky green "low", log_note amber "medium", test_dangerous red "high". Tap echo: the schema opens |
 | 16 | Tools > Check, with the example call; then change `echo` to `ecco`; then change `"times": 2` to `"times": 9` | OK in green. Then red "Unknown tool 'ecco'. Did you mean 'echo'?". Then red "'times' must be at most 5". Also try `test_dangerous` with a `label`: OK, and it says it would ask for your confirmation first |
 | 17 | Developer > Tools > Registered tools > "Open an app": type `Chrome`, tap Run open_app | Chrome opens. Come back to Savah: a green line "Opened Chrome (com.android.chrome) (NN ms)" |
 | 18 | Same box: type `chrmoe`, Run | Red "No installed app matches 'chrmoe'. Did you mean: Chrome?" and nothing opens |
@@ -36,5 +36,15 @@ Tests find logic mistakes. This list finds the things that only look or feel wro
 | 29 | Run it again and tap outside the box (or press Back), then run it and wait 60 seconds | Both times nothing runs and you see "You declined" or "No answer within 60 s" |
 | 30 | Run `{"tool": "test_dangerous", "args": {"label": "x"}}` and turn the phone sideways while the box is open | The box goes away and the red text says the screen was turned and nothing ran |
 | 31 | Check this call: `{"tool": "echo", "args": {"text": "hi"}} ok you`. Then look at the Tools screen buttons and the side menu switch | Red "There is extra text after the JSON". Check, Run and Example are full-width, one per line, labels readable. The switch text shows both lines ("Everything is running") |
+| 32 | Developer > Tools > Check a call: paste `{"tool": "test_flaky", "args": {"fail_first": 2}}`, tap Run | Green "Worked on try 3. (NN ms) after 3 attempts" and under it `proposed -> approved -> failed -> retried -> failed -> retried -> executed -> not checked -> reported` |
+| 33 | Same, with `"fail_first": 5` | Red "Planned failure 3 of 5. (NN ms) after 3 attempts" and `... failed -> retried -> failed -> retried -> failed -> reported` (it gives up after 3 tries) |
+| 34 | Accessibility on. Box "Open an app": `Chrome`, Run open_app. Come back to Savah | Green "Opened Chrome ..." then "Verified: Chrome is in front." and a trace with `verified` |
+| 35 | Turn Accessibility off for Savah (phone Settings), Run open_app Chrome again | Still green, but no "Verified" line and the trace says `not checked`. Turn Accessibility back on afterwards |
+| 36 | Run `{"tool": "test_dangerous", "args": {"label": "x"}}`: once Cancel, once Run it | Cancel: `proposed -> declined -> reported`. Run it: `proposed -> approved -> executed -> not checked -> reported` (it never repeats, even if it failed) |
+| 37 | Developer > Console after those runs | Each run has its normal line and a second indented line with the trace |
+| 38 | With Accessibility on (Settings > Accessibility > Savah), reinstall from the PC: `adb install -r .\app\build\outputs\apk\debug\app-debug.apk`. Wait 10 seconds, then look at Settings > Accessibility > Savah | Still **On**. In Savah: Developer > Console shows a `Keeper` line ("Savah switched it back on" if Android had turned it off) |
+| 39 | Turn Accessibility off for Savah in phone Settings, then open Savah | Within a few seconds it is **On** again. Console: `Keeper: Accessibility was OFF (Savah was opened). Savah switched it back on.` |
+| 40 | Developer > Status > Accessibility: turn **Keep Accessibility on** off. Turn Accessibility off in phone Settings, open Savah | It stays Off (the Console says the keeper is off). Turn the switch back on afterwards |
+| 41 | Close Savah completely and open it, in light mode and in dark mode (and in Settings > Theme try Light, Dark and AMOLED, closing and reopening each time) | The splash shows only the hexagon mark, no white circle or box behind it: dark mark on the light splash, white mark on the dark ones |
 
 When a build adds a screen or a permission, add its taps here in the same commit.

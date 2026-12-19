@@ -79,6 +79,14 @@
             </intent-filter>
         </service>
 
+        <!-- Puts Savah's Accessibility Service back on after a reinstall or restart (needs WRITE_SECURE_SETTINGS from setup_adb). -->
+        <receiver android:name=".accessibility.AccessibilityKeeperReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <receiver android:name=".schedule.ScheduleAlarmReceiver" android:exported="false" />
 
         <receiver android:name=".schedule.ScheduleSystemReceiver" android:exported="false">

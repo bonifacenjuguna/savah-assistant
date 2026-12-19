@@ -41,7 +41,7 @@ private const val EXAMPLE_CALL = "{\"tool\": \"echo\", \"args\": {\"text\": \"he
 private class PendingApproval(val request: ConfirmationRequest, val answer: CompletableDeferred<Boolean>)
 
 /**
- * Roadmap Steps 1.1 to 1.3: every registered tool with its risk and schema, a box to check a call against the contract, and a
+ * Roadmap Steps 1.1 to 1.4: every registered tool with its risk and schema, a box to check a call against the contract, and a
  * debug box that runs it. A high-risk tool first shows a confirmation dialog; Cancel, closing the dialog, turning the screen or
  * waiting too long all mean "no" and nothing runs.
  */
@@ -85,8 +85,10 @@ fun ToolsScreen(onBack: () -> Unit) {
         scope.launch {
             try {
                 val report = withContext(Dispatchers.Default) { ToolRunner.run(registry, call, approver) }
-                if (fromBox) { runOk = report.ok; runText = report.text() } else { verdictOk = report.ok; verdict = report.text() }
+                val shown = report.text() + "\n" + report.traceText()
+                if (fromBox) { runOk = report.ok; runText = shown } else { verdictOk = report.ok; verdict = shown }
                 if (report.ok) AppLog.i("Tools", report.logLine()) else AppLog.w("Tools", report.logLine())
+                AppLog.i("Tools", "  " + report.traceText())
             } finally {
                 busy = false
             }

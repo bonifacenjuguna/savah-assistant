@@ -17,6 +17,9 @@ sealed class LaunchOutcome {
 interface AppLauncher {
     fun installedApps(): List<AppEntry>
     fun launch(packageName: String): LaunchOutcome
+
+    /** The package of the app on screen right now, or null when Savah cannot tell (for example Accessibility is off). Step 1.4. */
+    fun foregroundPackage(): String? = null
 }
 
 /** The real thing. Only apps that have a launcher icon are visible (the manifest's `queries` allows exactly that). */
@@ -35,6 +38,9 @@ class AndroidAppLauncher(context: Context) : AppLauncher {
             .distinctBy { it.packageName }
             .sortedBy { it.label.lowercase() }
     }
+
+    override fun foregroundPackage(): String? =
+        savah.assistant.accessibility.SavahAccessibilityService.instance?.activePackage()?.takeIf { it.isNotEmpty() }
 
     override fun launch(packageName: String): LaunchOutcome {
         val intent = app.packageManager.getLaunchIntentForPackage(packageName) ?: return LaunchOutcome.NoLaunchScreen

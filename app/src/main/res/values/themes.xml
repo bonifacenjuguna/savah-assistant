@@ -5,7 +5,7 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
-    <!-- Launch (splash) theme: the Savah logo centred (full colour on every theme) on the app's own background. Follows the device by default. -->
+    <!-- Launch (splash) theme: the Savah logo centred, with no background disc of its own (dark mark on light, white mark on dark), on the app's own background. Follows the device by default. -->
     <style name="Theme.Savah.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_bg</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
@@ -14,15 +14,15 @@
     <!-- One per in-app theme. Android 13+ lets the app pick the splash theme for the next launch (ui/SplashTheme.kt). -->
     <style name="Theme.Savah.Starting.Light" parent="Theme.Savah.Starting">
         <item name="windowSplashScreenBackground">@color/splash_bg_light</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo_color</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo_black</item>
     </style>
     <style name="Theme.Savah.Starting.Dark" parent="Theme.Savah.Starting">
         <item name="windowSplashScreenBackground">@color/splash_bg_dark</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo_color</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo_white</item>
     </style>
     <style name="Theme.Savah.Starting.Amoled" parent="Theme.Savah.Starting">
         <item name="windowSplashScreenBackground">@color/splash_bg_amoled</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo_color</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo_white</item>
     </style>
     <!-- One flow button on the home-screen widget. -->
     <style name="WidgetFlowButton">

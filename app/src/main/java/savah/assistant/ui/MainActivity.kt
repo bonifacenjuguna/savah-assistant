@@ -53,6 +53,7 @@ class MainActivity : FragmentActivity() {
         installSplashScreen()   // must run before super.onCreate: hands over from the launch theme to Theme.Savah
         super.onCreate(savedInstanceState)
         Core.init(this)
+        Thread { runCatching { savah.assistant.accessibility.AccessibilityKeeper.ensureOn(applicationContext, "Savah was opened") } }.start()
         savah.assistant.backup.AutoBackupWorker.apply(this)
         Core.updateSystemDark(this)
         AppLock.onCreate()

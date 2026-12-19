@@ -8,7 +8,7 @@ import savah.assistant.core.ThemeMode
 /**
  * Keeps the launch splash (the Savah logo on the app's own background) in step with the theme chosen inside the app.
  *
- * Android 13+ remembers a splash theme for the next launch, so Light, Dark and AMOLED Black each get their own background. The logo is full colour (yellow to red) on every theme.
+ * Android 13+ remembers a splash theme for the next launch, so Light, Dark and AMOLED Black each get their own background. The logo has no background of its own: a dark mark on the Light splash, a white mark on Dark and AMOLED.
  * Android 12 and older cannot change the splash at run time: there it follows the device's dark mode (Theme.Savah.Starting).
  */
 object SplashTheme {

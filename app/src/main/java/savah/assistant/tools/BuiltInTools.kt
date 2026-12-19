@@ -5,12 +5,12 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
- * The tools Savah starts with: four small ones that prove the contract (one of each risk level) and the first real one, `open_app`
+ * The tools Savah starts with: five small ones that prove the contract (one of each risk level, and one that fails on purpose) and the first real one, `open_app`
  * (see OpenAppTool.kt). The rest of the list in PROJECT_SPEC.md arrives in its own steps.
  */
 object BuiltInTools {
 
-    fun all(launcher: AppLauncher): List<Tool> = listOf(Echo, GetTime, LogNote, TestDangerous, OpenAppTool(launcher))
+    fun all(launcher: AppLauncher): List<Tool> = listOf(Echo, GetTime, LogNote, TestDangerous, TestFlaky(), OpenAppTool(launcher))
 
     /** LOW: repeats a text. Changes nothing. */
     object Echo : Tool {
@@ -89,5 +89,36 @@ object BuiltInTools {
 
         override suspend fun execute(args: Map<String, Any?>): ToolResult =
             ToolResult.Success("Pretended to run '${(args["label"] as? String).orEmpty()}'. Nothing was changed.")
+    }
+
+    /**
+     * LOW: a test tool that fails its first tries on purpose, so the retries in the log can be seen (Step 1.4).
+     * It changes nothing. Tries that come within 3 seconds of each other count as one call; after a pause it starts again.
+     */
+    class TestFlaky : Tool {
+        internal var clock: () -> Long = System::currentTimeMillis
+        private var tries = 0
+        private var lastTry = 0L
+
+        override val spec = ToolSpec(
+            name = "test_flaky",
+            description = "Test tool that fails its first tries on purpose, then works. Does nothing else. Used to show retries in the log.",
+            args = listOf(ArgSpec("fail_first", ArgType.INTEGER, "How many tries fail before it works (0 to 5, default 1)", required = false, min = 0.0, max = 5.0)),
+            risk = RiskLevel.LOW,
+            expect = "It says it worked after the planned number of failures.",
+            retries = 2
+        )
+
+        override suspend fun execute(args: Map<String, Any?>): ToolResult {
+            val now = clock()
+            if (now - lastTry > 3_000) tries = 0
+            lastTry = now
+            val failFirst = ((args["fail_first"] as? Long) ?: 1L).toInt()
+            tries++
+            val thisTry = tries
+            if (thisTry <= failFirst) return ToolResult.Failure("Planned failure $thisTry of $failFirst.", retryable = true)
+            tries = 0
+            return ToolResult.Success("Worked on try $thisTry.")
+        }
     }
 }

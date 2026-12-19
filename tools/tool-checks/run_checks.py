@@ -123,6 +123,34 @@ def check_the_gate_tests_exist():
     if n < 10: return f"RiskGateTest.kt has only {n} tests (expected at least 10): were some deleted?"
 
 
+def check_high_risk_is_never_retried():
+    text = read(TOOLS_DIR + "/ToolRunner.kt")
+    if not re.search(r"maxAttempts\s*=\s*if\s*\(\s*valid\.spec\.risk\.needsConfirmation\s*\)\s*1\b", text):
+        return "ToolRunner must give a high-risk tool exactly one try: 'maxAttempts = if (valid.spec.risk.needsConfirmation) 1 else ...'"
+
+
+def check_retries_are_bounded():
+    text = read(TOOLS_DIR + "/ToolModel.kt")
+    m = re.search(r"MAX_RETRIES\s*=\s*(\d+)", text)
+    if not m or int(m.group(1)) > 3: return "ToolSpec.MAX_RETRIES must exist and be at most 3"
+    if "retries in 0..MAX_RETRIES" not in text: return "ToolSpec no longer checks retries against MAX_RETRIES"
+
+
+def check_the_trace_is_documented():
+    docs = read("docs/TOOLS.md")
+    stages = re.findall(r'\("([a-z ]+)"\)', read(TOOLS_DIR + "/Execution.kt").split("enum class Stage")[1].split("}")[0])
+    missing = [s for s in stages if s not in docs]
+    if not stages: return "could not read the stage names in Execution.kt"
+    if missing: return f"docs/TOOLS.md does not mention these trace stages: {missing}"
+
+
+def check_the_executor_tests_exist():
+    p = ROOT / "app/src/test/java/savah/assistant/tools/ExecutorTest.kt"
+    if not p.exists(): return "app/src/test/.../tools/ExecutorTest.kt is missing: the proof for retries, checks and the trace"
+    n = len(re.findall(r"@Test", p.read_text(encoding="utf-8")))
+    if n < 20: return f"ExecutorTest.kt has only {n} tests (expected at least 20): were some deleted?"
+
+
 CHECKS = [
     ("tools: the tool classes are found", check_some_tools_found),
     ("tools: names are valid and unique", check_names_are_valid_and_unique),
@@ -134,6 +162,10 @@ CHECKS = [
     ("tools: the runner asks the gate first and defaults to no", check_the_runner_asks_the_gate_and_defaults_to_no),
     ("tools: only high risk needs confirmation", check_only_high_risk_needs_confirmation),
     ("tools: the gate tests exist", check_the_gate_tests_exist),
+    ("tools: a high-risk tool is never retried", check_high_risk_is_never_retried),
+    ("tools: retries are bounded (at most 3)", check_retries_are_bounded),
+    ("tools: every trace stage is documented in TOOLS.md", check_the_trace_is_documented),
+    ("tools: the executor tests exist", check_the_executor_tests_exist),
 ]
 
 if __name__ == "__main__":

@@ -24,6 +24,7 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | `log_note` | medium | Writes a note into Savah's own log. The only side effect. |
 | `open_app` | low | Opens an installed app by name or package (Step 1.2). Unknown or ambiguous names fail with a clear message and open nothing. |
 | `test_dangerous` | high | Pretends to be dangerous and does nothing. It exists so Step 1.3 has something to guard. |
+| `test_flaky` | low | Fails its first tries on purpose (`fail_first`, 0 to 5), then works. Changes nothing. It exists so the retries in Step 1.4 can be seen. |
 
 Real phone tools (`open_app` first, Step 1.2) are added the same way: write the tool, add it to `BuiltInTools.all()`, add a row here.
 
@@ -57,5 +58,26 @@ Code: `tools/RiskGate.kt` (the gate, `Approver`, `ConfirmationRequest`), used by
 
 Try it: Developer > Tools > Check a call, paste `{"tool": "test_dangerous", "args": {"label": "x"}}`, tap Run. `test_dangerous` still does nothing even after a yes.
 
+## The executor and the verifier (Step 1.4)
+`ToolRunner.run` is the executor. Every run writes a **trace**, shown under the result on the Tools screen and in the Dev Console:
+
+`proposed -> approved -> executed -> verified -> reported`
+
+The stages are: `proposed` (the call arrived), `rejected` (invalid), `declined` (a high-risk tool was not confirmed), `approved` (confirmed, or low/medium risk),
+`executed` (a try worked), `failed` (a try failed), `retried` (another try starts), `verified` / `not verified` / `not checked` (the tool's own check) and `reported`.
+
+**Retries** (`ToolSpec.retries`, at most 3, with a growing pause between tries):
+- Only a failure marked retryable, or a timeout, is retried. A crash or a plain failure (for example "no such app") is not.
+- **A high-risk tool is never retried:** your one yes covers one try.
+- A failed check is reported, never retried, because repeating an action that did work could do it twice.
+- Example of a failing run: `proposed -> approved -> failed -> retried -> failed -> retried -> failed -> reported`.
+
+**Verification** (`Tool.verify`, run only after a success, with its own 4 s limit): the tool looks at the phone and says whether its `expect` sentence came true.
+- `verified`: seen. `not verified`: looked for and not seen, so the report is a failure ("NOT verified: ..."). `not checked`: the tool has no check, or the phone
+  cannot be looked at right now (never a failure).
+- `open_app` checks that the app really is in front, for up to 2.5 s. It needs **Accessibility** on; without it the result is "not checked".
+
+Try it: Developer > Tools > Check a call, paste `{"tool": "test_flaky", "args": {"fail_first": 2}}` and tap Run.
+
 ## Not built yet
-The executor with retry and the verifier (1.4) and the action log (1.5).
+The action log in the database with replay (1.5).

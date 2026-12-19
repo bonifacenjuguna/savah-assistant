@@ -227,6 +227,18 @@ private fun DevStatusPanel(modifier: Modifier) {
                     onClick = { copyToClipboard(ctx, "Savah diagnostics", Diagnostics.build(ctx), "Diagnostics copied") })
             }
 
+            SectionHeader("Accessibility")
+            var keep by remember { mutableStateOf(savah.assistant.accessibility.AccessibilityKeeper.wanted(ctx)) }
+            val canKeep = remember(tick) { savah.assistant.accessibility.AccessibilityKeeper.canWrite(ctx) }
+            Group {
+                SwitchRow(
+                    "Keep Accessibility on",
+                    if (canKeep) "If Android switches it off (after a reinstall, restart or crash), Savah switches it back on when it starts or is opened. Turn this off to stop that."
+                    else "Needs the Secure settings permission: run scripts\\setup_adb.ps1 once from the PC. Until then Savah cannot do this.",
+                    keep, enabled = canKeep
+                ) { keep = it; savah.assistant.accessibility.AccessibilityKeeper.setWanted(ctx, it) }
+            }
+
             SectionHeader("Overlay")
             Group {
                 SwitchRow("Overlay debug log", "Writes every window change and ring layout to the Events tab", debug) { debug = it; s.overlayDebug = it }

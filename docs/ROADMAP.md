@@ -9,9 +9,9 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-**Current version: 0.0.3-beta.1** (Step 1.3, the risk gate: a confirmation dialog for high-risk tools, plus four fixes from the 0.0.2-beta.2 phone check; waits for your phone check, taps #26 to #31).
+**Current version: 0.0.4-beta.1** (Step 1.4, the executor: retries, outcome check and a step-by-step trace; waits for your phone check, taps #32 to #41). Step 1.3 (0.0.3-beta.1) passed its gates and phone check on 2026-12-19.
 Step 1.1 (0.0.1-beta.2) and Step 1.2 (0.0.2-beta.1) are confirmed on the phone and committed: all gates passed and phone taps #17 to #20 are
-ok (2026-12-18). Gate: backup 18/18, schedule 43/43, notifications 45/45, repo 14/14, tools 6/6, privilege 20 ok. Taps #21 to #25 (0.0.2-beta.2) were checked from screenshots. Next after 1.3: **Step 1.4**.
+ok (2026-12-18). Gate: backup 18/18, schedule 43/43, notifications 45/45, repo 14/14, tools 6/6, privilege 20 ok. Taps #21 to #25 (0.0.2-beta.2) were checked from screenshots. Step 1.3 gate (0.0.3-beta.1): unit tests, Lint and all checks passed (tools 10/10). Next: **Step 1.5**.
 
 | Step | Status | Notes |
 |---|---|---|
@@ -24,8 +24,9 @@ ok (2026-12-18). Gate: backup 18/18, schedule 43/43, notifications 45/45, repo 1
 | 1.1 Tool contract | ✅ | Built in 0.0.1-beta.2, gate passes, phone check done. Also fixed: Dev Console lines are coloured by level. |
 | 1.2 `open_app` | ✅ | Built in 0.0.2-beta.1, gate passes, phone taps #17 to #20 confirmed. |
 | UI fixes (0.0.2-beta.2) | 🟢 🔲 | Old A/V splash logo removed (it was a night-mode leftover), Dev Console moved into **Developer** (tabs Console, Events, Status, Tools), full-height log, event log scrolls, menu scrolls as one page. Phone check: smoke test #21 to #25. |
-| 1.3 Validator + risk gate | 🟢 🔲 | Built in 0.0.3-beta.1 (Day 4). High-risk tools ask in a dialog; no answer or a "no" runs nothing; only `ToolRunner` may execute a tool (checked). Also fixed: trailing text after a call, Tools buttons, drawer switch text, StrictMode disk read. Phone check: smoke test #26 to #31. |
-| 1.4 Executor + verifier, 1.5 Action log + replay | ⏳ | Days 5 and 6. **Next: Step 1.4.** |
+| 1.3 Validator + risk gate | ✅ | Built in 0.0.3-beta.1 (Day 4). High-risk tools ask in a dialog; no answer or a "no" runs nothing; only `ToolRunner` may execute a tool (checked). Also fixed: trailing text after a call, Tools buttons, drawer switch text, StrictMode disk read. Phone check: smoke test #26 to #31. |
+| 1.4 Executor + verifier | 🟢 🔲 | Built in 0.0.4-beta.1 (Day 5). Retries (never for high risk), outcome check (`open_app` checks the app is in front), trace `proposed -> approved -> executed -> verified -> reported`. Phone check: smoke test #32 to #37, plus #38 to #40 for the Accessibility keeper fix, #41 for the splash logo fix. |
+| 1.5 Action log + replay | ⏳ | **Next (Day 6).** |
 | 1.6 Leak Watch | ⏳ | New, Day 7. LeakCanary stays as it is. |
 | 2.1 to 8.x | ⏳ | See the phases below. Every day after Day 6 moved one day later when Step 1.6 was added: the plan is now 57 days. |
 

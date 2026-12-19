@@ -113,12 +113,45 @@ def check_splash_has_one_logo():
     if night: return "a night-only splash logo can show an old logo on dark phones: " + ", ".join(night)
 
 
+def check_splash_logo_has_no_background():
+    # The splash logo is the mark only. A filled circle behind it (the old white disc) shows as a white background on the splash.
+    res = ROOT / "app/src/main/res/drawable"
+    files = sorted(res.glob("splash_logo*.xml"))
+    if not files: return "no splash_logo*.xml found"
+    problems = []
+    for f in files:
+        text = f.read_text(encoding="utf-8")
+        paths = re.findall(r"<path\b.*?/>", text, re.S)
+        if len(paths) != 1: problems.append(f"{f.name} has {len(paths)} paths (expected only the mark)")
+        if "A96,96" in text: problems.append(f"{f.name} still draws the background circle")
+    themes = read("app/src/main/res/values/themes.xml")
+    if "splash_logo_color" in themes: problems.append("themes.xml still uses splash_logo_color")
+    for style, logo in (("Dark", "splash_logo_white"), ("Amoled", "splash_logo_white"), ("Light", "splash_logo_black")):
+        m = re.search(r'name="Theme\.Savah\.Starting\.' + style + r'".*?</style>', themes, re.S)
+        if not m or logo not in m.group(0): problems.append(f"the {style} splash should use {logo} (a mark that shows on its background)")
+    if problems: return "; ".join(problems)
+
+
 def check_new_chat_prompt_updates_itself():
     p = ROOT / "docs/NEW_CHAT_PROMPT.txt"
     if not p.exists(): return "docs/NEW_CHAT_PROMPT.txt is missing"
     t = p.read_text(encoding="utf-8")
     if "NEW_CHAT_PROMPT" not in t or "update" not in t.lower(): return "NEW_CHAT_PROMPT.txt no longer tells Claude to update the file itself after each build"
     if "NEW_CHAT_PROMPT" not in read("docs/BUILD_PLAYBOOK.md"): return "docs/BUILD_PLAYBOOK.md does not mention updating NEW_CHAT_PROMPT.txt"
+
+
+def check_accessibility_keeper_is_wired():
+    m = read("app/src/main/AndroidManifest.xml")
+    if "WRITE_SECURE_SETTINGS" not in m: return "WRITE_SECURE_SETTINGS left the manifest: Savah can no longer switch its own Accessibility back on"
+    i = m.find(".accessibility.AccessibilityKeeperReceiver")
+    if i < 0: return "the AccessibilityKeeperReceiver is not in the manifest"
+    block = m[i:m.find("</receiver>", i)]
+    for a in ("MY_PACKAGE_REPLACED", "BOOT_COMPLETED"):
+        if a not in block: return f"AccessibilityKeeperReceiver no longer listens for {a}"
+    if "AccessibilityKeeper.ensureOn" not in read("app/src/main/java/savah/assistant/ui/MainActivity.kt"):
+        return "MainActivity no longer calls AccessibilityKeeper.ensureOn when Savah opens"
+    if not (ROOT / "app/src/test/java/savah/assistant/accessibility/AccessibilityKeeperTest.kt").exists():
+        return "AccessibilityKeeperTest.kt is missing"
 
 
 def check_no_secrets_committed():
@@ -132,6 +165,8 @@ def check_no_secrets_committed():
 
 
 CHECKS = [
+    ("branding: the splash logo has no background disc and shows on every splash", check_splash_logo_has_no_background),
+    ("accessibility: the keeper is wired (receiver, app start, permission, test)", check_accessibility_keeper_is_wired),
     ("version: build.gradle.kts matches the newest CHANGELOG entry", check_version_in_changelog),
     ("version: README mentions the current version", check_version_in_readme),
     ("version: HANDOFF mentions the current version", check_version_in_handoff),

@@ -6,6 +6,9 @@ class FakeLauncher(
     private val outcome: LaunchOutcome = LaunchOutcome.Started
 ) : AppLauncher {
     val launched = mutableListOf<String>()
+    /** What the pretend phone says is in front. Null means "cannot tell". Set it to the package that should come to the front. */
+    var foreground: String? = null
+    override fun foregroundPackage(): String? = foreground
     override fun installedApps(): List<AppEntry> = apps
     override fun launch(packageName: String): LaunchOutcome { launched += packageName; return outcome }
 

@@ -103,4 +103,10 @@ data class ToolCall(val tool: String, val args: Map<String, Any?> = emptyMap())
 interface Tool {
     val spec: ToolSpec
     suspend fun execute(args: Map<String, Any?>): ToolResult
+
+    /**
+     * Step 1.4: after a successful run, look at the phone and say whether [ToolSpec.expect] really happened.
+     * The default is "not checked": a tool without a check is never reported as failed because of it.
+     */
+    suspend fun verify(args: Map<String, Any?>, result: ToolResult.Success): Verification = Verification.NotChecked("This tool has no automatic check.")
 }
