@@ -37,7 +37,7 @@ private val menuGroups: List<Pair<String, List<Dest>>> = listOf(
     "Automate" to listOf(Dest.TEMPLATES, Dest.VARIABLES, Dest.SCRIPTS, Dest.SCHEDULES, Dest.NOTIFICATIONS, Dest.ANALYSIS),
     "Capture and inspect" to listOf(Dest.CAPTURE, Dest.INSPECTOR, Dest.ACTIVITY),
     "Your data and safety" to listOf(Dest.PERMISSIONS, Dest.PRIVILEGE, Dest.BACKUP),
-    "More" to listOf(Dest.DEVELOPER, Dest.CONSOLE, Dest.HELP)
+    "More" to listOf(Dest.DEVELOPER, Dest.HELP)
 )
 
 /** Side menu: compact, logo and version on top, About last as a button. */
@@ -54,7 +54,8 @@ fun AppDrawer(onGo: (Dest) -> Unit) {
         modifier = Modifier.fillMaxWidth(0.74f).widthIn(max = 300.dp),
         drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+        // The whole menu scrolls as one page: title, master switch, pages and About. Nothing is pinned.
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
             Row(Modifier.padding(start = 12.dp, top = 22.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest), Alignment.Center) {
                     Image(painterResource(R.drawable.ic_logo), null, Modifier.size(26.dp), colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface))
@@ -69,7 +70,7 @@ fun AppDrawer(onGo: (Dest) -> Unit) {
             AppPowerCard()
             Spacer(Modifier.height(6.dp))
 
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Column {
                 menuGroups.forEachIndexed { gi, (title, pages) ->
                     Text(
                         title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,

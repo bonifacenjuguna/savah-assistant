@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.0.2-beta.2
+
+UI fixes on top of Step 1.2, plus a roadmap change. Version code 5. Built, waiting for your check on the phone. No tool logic changed.
+
+- **Old splash logo removed.** The old "A V" mark came from `drawable-night/splash_logo.xml`, which Android used on every phone in dark mode (and for the
+  Leaks icon too). That file is deleted, so the splash always shows the Savah mark. A new repo check fails if the old mark or a night-only splash logo
+  ever comes back. The branding folder was checked: it only holds the current logo.
+- **Dev Console moved into Developer** (Menu > More > Developer), which now has four tabs: **Console** (the live log, coloured, fills the page; buttons are a
+  single row of chips you can swipe, every label readable; a line count with warnings and errors; "Follow newest"), **Events** (the live event log in
+  its own scrolling box, last 200 events), **Status** (crash report, log settings, diagnostics, overlay, engine states) and **Tools** (the tool contract and a
+  note about leaks). The separate Dev Console menu and settings entries are gone; `--es screen console` still works.
+- **The event log can no longer make the page long**: it scrolls in its own box.
+- **The side menu scrolls as one page**: the Savah title, the master switch, the pages and About all move together; nothing is pinned.
+- **Roadmap**: new Step 1.6 "Leak Watch" (Day 7), Savah's own small leak watcher beside LeakCanary. Every later day moved one day later (57 days in total).
+  LeakCanary stays as it is and can be removed with one line (see `docs/HANDOFF.md`).
+- **`docs/NEW_CHAT_PROMPT.txt` now updates itself**: Claude re-reads it after every build, edits it when how we work changed, and sends you the current copy.
+- Docs and tests: three new repo checks (old logo gone, no night-only splash logo, NEW_CHAT_PROMPT exists and updates itself), smoke test taps #21 to #25.
+
 ## 0.0.2-beta.1
 
 Step 1.2 (Phase 1): the first real tool, `open_app`. Version code 4. Built, waiting for your check on the phone.

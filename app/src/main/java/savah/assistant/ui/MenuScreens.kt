@@ -6,6 +6,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -106,19 +108,90 @@ private fun NotificationsOverview(requestPerm: (Array<String>, (Boolean) -> Unit
 // Developer
 // ======================================================================================================
 
+private enum class DevTab(val label: String) { CONSOLE("Console"), EVENTS("Events"), STATUS("Status"), TOOLS("Tools") }
+
+/**
+ * The Developer page: four tabs so nothing is cramped. Console (the live app log, full height), Events (the engines' live event log,
+ * scrolls on its own), Status (crash report, log settings, diagnostics, overlay, engine states) and Tools (the tool contract).
+ */
 @Composable
-fun DeveloperScreen(onBack: () -> Unit) {
+fun DeveloperScreen(onBack: () -> Unit, onOpenTools: () -> Unit = {}) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize()) {
+        AvTopBar("Developer", onBack)
+        TabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
+            DevTab.entries.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t.label, maxLines = 1) }) }
+        }
+        when (DevTab.entries[tab]) {
+            DevTab.CONSOLE -> DevConsolePanel(onOpenTools, Modifier.weight(1f).fillMaxWidth())
+            DevTab.EVENTS -> DevEventsPanel(Modifier.weight(1f).fillMaxWidth())
+            DevTab.STATUS -> DevStatusPanel(Modifier.weight(1f).fillMaxWidth())
+            DevTab.TOOLS -> DevToolsPanel(onOpenTools, Modifier.weight(1f).fillMaxWidth())
+        }
+    }
+}
+
+/** The engines' live event log. It has its own scroll area and shows at most [MAX_SHOWN] events, so it can never grow the page. */
+@Composable
+private fun DevEventsPanel(modifier: Modifier) {
+    val mode = themeMode()
+    val activity by Core.activity.collectAsStateWithLifecycle()
+    val shown = activity.take(MAX_SHOWN)
+    Column(modifier.padding(horizontal = 16.dp)) {
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (activity.isEmpty()) "No events yet" else "Showing ${shown.size} of ${activity.size} events",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f)
+            )
+            TextButton(onClick = { Core.clearActivity() }) { Text("Clear") }
+        }
+        Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer)) {
+            if (shown.isEmpty()) {
+                Text("Waiting for events.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
+            } else {
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(shown) { e ->
+                        val col = when (e.severity) { Severity.ERROR -> Semantic.danger(mode); Severity.WARNING -> Semantic.warn(mode); else -> MaterialTheme.colorScheme.onSurface }
+                        Text("${fmtTimeShort(e.time)}  ${e.engine.name.take(3)}  ${e.message}", style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp), fontFamily = FontFamily.Monospace, color = col)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
+private const val MAX_SHOWN = 200
+
+@Composable
+private fun DevToolsPanel(onOpenTools: () -> Unit, modifier: Modifier) {
+    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        SectionHeader("Tool contract")
+        Group {
+            ListRow("Registered tools", "Every tool with its risk and schema. Check and run calls", Icons.Outlined.Build, onClick = onOpenTools)
+        }
+        SectionHeader("Memory leaks")
+        Group {
+            ListRow(
+                "Leaks (LeakCanary)", "Debug builds only. It has its own Leaks icon on the home screen, runs only on this phone and has no internet access. " +
+                    "Open that icon to see leaks. It can be removed from the build at any time (see docs/HANDOFF.md).",
+                Icons.Outlined.Memory
+            )
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun DevStatusPanel(modifier: Modifier) {
     val ctx = LocalContext.current
     val s = Core.store
     val mode = themeMode()
-    val activity by Core.activity.collectAsStateWithLifecycle()
     val tick = rememberTick(1500)
     var crash by remember { mutableStateOf(CrashLog.last(ctx)) }
     var debug by remember { mutableStateOf(s.overlayDebug) }
 
-    Column(Modifier.fillMaxSize()) {
-        AvTopBar("Developer", onBack)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             SectionHeader("Crash report")
             Group {
                 if (crash == null) ListRow("No crash recorded", "The last crash or handled error is kept here", Icons.Outlined.BugReport)
@@ -156,7 +229,7 @@ fun DeveloperScreen(onBack: () -> Unit) {
 
             SectionHeader("Overlay")
             Group {
-                SwitchRow("Overlay debug log", "Writes every window change and ring layout to the event log below", debug) { debug = it; s.overlayDebug = it }
+                SwitchRow("Overlay debug log", "Writes every window change and ring layout to the Events tab", debug) { debug = it; s.overlayDebug = it }
                 RowDivider()
                 ListRow("Reset overlay position", "Puts the orb back on the right edge, minimised", Icons.Outlined.Refresh, onClick = {
                     s.anchorFx = 1f; s.anchorFy = 0.4f; s.windowMode = WindowMode.MINIMISED
@@ -177,22 +250,7 @@ fun DeveloperScreen(onBack: () -> Unit) {
                     ListRow(e.label, "Switch ${if (s.engineEnabled(e)) "on" else "off"}", trailing = { StatusChip(st.name.lowercase().replace('_', ' '), col) })
                 }
             }
-
-            Row(Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Live event log", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f).padding(start = 16.dp))
-                TextButton(onClick = { Core.clearActivity() }) { Text("Clear") }
-            }
-            Group {
-                if (activity.isEmpty()) Text("Waiting for events.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
-                else Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    activity.take(40).forEach { e ->
-                        val col = when (e.severity) { Severity.ERROR -> Semantic.danger(mode); Severity.WARNING -> Semantic.warn(mode); else -> MaterialTheme.colorScheme.onSurface }
-                        Text("${fmtTimeShort(e.time)}  ${e.engine.name.take(3)}  ${e.message}", style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp), fontFamily = FontFamily.Monospace, color = col)
-                    }
-                }
-            }
-            Spacer(Modifier.height(24.dp))
-        }
+        Spacer(Modifier.height(24.dp))
     }
 }
 

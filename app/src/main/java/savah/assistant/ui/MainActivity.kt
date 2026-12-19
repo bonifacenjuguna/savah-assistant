@@ -345,9 +345,8 @@ fun SavahApp(vm: LibraryViewModel, requested: String?, consumed: () -> Unit) {
                     Dest.PERMISSIONS -> PermissionCentreScreen(toggle, requestPerm, back)
                     Dest.NOTIFICATIONS -> NotificationsScreen(requestPerm, back)
                     Dest.PRIVILEGE -> PrivilegeStatusScreen(back)
-                    Dest.CONSOLE -> DevConsoleScreen(back) { go(Dest.TOOLS) }
                     Dest.TOOLS -> ToolsScreen(back)
-                    Dest.DEVELOPER -> DeveloperScreen(back)
+                    Dest.DEVELOPER, Dest.CONSOLE -> DeveloperScreen(back) { go(Dest.TOOLS) }   // the console now lives in the Developer page
                     Dest.BACKUP -> BackupRestoreScreen(back)
                     Dest.SCHEDULES -> SchedulerScreen(back)
                     Dest.TEMPLATES -> TemplatesScreen(back)

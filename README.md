@@ -2,7 +2,7 @@
 
 An advanced on-device phone-control assistant for Android. Personal use, sideloaded, works offline.
 
-**Version 0.0.2-beta.1** (started from 0.0.0-base). Steps 1.1 and 1.2 are in: a tool contract (registry, schemas, risk levels, argument checks) and the first real tool, `open_app`. The base the assistant is built on: a working automation engine (flows, triggers,
+**Version 0.0.2-beta.2** (started from 0.0.0-base). Steps 1.1 and 1.2 are in: a tool contract (registry, schemas, risk levels, argument checks) and the first real tool, `open_app`. The base the assistant is built on: a working automation engine (flows, triggers,
 scheduler, notification rules, scripts, overlay, capture, backups, app lock) with its website, accounts and updater removed.
 
 - Package and application ID: `savah.assistant`
@@ -39,7 +39,7 @@ scripts/quality.ps1 -SelfTest    # proves the gate fails when it should (adds a 
 
 `quality.ps1` is the only command to remember: it finds and runs every check, including any new `tools/<name>-checks/run_checks.py` you add. Use `-Fast` after small changes, the plain command before a commit, and `-Device` before a tag (it also builds, installs and prints the phone smoke test, `docs/SMOKE_TEST.md`). `-List` shows what would run.
 
-Debug builds also run StrictMode (problems are written once to the log) and LeakCanary. Open **Menu > More > Dev Console** to watch the log live.
+Debug builds also run StrictMode (problems are written once to the log) and LeakCanary. Open **Menu > More > Developer > Console** to watch the log live (coloured by level).
 
 ## Layout
 

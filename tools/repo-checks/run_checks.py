@@ -94,6 +94,33 @@ def check_playbook_files_exist():
     if missing: return "missing: " + ", ".join(missing)
 
 
+# The old "A V" logo from the app Savah was started from. It must never come back (it once survived as a night-mode splash).
+OLD_LOGO_PATH_SNIPPETS = ["136.86,108.16 L162.7,152.53", "M103.71,167.42 L136.86,108.16"]
+
+
+def check_old_logo_is_gone():
+    hits = []
+    for folder in ("app/src/main/res", "branding"):
+        for f in (ROOT / folder).rglob("*"):
+            if f.is_file() and f.suffix in (".xml", ".svg"):
+                text = f.read_text(encoding="utf-8", errors="ignore")
+                if any(sn in text for sn in OLD_LOGO_PATH_SNIPPETS): hits.append(str(f.relative_to(ROOT)))
+    if hits: return "the old logo is in: " + ", ".join(hits)
+
+
+def check_splash_has_one_logo():
+    night = sorted(p.name for p in (ROOT / "app/src/main/res").glob("drawable-night*/splash_logo*"))
+    if night: return "a night-only splash logo can show an old logo on dark phones: " + ", ".join(night)
+
+
+def check_new_chat_prompt_updates_itself():
+    p = ROOT / "docs/NEW_CHAT_PROMPT.txt"
+    if not p.exists(): return "docs/NEW_CHAT_PROMPT.txt is missing"
+    t = p.read_text(encoding="utf-8")
+    if "NEW_CHAT_PROMPT" not in t or "update" not in t.lower(): return "NEW_CHAT_PROMPT.txt no longer tells Claude to update the file itself after each build"
+    if "NEW_CHAT_PROMPT" not in read("docs/BUILD_PLAYBOOK.md"): return "docs/BUILD_PLAYBOOK.md does not mention updating NEW_CHAT_PROMPT.txt"
+
+
 def check_no_secrets_committed():
     pat = re.compile(r'(api[_-]?key|secret|password)\s*[:=]\s*"[A-Za-z0-9_\-]{16,}"', re.I)
     hits = []
@@ -116,6 +143,9 @@ CHECKS = [
     ("privacy: INTERNET stays removed from the manifest", check_internet_stays_removed),
     ("privacy: allowBackup stays off", check_allow_backup_off),
     ("privacy: no hard-coded secrets", check_no_secrets_committed),
+    ("branding: the old logo is not in res or branding", check_old_logo_is_gone),
+    ("branding: no night-only splash logo", check_splash_has_one_logo),
+    ("docs: NEW_CHAT_PROMPT.txt exists and updates itself every build", check_new_chat_prompt_updates_itself),
     ("docs: roadmap keeps its Progress table", check_roadmap_has_progress_table),
     ("docs: handoff, playbook, smoke test, roadmap and spec exist", check_playbook_files_exist),
     ("tools: every *-checks folder has a run_checks.py", check_every_checks_folder_runs),

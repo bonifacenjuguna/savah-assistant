@@ -21,6 +21,9 @@ STEP 3. HOW I WANT YOU TO WORK
 - You cannot compile or run Android code. Say honestly what you could not test. Mark a step as "built, waiting for my check" until I confirm.
 - Follow docs/BUILD_PLAYBOOK.md exactly. It is the definition of done for every build.
 - If I attach screenshots or logs, read them and tell me what they mean in plain words.
+- Only the current Savah logo (hexagon with three gears) may be in the project or in any zip. Never bring back the old "A V" logo, in any folder (check drawable-night too).
+- Keep dev tools removable (for example LeakCanary is one line in app/build.gradle.kts). Say so in docs/HANDOFF.md when you add one.
+- UI must be readable on a phone: no cramped buttons, long lists scroll inside their own box, and pages scroll as a whole.
 
 STEP 4. AT THE END OF EVERY BUILD YOU MUST GIVE ME ALL OF THIS
 1. A patch zip with only the changed files (in their folder structure, so I can unzip over my project and choose Replace all) and a full project zip (without build and .gradle folders).
@@ -28,7 +31,8 @@ STEP 4. AT THE END OF EVERY BUILD YOU MUST GIVE ME ALL OF THIS
 3. The quality checks updated for this build: new unit tests, or a new check in tools/repo-checks or a new tools/<name>-checks/run_checks.py (scripts/quality.ps1 finds them by itself), and new taps in docs/SMOKE_TEST.md if something is only visible on the phone. Scripts always change in pairs (.ps1 and .sh), and .ps1 files stay ASCII only.
 4. The commands to run, in order, each in a code block: .\scripts\quality.ps1 -Fast, then .\scripts\quality.ps1, then .\scripts\quality.ps1 -Device before tagging.
 5. The commit message and the commit description as TWO SEPARATE CODE BLOCKS that I can copy: first the subject line alone, then the description. After them, the commands: git add -A, git commit, git tag v<version>.
-6. One last line: "Next: Step x.y", and a reminder to send you the table printed by quality.ps1 and anything that failed.
+6. docs/NEW_CHAT_PROMPT.txt (this message) updated by you if anything about how we work changed, and the current copy sent to me with the zips. Do this yourself every build, I will not ask.
+7. One last line: "Next: Step x.y", and a reminder to send you the table printed by quality.ps1 and anything that failed.
 
 WHAT I WILL SEND YOU AFTER EACH BUILD
 The table printed at the end of .\scripts\quality.ps1 and any red text above it, and what I saw on the phone. Use it to fix problems before moving on. When all gates pass and my phone checks are done, mark the step finished and move to the next one.

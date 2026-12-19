@@ -1,7 +1,7 @@
 # Tools: the contract (Step 1.1)
 
 A **tool** is the only way anything (you now, an AI later) can make Savah do something. The code is in
-`app/src/main/java/savah/assistant/tools/`. See it on the phone: **Dev Console > Registered tools**
+`app/src/main/java/savah/assistant/tools/`. See it on the phone: **Developer > Tools > Registered tools** (or the Tools chip in Developer > Console)
 (or `adb shell am start -n savah.assistant/.ui.MainActivity --es screen tools`).
 
 ## The rules

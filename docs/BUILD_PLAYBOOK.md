@@ -35,7 +35,10 @@ Follow this at the end of **every** roadmap step, in this order. It is what keep
 4. For every new thing the owner can try on the phone, give the exact text to type or paste (for example the JSON of a tool call), plus what he should see.
 5. **Commit message and description, as two separate code blocks** (the subject line alone, then the description), then the commands:
    `git add -A`, `git commit` (paste both), `git tag v<version>`.
-6. End with one line: "Next: Step x.y", and tell the owner to send the quality table and anything that failed.
+6. **Update `docs/NEW_CHAT_PROMPT.txt` yourself.** After every build, re-read it. If anything about how we work changed (new rules, new habits of the owner,
+   a new kind of check, a changed folder or command), edit it in the same commit. Then send the current copy to the owner next to the zips, even when nothing
+   changed, so he can use it for the next chat. He should never have to ask for this.
+7. End with one line: "Next: Step x.y", and tell the owner to send the quality table and anything that failed.
 
 ## Commit format
 Subject: `feat: Savah <version> - <what this build adds>` (use `fix:`, `docs:`, `chore:` when it fits).
