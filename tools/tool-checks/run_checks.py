@@ -74,12 +74,53 @@ def check_docs_list_every_tool_with_the_same_risk():
     if problems: return "; ".join(problems)
 
 
-def check_a_high_risk_tool_cannot_do_harm_yet():
-    # Until the confirmation gate exists (Step 1.3), a HIGH tool may only be the do-nothing test tool.
-    gate = (ROOT / "app/src/main/java/savah/assistant/tools/RiskGate.kt").exists()
-    if gate: return None
+def check_the_risk_gate_exists():
+    # Step 1.3 built the gate. If the file goes missing, a HIGH tool may only be the do-nothing test tool again.
+    if (ROOT / TOOLS_DIR / "RiskGate.kt").exists(): return None
     bad = [n for _, n, r in kotlin_tools() if r == "HIGH" and not (n or "").startswith("test_")]
-    if bad: return f"HIGH-risk tool(s) {bad} exist before the confirmation gate (Step 1.3). Name them test_* and make them do nothing."
+    if bad: return f"RiskGate.kt is missing and HIGH-risk tool(s) {bad} exist. Restore the gate, or name them test_* and make them do nothing."
+    return "RiskGate.kt is missing (Step 1.3). Restore it."
+
+
+def check_only_the_runner_executes_tools():
+    # The gate only works if there is no other door: no other file that works with tools may call `.execute(` on one.
+    # (Files that never touch the tools package, such as the flow engine's own executors, are not looked at.)
+    allowed = {TOOLS_DIR + "/ToolRunner.kt"}
+    hits = []
+    for f in sorted((ROOT / "app/src/main").rglob("*.kt")):
+        rel = f.relative_to(ROOT).as_posix()
+        if rel in allowed: continue
+        text = f.read_text(encoding="utf-8")
+        if "savah.assistant.tools" not in text: continue
+        for i, line in enumerate(text.splitlines(), 1):
+            code = line.split("//")[0]
+            if re.search(r"\.execute\(", code): hits.append(f"{rel}:{i}")
+    if hits: return "a tool is executed outside ToolRunner (this skips the risk gate): " + ", ".join(hits)
+
+
+def check_the_runner_asks_the_gate_and_defaults_to_no():
+    text = read(TOOLS_DIR + "/ToolRunner.kt")
+    gate = text.find("RiskGate.decide(")
+    run = text.find(".execute(")
+    if gate < 0: return "ToolRunner.kt no longer calls RiskGate.decide(...)"
+    if run < 0: return "ToolRunner.kt no longer executes tools: has the file changed shape?"
+    if gate > run: return "ToolRunner.kt executes a tool before it asks the RiskGate"
+    if not re.search(r"approver:\s*Approver\s*=\s*Approver\.DenyAll", text): return "ToolRunner.run must default 'approver' to Approver.DenyAll (no approver = no high-risk tool)"
+    if "needsConfirmation" not in read(TOOLS_DIR + "/RiskGate.kt"): return "RiskGate.kt no longer looks at RiskLevel.needsConfirmation"
+
+
+def check_only_high_risk_needs_confirmation():
+    text = read(TOOLS_DIR + "/ToolModel.kt")
+    m = re.search(r"needsConfirmation:\s*Boolean\s*get\(\)\s*=\s*(.+)", text)
+    if not m: return "could not find RiskLevel.needsConfirmation in ToolModel.kt"
+    if m.group(1).strip() != "this == HIGH": return f"RiskLevel.needsConfirmation is '{m.group(1).strip()}', expected 'this == HIGH'"
+
+
+def check_the_gate_tests_exist():
+    p = ROOT / "app/src/test/java/savah/assistant/tools/RiskGateTest.kt"
+    if not p.exists(): return "app/src/test/.../tools/RiskGateTest.kt is missing: the proof that high-risk tools never run unconfirmed"
+    n = len(re.findall(r"@Test", p.read_text(encoding="utf-8")))
+    if n < 10: return f"RiskGateTest.kt has only {n} tests (expected at least 10): were some deleted?"
 
 
 CHECKS = [
@@ -88,7 +129,11 @@ CHECKS = [
     ("tools: every tool object is registered in all()", check_every_tool_is_registered),
     ("tools: every tool has a risk level", check_every_tool_has_a_risk),
     ("tools: docs/TOOLS.md matches the code (names and risk)", check_docs_list_every_tool_with_the_same_risk),
-    ("tools: no real high-risk tool before the confirmation gate", check_a_high_risk_tool_cannot_do_harm_yet),
+    ("tools: the risk gate exists", check_the_risk_gate_exists),
+    ("tools: only ToolRunner executes tools (no side door)", check_only_the_runner_executes_tools),
+    ("tools: the runner asks the gate first and defaults to no", check_the_runner_asks_the_gate_and_defaults_to_no),
+    ("tools: only high risk needs confirmation", check_only_high_risk_needs_confirmation),
+    ("tools: the gate tests exist", check_the_gate_tests_exist),
 ]
 
 if __name__ == "__main__":

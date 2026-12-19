@@ -36,8 +36,8 @@ Real phone tools (`open_app` first, Step 1.2) are added the same way: write the 
 ```
 
 ## Running a tool (Step 1.2)
-`ToolRunner.run(registry, call)` is the small runner behind the Run buttons on the Tools screen: it validates the call, **refuses every
-high-risk tool** (they wait for the confirmation dialog), runs the rest with the tool's own timeout, and measures the time in ms.
+`ToolRunner.run(registry, call, approver)` is the small runner behind the Run buttons on the Tools screen: it validates the call, asks the
+**risk gate** (below), runs the tool with its own timeout, and measures the time in ms.
 A tool that throws or hangs becomes a normal failure, never a crash. The time shown is how long Savah took to ask Android to open the
 app, not how long the app takes to appear (the Verifier in Step 1.4 checks that the app really came to the front).
 
@@ -45,5 +45,17 @@ How `open_app` finds an app (`AppResolver`): exact package, then exact name, the
 contains it. Case, accents and spaces do not matter. If two apps fit (for example two called "Files"), nothing opens and the message
 lists the packages. Only apps with a launcher icon are visible (the manifest `queries` entry).
 
+## The risk gate (Step 1.3)
+Code: `tools/RiskGate.kt` (the gate, `Approver`, `ConfirmationRequest`), used by `ToolRunner`. Dialog: `ui/ToolsScreen.kt`.
+
+1. Low and medium tools run without asking. A **high** tool first calls the `Approver` (the dialog) with the checked call: tool, risk, values, expected result.
+2. Only a clear **yes** runs it. A "no", closing the box, a crash while asking, no answer in 60 seconds, or the screen going away all mean it does **not** run
+   (fail-closed). The default approver is `Approver.DenyAll`, so any code that does not pass one can never run a high-risk tool.
+3. A yes is never remembered: the next call asks again. An invalid call is rejected before anyone is asked.
+4. **No side door:** `ToolRunner` is the only place that calls `execute` on a tool. `tools/tool-checks` fails if another file that uses the tools package does.
+5. Results: `Declined` (you said no, no answer, could not ask) or `Done` (it ran). Both are written to the Dev Console log.
+
+Try it: Developer > Tools > Check a call, paste `{"tool": "test_dangerous", "args": {"label": "x"}}`, tap Run. `test_dangerous` still does nothing even after a yes.
+
 ## Not built yet
-The confirmation dialog (1.3), the executor with retry and the verifier (1.4) and the action log (1.5).
+The executor with retry and the verifier (1.4) and the action log (1.5).

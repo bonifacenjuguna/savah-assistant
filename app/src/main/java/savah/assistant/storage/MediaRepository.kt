@@ -351,11 +351,14 @@ class MediaRepository(context: Context) {
 
     // ------------------------------------------------------------------ storage stats
 
-    fun deviceStorage(): Pair<Long, Long> = runCatching {
-        @Suppress("DEPRECATION")
-        val s = StatFs(Environment.getExternalStorageDirectory().path)
-        s.availableBytes to s.totalBytes
-    }.getOrDefault(0L to 0L)
+    /** Disk access, so it runs on the IO thread (StrictMode DiskReadViolation found on the phone in 0.0.2-beta.2). */
+    suspend fun deviceStorage(): Pair<Long, Long> = withContext(Dispatchers.IO) {
+        runCatching {
+            @Suppress("DEPRECATION")
+            val s = StatFs(Environment.getExternalStorageDirectory().path)
+            s.availableBytes to s.totalBytes
+        }.getOrDefault(0L to 0L)
+    }
 
     private fun stamp() = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
 

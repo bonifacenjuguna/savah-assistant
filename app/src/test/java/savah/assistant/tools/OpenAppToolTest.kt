@@ -73,17 +73,18 @@ class OpenAppToolTest {
     private fun registryOf(vararg t: Tool) = ToolRegistry().apply { t.forEach { register(it) } }
     private fun spec(name: String, risk: RiskLevel, timeout: Long = 5_000) = ToolSpec(name, "d", risk = risk, expect = "e", timeoutMs = timeout)
 
-    @Test fun aHighRiskToolIsNeverRunByTheRunner() {
+    @Test fun aHighRiskToolIsNeverRunWhenNobodyIsAsking() {
+        // No approver passed: the default is "no". (The full gate tests are in RiskGateTest.)
         val t = Counting(spec("scary_tool", RiskLevel.HIGH)) { ToolResult.Success("ran") }
         val r = runBlocking { ToolRunner.run(registryOf(t), ToolCall("scary_tool")) }
-        assertTrue(r is RunReport.NeedsConfirmation)
+        assertTrue(r is RunReport.Declined)
         assertEquals(0, t.runs)
-        assertTrue(r.text().contains("needs your confirmation"))
+        assertTrue(r.text().contains("high risk"))
     }
     @Test fun theBuiltInDangerousTestToolIsNotRunEither() {
         val registry = ToolRegistry().apply { BuiltInTools.all(FakeLauncher()).forEach { register(it) } }
         val r = runBlocking { ToolRunner.run(registry, ToolCall("test_dangerous", mapOf("label" to "x"))) }
-        assertTrue(r is RunReport.NeedsConfirmation)
+        assertTrue(r is RunReport.Declined)
     }
     @Test fun mediumAndLowToolsRun() {
         val m = Counting(spec("mid_tool", RiskLevel.MEDIUM)) { ToolResult.Success("ok") }

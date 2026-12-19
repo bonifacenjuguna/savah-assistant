@@ -2,7 +2,7 @@
 
 An advanced on-device phone-control assistant for Android. Personal use, sideloaded, works offline.
 
-**Version 0.0.2-beta.2** (started from 0.0.0-base). Steps 1.1 and 1.2 are in: a tool contract (registry, schemas, risk levels, argument checks) and the first real tool, `open_app`. The base the assistant is built on: a working automation engine (flows, triggers,
+**Version 0.0.3-beta.1** (started from 0.0.0-base). Steps 1.1 to 1.3 are in: a tool contract (registry, schemas, risk levels, argument checks), the first real tool, `open_app`, and the risk gate (a high-risk tool only runs after you confirm it in a dialog). The base the assistant is built on: a working automation engine (flows, triggers,
 scheduler, notification rules, scripts, overlay, capture, backups, app lock) with its website, accounts and updater removed.
 
 - Package and application ID: `savah.assistant`

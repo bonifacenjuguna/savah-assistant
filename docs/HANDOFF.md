@@ -10,14 +10,15 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
-- **Current version: 0.0.2-beta.2** (versionCode 5), a UI-fix build on top of Step 1.2. **Gates passed on the owner's PC (unit tests, Lint, 5 checks, 20 permissions); drawer and Developer tabs confirmed in screenshots.** Taps #21 to #25 (in
-  `SMOKE_TEST.md`). It changes only the UI, docs and checks, no tool logic.
+- **Current version: 0.0.3-beta.1** (versionCode 6), **Step 1.3 built, waiting for the owner's check** (gate not run yet by the owner: unit tests, Lint, 10 tool checks).
+  Phone taps #26 to #31 (in `SMOKE_TEST.md`). 0.0.2-beta.2 (UI fixes) was confirmed from screenshots (drawer and Developer tabs).
 - Steps 1.1 and 1.2 are finished and tagged (v0.0.1-beta.2 and v0.0.2-beta.1). Last confirmed gate result (0.0.2-beta.1): all gates passed, backup 18/18,
   schedule 43/43, notifications 45/45, repo 14/14, tools 6/6, privilege 20 ok.
-- **Next step: Step 1.3, validator and risk gate (Day 4)**: the confirmation dialog for high-risk tools. `ToolRunner` currently refuses every
-  high-risk tool (`RunReport.NeedsConfirmation`); Step 1.3 replaces that with a real approval, and `tools/tool-checks` has a check
-  ("no real high-risk tool before the confirmation gate") that looks for `tools/RiskGate.kt`. Tests must prove a high-risk tool can never run
-  without a confirmation.
+- **Step 1.3 (done in code):** `tools/RiskGate.kt` plus a confirmation dialog in `ui/ToolsScreen.kt`. High-risk tools run only after a clear yes; any other
+  outcome means they do not run. `ToolRunner.run(registry, call, approver)` defaults to `Approver.DenyAll`. `tools/tool-checks` (now 10 checks) fails if any
+  other file calls `execute` on a tool. Tests: `RiskGateTest`, `ToolCallParserTest`. The four leftovers from 0.0.2-beta.2 are fixed.
+- **Next step: Step 1.4, executor + verifier (Day 5)**: retry and timeout around the runner, then check the expected outcome (for example the foreground app
+  changed), with a log that shows `proposed -> approved -> executed -> verified`. Keep every tool call going through `ToolRunner`/`RiskGate`.
 - **Roadmap changed:** a new Step 1.6 "Leak Watch" (Day 7) was added, so every later day moved one day later (57 days in total). See `ROADMAP.md`.
 - **Version naming:** use the playbook rule (a roadmap step bumps the patch number, a fix to a tagged build is `beta.2`) unless the owner names a version.
 - Still open: detekt and ktlint (Step 0.2), and the Phase 0 phone checks in `SMOKE_TEST.md` if not yet confirmed.
@@ -40,10 +41,10 @@ This file is the memory of the project. A new chat does not remember earlier cha
 
 ## What exists for tools (Step 1.1)
 - Code: `app/src/main/java/savah/assistant/tools/` (`ToolModel.kt` spec, risk, results; `ToolValidation.kt` the rules; `ToolRegistry.kt` plus `Tools.get(context)`;
-  `ToolSchema.kt` JSON text; `ToolCallParser.kt` JSON in, verdict text out; `BuiltInTools.kt`; `OpenAppTool.kt`, `AppResolver.kt`, `AppLauncher.kt` for
-  `open_app`; `ToolRunner.kt` the small runner). Screen: `ui/ToolsScreen.kt` (Dest.TOOLS). Tests use `FakeLauncher` (`ToolTestSupport.kt`).
+  `ToolSchema.kt` JSON text; `ToolCallParser.kt` JSON in (rejects trailing text), verdict text out; `BuiltInTools.kt`; `OpenAppTool.kt`, `AppResolver.kt`,
+  `AppLauncher.kt` for `open_app`; `RiskGate.kt` the confirmation gate (Step 1.3); `ToolRunner.kt` the small runner, the only caller of `execute`). Screen: `ui/ToolsScreen.kt` (Dest.TOOLS). Tests use `FakeLauncher` (`ToolTestSupport.kt`).
 - Docs: `docs/TOOLS.md`. Check: `tools/tool-checks/run_checks.py` keeps `BuiltInTools.kt` and `docs/TOOLS.md` in step.
-- The Tools screen validates calls (Check) and runs them (Run) through `ToolRunner`, which never runs high-risk tools yet.
+- The Tools screen validates calls (Check) and runs them (Run) through `ToolRunner`. A high-risk call opens a confirmation dialog first (Step 1.3).
 - Dev Console colours: `core/LogLines.kt` decides the level of each line, `ui/DevConsoleScreen.kt` paints it.
 
 ## The owner's setup (do not ask again)
@@ -71,11 +72,6 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Every build ends with the steps in `BUILD_PLAYBOOK.md`, including the commit message and description in two code blocks.
 
 ## Known leftovers (not blocking)
-- **Fix in Step 1.3 (found on the phone, 0.0.2-beta.2):**
-  1. `ToolCallParser` accepts text after the JSON (`{"tool":...}} ok you` shows OK). It must reject trailing text, with a test.
-  2. Tools screen: the Check / Run / Example buttons are cut to "Ch..." and "Ex..." (three in one row). Stack them or use a wrapping row.
-  3. Side menu master switch: the second line is cut to "Everything is" (`DrawerContent.kt:145`, one line only). Allow two lines or shorten.
-  4. StrictMode `DiskReadViolation` in `MediaRepository.deviceStorage` (`MediaRepository.kt:356`) runs on the main thread. Move it off the main thread.
 - 69 Lint warnings (see the last report). Worth fixing later: `ClickableViewAccessibility` in `FanWindows.kt`, `SelectedPhotoAccess` (Android 14 partial photo access),
   `OldTargetApi` (only matters for publishing).
 - detekt and ktlint are not installed yet.

@@ -6,20 +6,26 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import savah.assistant.core.AppLog
+import savah.assistant.tools.Approver
+import savah.assistant.tools.ConfirmationRequest
+import savah.assistant.tools.RiskGate
 import savah.assistant.tools.RiskLevel
 import savah.assistant.tools.ToolCall
 import savah.assistant.tools.ToolCallParser
@@ -31,9 +37,13 @@ import savah.assistant.tools.Validation
 
 private const val EXAMPLE_CALL = "{\"tool\": \"echo\", \"args\": {\"text\": \"hello\", \"times\": 2}}"
 
+/** A confirmation waiting for the person. Completing [answer] with true is the only way a high-risk tool runs. */
+private class PendingApproval(val request: ConfirmationRequest, val answer: CompletableDeferred<Boolean>)
+
 /**
- * Roadmap Steps 1.1 and 1.2: every registered tool with its risk and schema, a box to check a call against the contract, and a
- * debug box that runs it. High-risk tools are never run from here (the confirmation dialog is Step 1.3).
+ * Roadmap Steps 1.1 to 1.3: every registered tool with its risk and schema, a box to check a call against the contract, and a
+ * debug box that runs it. A high-risk tool first shows a confirmation dialog; Cancel, closing the dialog, turning the screen or
+ * waiting too long all mean "no" and nothing runs.
  */
 @Composable
 fun ToolsScreen(onBack: () -> Unit) {
@@ -51,17 +61,54 @@ fun ToolsScreen(onBack: () -> Unit) {
     var callText by rememberSaveable { mutableStateOf(EXAMPLE_CALL) }
     var verdict by rememberSaveable { mutableStateOf<String?>(null) }
     var verdictOk by rememberSaveable { mutableStateOf(true) }
+    var pending by remember { mutableStateOf<PendingApproval?>(null) }
+
+    // A screen turn while a call was running ends that call (nothing high-risk can run without the dialog). Say so, not "Running...".
+    LaunchedEffect(Unit) {
+        if (verdict == "Running...") { verdict = "The screen was turned while this call was running, so it was stopped. Nothing ran."; verdictOk = false }
+    }
+
+    // The one way a person approves: a dialog that completes `answer`. Anything but a tap on "Run it" is a no.
+    val approver = remember {
+        Approver { request ->
+            val answer = CompletableDeferred<Boolean>()
+            pending = PendingApproval(request, answer)
+            AppLog.w("Tools", "${request.tool} is high risk: asked for confirmation")
+            try { answer.await() } finally { pending = null }
+        }
+    }
 
     // Runs a call off the main thread, shows the result with its time, and writes one line to the Dev Console log.
     fun run(call: ToolCall, fromBox: Boolean) {
         if (busy) return
         busy = true
         scope.launch {
-            val report = withContext(Dispatchers.Default) { ToolRunner.run(registry, call) }
-            if (fromBox) { runOk = report.ok; runText = report.text() } else { verdictOk = report.ok; verdict = report.text() }
-            if (report.ok) AppLog.i("Tools", report.logLine()) else AppLog.w("Tools", report.logLine())
-            busy = false
+            try {
+                val report = withContext(Dispatchers.Default) { ToolRunner.run(registry, call, approver) }
+                if (fromBox) { runOk = report.ok; runText = report.text() } else { verdictOk = report.ok; verdict = report.text() }
+                if (report.ok) AppLog.i("Tools", report.logLine()) else AppLog.w("Tools", report.logLine())
+            } finally {
+                busy = false
+            }
         }
+    }
+
+    pending?.let { p ->
+        AlertDialog(
+            onDismissRequest = { p.answer.complete(false) },
+            title = { Text("Confirm a high-risk tool") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    p.request.lines().forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                    Text(
+                        "Nothing runs unless you tap Run it. Cancel, closing this box or waiting ${RiskGate.DEFAULT_APPROVAL_TIMEOUT_MS / 1000} seconds runs nothing.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            confirmButton = { TextButton(onClick = { p.answer.complete(true) }) { Text("Run it") } },
+            dismissButton = { TextButton(onClick = { p.answer.complete(false) }) { Text("Cancel") } }
+        )
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -107,7 +154,7 @@ fun ToolsScreen(onBack: () -> Unit) {
 
             SectionHeader("Check a call")
             Text(
-                "Paste a call as JSON. Check only validates it. Run also runs it, except high-risk tools, which wait for the confirmation dialog (Step 1.3).",
+                "Paste a call as JSON. Check only validates it. Run also runs it. A high-risk tool first asks you to confirm in a box; Cancel runs nothing.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
             )
@@ -116,19 +163,20 @@ fun ToolsScreen(onBack: () -> Unit) {
                 textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace), minLines = 3
             )
             Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrimaryButton("Check", Modifier.weight(1f), Icons.Outlined.CheckCircle) {
+            // Stacked, one per line: three buttons in one row cut their labels to "Ch..." on a phone.
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrimaryButton("Check", Modifier.fillMaxWidth(), Icons.Outlined.CheckCircle) {
                     val (call, problem) = ToolCallParser.parse(callText)
                     val result = if (call != null) registry.validate(call) else null
                     verdictOk = result is Validation.Valid
                     verdict = problem ?: ToolCallParser.describe(result!!)
                     AppLog.i("Tools", "Checked a call: " + (if (verdictOk) "valid" else "rejected"))
                 }
-                SecondaryButton("Run", Modifier.weight(1f), Icons.Outlined.PlayArrow, enabled = !busy) {
+                SecondaryButton("Run", Modifier.fillMaxWidth(), Icons.Outlined.PlayArrow, enabled = !busy) {
                     val (call, problem) = ToolCallParser.parse(callText)
                     if (call != null) { verdict = "Running..."; verdictOk = true; run(call, false) } else { verdictOk = false; verdict = problem }
                 }
-                SecondaryButton("Example", Modifier.weight(1f), Icons.Outlined.Refresh) { callText = EXAMPLE_CALL; verdict = null }
+                SecondaryButton("Example", Modifier.fillMaxWidth(), Icons.Outlined.Refresh) { callText = EXAMPLE_CALL; verdict = null }
             }
             verdict?.let {
                 Spacer(Modifier.height(12.dp))

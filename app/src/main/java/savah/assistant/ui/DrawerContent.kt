@@ -143,7 +143,7 @@ private fun AppPowerCard() {
             Text(if (on) "Active" else "Paused", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
                 color = if (on) scheme.onPrimaryContainer else AvoRed, maxLines = 1)
             Text(if (on) "Everything is running" else "Tap to resume", style = MaterialTheme.typography.labelSmall,
-                color = if (on) scheme.onPrimaryContainer.copy(alpha = 0.7f) else scheme.onSurfaceVariant, maxLines = 1)
+                color = if (on) scheme.onPrimaryContainer.copy(alpha = 0.7f) else scheme.onSurfaceVariant, maxLines = 2)
         }
         // The Material switch is a fixed 52 x 32 dp. It is drawn at 72% inside a slot of that size, so the row really shrinks.
         Box(Modifier.size(width = 40.dp, height = 26.dp), Alignment.Center) {

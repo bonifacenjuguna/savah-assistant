@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.0.3-beta.1
+
+Step 1.3 (Phase 1): the risk gate, plus four fixes found on the phone in 0.0.2-beta.2. Version code 6. Built, waiting for your check on the phone.
+
+App
+- **Confirmation dialog for high-risk tools.** In Developer > Tools, running a high-risk tool (for example `test_dangerous`) now opens a box:
+  tool, risk, the values you passed, and what should happen. **Run it** runs the tool. **Cancel**, closing the box, turning the screen or waiting
+  60 seconds runs nothing. Every call is asked again: a yes is never remembered.
+- **The gate is fail-closed** (`tools/RiskGate.kt`): no approver, a "no", a crash while asking, no answer in time, or the screen going away all mean
+  the tool does not run. `ToolRunner.run` has an `approver` that defaults to "deny all", so code that forgets to pass one can never run a high-risk tool.
+  Low and medium tools are not asked. An invalid call is rejected before anyone is asked.
+- The runner's old "needs confirmation" result is now "Declined" with the reason (you declined, no answer, could not ask).
+
+Fixes to existing code
+- **Trailing text after a call is rejected.** `{"tool": ...} ok you` used to show OK; it now says "There is extra text after the JSON".
+- **Tools screen buttons**: Check, Run and Example are stacked one per line, so the labels are no longer cut to "Ch..." and "Ex...".
+- **Side menu master switch**: the second line ("Everything is running") may use two lines, so it is no longer cut.
+- **StrictMode DiskReadViolation** in `MediaRepository.deviceStorage` is fixed: the storage numbers are now read on the IO thread.
+
+Docs and tests
+- New unit tests: `RiskGateTest` (every way of saying no leaves the tool unrun, only a yes runs it, once; built-in high-risk tools never run
+  without a yes) and `ToolCallParserTest` (trailing text, braces and quotes inside strings). `OpenAppToolTest` updated for "Declined".
+- `tools/tool-checks` grew from 6 to 10 checks: the gate exists, **only `ToolRunner` may call `execute` on a tool** (no side door), the runner asks
+  the gate first and defaults to no, only high risk needs confirmation, and the gate tests exist.
+- `docs/TOOLS.md` (the gate), `docs/SMOKE_TEST.md` taps #26 to #31.
+
 ## 0.0.2-beta.2
 
 UI fixes on top of Step 1.2, plus a roadmap change. Version code 5. Built, waiting for your check on the phone. No tool logic changed.
