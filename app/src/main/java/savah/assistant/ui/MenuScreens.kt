@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -108,11 +109,12 @@ private fun NotificationsOverview(requestPerm: (Array<String>, (Boolean) -> Unit
 // Developer
 // ======================================================================================================
 
-private enum class DevTab(val label: String) { CONSOLE("Console"), EVENTS("Events"), STATUS("Status"), TOOLS("Tools") }
+private enum class DevTab(val label: String) { CONSOLE("Console"), EVENTS("Events"), STATUS("Status"), TOOLS("Tools"), HISTORY("History") }
 
 /**
- * The Developer page: four tabs so nothing is cramped. Console (the live app log, full height), Events (the engines' live event log,
- * scrolls on its own), Status (crash report, log settings, diagnostics, overlay, engine states) and Tools (the tool contract).
+ * The Developer page: five tabs so nothing is cramped. Console (the live app log, full height), Events (the engines' live event log,
+ * scrolls on its own), Status (crash report, log settings, diagnostics, overlay, engine states), Tools (the tool contract) and
+ * History (every action the tool runner did, with a Replay button, Step 1.5).
  */
 @Composable
 fun DeveloperScreen(onBack: () -> Unit, onOpenTools: () -> Unit = {}) {
@@ -120,13 +122,19 @@ fun DeveloperScreen(onBack: () -> Unit, onOpenTools: () -> Unit = {}) {
     Column(Modifier.fillMaxSize()) {
         AvTopBar("Developer", onBack)
         TabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
-            DevTab.entries.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t.label, maxLines = 1) }) }
+            // Five tabs share the width. The content version of Tab has no side padding, so every label stays whole on a narrow phone.
+            DevTab.entries.forEachIndexed { i, t ->
+                Tab(selected = tab == i, onClick = { tab = i }) {
+                    Text(t.label, Modifier.padding(vertical = 14.dp), maxLines = 1, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                }
+            }
         }
         when (DevTab.entries[tab]) {
             DevTab.CONSOLE -> DevConsolePanel(onOpenTools, Modifier.weight(1f).fillMaxWidth())
             DevTab.EVENTS -> DevEventsPanel(Modifier.weight(1f).fillMaxWidth())
             DevTab.STATUS -> DevStatusPanel(Modifier.weight(1f).fillMaxWidth())
             DevTab.TOOLS -> DevToolsPanel(onOpenTools, Modifier.weight(1f).fillMaxWidth())
+            DevTab.HISTORY -> DevHistoryPanel(Modifier.weight(1f).fillMaxWidth())
         }
     }
 }

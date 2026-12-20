@@ -79,5 +79,34 @@ The stages are: `proposed` (the call arrived), `rejected` (invalid), `declined` 
 
 Try it: Developer > Tools > Check a call, paste `{"tool": "test_flaky", "args": {"fail_first": 2}}` and tap Run.
 
+## The action log and replay (Step 1.5)
+Code: `tools/ActionLog.kt` (the saved list, the comparison and the replay), `ui/ActionHistoryPanel.kt` (the tab), `ui/ToolApproval.kt` (the one confirmation box,
+shared by the Tools screen and Replay).
+
+**What is saved.** `ToolRunner.run` tells a *recorder* about every run, whatever way it ended, so nothing goes unwritten. Each entry holds the call (as JSON, so it
+can be run again), the outcome, the message, the check, the number of tries, the time it took and the full trace. A replay is saved too, with "replay of #N".
+
+| Outcome | Meaning |
+|---|---|
+| `ok` | It ran and, if the tool could check, the result was seen. |
+| `failed` | It ran (maybe after retries) and failed. |
+| `not verified` | It ran, but the check looked for the result and did not see it. |
+| `rejected` | The call was invalid (unknown tool, wrong or missing argument). Nothing ran. |
+| `declined` | A high-risk tool was not confirmed. Nothing ran. |
+
+**Where it lives.** One small text file in the app's private folder (`action_log.jsonl`, one entry per line), the newest 200 kept. It never leaves the phone and is not
+in any backup. A line that cannot be read is skipped. If the file cannot be written, the run still works and the Console says so. Room arrives in Step 2.1; this file
+is then moved into the database.
+
+**Developer > History** shows the list, newest first. Tap an entry for its trace. **Replay** runs the saved call again; **Copy call** copies its JSON; **Copy all**
+copies the whole list as text; **Clear** asks first and then empties it.
+
+**Replay.** It goes through `ToolRunner` like any other call: the call is validated again (against the tool as it is today), and a high-risk action asks you
+for confirmation again (no yes is remembered; no answer means it does not run). Then it compares with the saved entry and says `SAME`, or `DIFFERENT` with the lines that
+changed: the result, the message, the check and the steps. The time of the run and how long it took are never compared.
+Some differences are expected: `get_time` always says a new time.
+
+Try it: run `{"tool": "echo", "args": {"text": "hello", "times": 2}}` in Developer > Tools, open Developer > History and tap Replay.
+
 ## Not built yet
-The action log in the database with replay (1.5).
+Moving the action log into the database (Step 2.1). The Brain that proposes calls (Phase 5).

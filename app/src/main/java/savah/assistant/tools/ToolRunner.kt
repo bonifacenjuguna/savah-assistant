@@ -79,6 +79,10 @@ sealed class RunReport {
  * - a failed check ("not verified") is reported, never retried, because repeating an action that did work could do it twice.
  */
 object ToolRunner {
+    /**
+     * Runs one call and tells the [recorder] (the action log, Step 1.5) how it went. [replayOf] is the id of the saved action this
+     * run repeats, or null. A recorder that fails never breaks the run: the report still comes back.
+     */
     suspend fun run(
         registry: ToolRegistry,
         call: ToolCall,
@@ -86,7 +90,29 @@ object ToolRunner {
         approvalTimeoutMs: Long = RiskGate.DEFAULT_APPROVAL_TIMEOUT_MS,
         retryDelayMs: Long = DEFAULT_RETRY_DELAY_MS,
         verifyTimeoutMs: Long = DEFAULT_VERIFY_TIMEOUT_MS,
-        nanoTime: () -> Long = System::nanoTime
+        recorder: ActionRecorder = ActionRecorder.None,
+        replayOf: Long? = null,
+        nanoTime: () -> Long = System::nanoTime   // last, so a trailing lambda still means the clock
+    ): RunReport {
+        val report = runCore(registry, call, approver, approvalTimeoutMs, retryDelayMs, verifyTimeoutMs, nanoTime)
+        try {
+            recorder.record(call, report, replayOf)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The log is a helper. If it cannot write, the run itself is still reported.
+        }
+        return report
+    }
+
+    private suspend fun runCore(
+        registry: ToolRegistry,
+        call: ToolCall,
+        approver: Approver,
+        approvalTimeoutMs: Long,
+        retryDelayMs: Long,
+        verifyTimeoutMs: Long,
+        nanoTime: () -> Long
     ): RunReport {
         val trace = ArrayList<TraceStep>()
         fun step(stage: Stage, detail: String = "") { trace += TraceStep(stage, detail) }

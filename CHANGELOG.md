@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.0.5-beta.1
+
+Step 1.5 (Phase 1): the action log and replay. Version code 8. Built, waiting for your check on the phone.
+
+App
+- **Every action is saved.** Each call that goes through the tool runner (run from the Tools screen, or replayed) is written down: the call, how it ended
+  (`ok`, `failed`, `not verified`, `rejected` or `declined`), the message, how many tries and the full trace. The last 200 are kept.
+- **New tab Developer > History.** The list shows the newest first. Tap an entry for its full trace. **Replay** runs the saved call again and tells you
+  `SAME` or `DIFFERENT` (with what changed: result, message, check or steps). **Copy call** copies the JSON. **Copy all** copies the whole history as text
+  (handy to paste into a chat). **Clear** empties it after asking.
+- **Replay goes through the same door as everything else.** It is validated again, and a replayed high-risk action asks you again (a yes is never remembered).
+  A replay is saved as a new entry that says "replay of #N".
+- Developer now has five tabs. Their labels share the width, so every word stays whole on a narrow phone.
+- Where it is stored (decided in this step): one small text file in the app's private folder (`action_log.jsonl`, one entry per line). It never leaves the phone
+  and is not part of any backup. Room arrives in Step 2.1; the file is then moved into it.
+
+Fixes to existing code
+- The confirmation box for high-risk tools moved to its own file (`ui/ToolApproval.kt`) so the Tools screen and Replay share exactly one box. It behaves as before.
+
+Docs and tests
+- New unit tests `ActionLogTest` (every kind of run is saved, order and ids, restart, damaged lines, size limit, a failing log never breaks a run) and
+  `ActionReplayTest` (same result, every kind of difference, a high-risk replay asks again and never runs without a yes, never retried, damaged saved call).
+- `tools/tool-checks` grew from 14 to 22 checks: the runner records every run, replay goes through the runner and the gate, the History tab is wired,
+  the confirmation box has exactly one "yes", the log stays small and private, the docs name every outcome, the tests exist.
+- `docs/TOOLS.md` (the action log and replay), `docs/SMOKE_TEST.md` taps #42 to #49 (tap #22 now says five tabs), `docs/HANDOFF.md`, `docs/ROADMAP.md`.
+
 ## 0.0.4-beta.1
 
 Step 1.4 (Phase 1): the executor with retries and the verifier. Version code 7. Built, waiting for your check on the phone.
@@ -24,6 +50,7 @@ Fixes to existing code
   The launcher icon on the home screen is unchanged.
 
 Docs and tests
+- `scripts/quality.ps1` now prints **which unit test failed and why** (class, test name, message) right under the report, instead of only "1 failed".
 - New repo check `splash logo has no background disc` (fails if a disc comes back, or a mark would be invisible on its background).
 - New unit tests `AccessibilityKeeperTest` and a repo check that keeps the keeper wired (receiver, app start, permission, test).
 - New unit tests `ExecutorTest` (trace for every path, retry limits, high risk never retried, failed or crashing or hanging checks, `open_app` verification,

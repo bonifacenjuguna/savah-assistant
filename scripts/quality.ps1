@@ -35,6 +35,26 @@ function Gate($Name, [scriptblock]$Body) {
     return $status
 }
 
+# When the unit tests fail, say WHICH test and why (Gradle's -q output only says "1 failed"). Reads the XML Gradle wrote.
+function Show-FailedTests {
+    $dir = Join-Path $root "app\build\test-results\testDebugUnitTest"
+    if (-not (Test-Path $dir)) { Write-Host "No test results found in $dir" -ForegroundColor Yellow; return }
+    Write-Host ""
+    Write-Host "=== Failed unit tests ===" -ForegroundColor Red
+    foreach ($f in Get-ChildItem $dir -Filter *.xml) {
+        $x = [xml](Get-Content $f.FullName -Raw -Encoding UTF8)
+        foreach ($tc in @($x.testsuite.testcase)) {
+            if ($null -ne $tc -and $null -ne $tc.failure) {
+                $msg = [string]$tc.failure.message
+                if ($msg.Length -gt 500) { $msg = $msg.Substring(0, 500) }
+                Write-Host ("FAILED: " + $tc.classname + " > " + $tc.name) -ForegroundColor Red
+                Write-Host ("        " + $msg) -ForegroundColor Red
+            }
+        }
+    }
+    Write-Host ""
+}
+
 # ---- what exists ----
 $checkDirs = @(Get-ChildItem (Join-Path $root "tools") -Directory -Filter "*-checks" -ErrorAction SilentlyContinue |
     Sort-Object Name | Where-Object { Test-Path (Join-Path $_.FullName "run_checks.py") })
@@ -72,7 +92,8 @@ if ($SelfTest) {
 
 # ---- Gradle gates ----
 if (-not $NoGradle) {
-    [void](Gate "Unit tests (JUnit)" { & $gradle -q testDebugUnitTest })
+    $unit = Gate "Unit tests (JUnit)" { & $gradle -q testDebugUnitTest }
+    if ("$unit" -match "FAIL") { Show-FailedTests }
     if (-not $Fast) { [void](Gate "Android Lint" { & $gradle -q lintDebug }) }
 }
 

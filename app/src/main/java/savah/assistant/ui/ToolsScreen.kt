@@ -6,26 +6,21 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import savah.assistant.core.AppLog
-import savah.assistant.tools.Approver
-import savah.assistant.tools.ConfirmationRequest
-import savah.assistant.tools.RiskGate
+import savah.assistant.tools.ActionLogs
 import savah.assistant.tools.RiskLevel
 import savah.assistant.tools.ToolCall
 import savah.assistant.tools.ToolCallParser
@@ -37,11 +32,8 @@ import savah.assistant.tools.Validation
 
 private const val EXAMPLE_CALL = "{\"tool\": \"echo\", \"args\": {\"text\": \"hello\", \"times\": 2}}"
 
-/** A confirmation waiting for the person. Completing [answer] with true is the only way a high-risk tool runs. */
-private class PendingApproval(val request: ConfirmationRequest, val answer: CompletableDeferred<Boolean>)
-
 /**
- * Roadmap Steps 1.1 to 1.4: every registered tool with its risk and schema, a box to check a call against the contract, and a
+ * Roadmap Steps 1.1 to 1.5 (every run is also saved in the action log, see Developer > History): every registered tool with its risk and schema, a box to check a call against the contract, and a
  * debug box that runs it. A high-risk tool first shows a confirmation dialog; Cancel, closing the dialog, turning the screen or
  * waiting too long all mean "no" and nothing runs.
  */
@@ -61,21 +53,11 @@ fun ToolsScreen(onBack: () -> Unit) {
     var callText by rememberSaveable { mutableStateOf(EXAMPLE_CALL) }
     var verdict by rememberSaveable { mutableStateOf<String?>(null) }
     var verdictOk by rememberSaveable { mutableStateOf(true) }
-    var pending by remember { mutableStateOf<PendingApproval?>(null) }
+    val approval = rememberApprovalState()
 
     // A screen turn while a call was running ends that call (nothing high-risk can run without the dialog). Say so, not "Running...".
     LaunchedEffect(Unit) {
         if (verdict == "Running...") { verdict = "The screen was turned while this call was running, so it was stopped. Nothing ran."; verdictOk = false }
-    }
-
-    // The one way a person approves: a dialog that completes `answer`. Anything but a tap on "Run it" is a no.
-    val approver = remember {
-        Approver { request ->
-            val answer = CompletableDeferred<Boolean>()
-            pending = PendingApproval(request, answer)
-            AppLog.w("Tools", "${request.tool} is high risk: asked for confirmation")
-            try { answer.await() } finally { pending = null }
-        }
     }
 
     // Runs a call off the main thread, shows the result with its time, and writes one line to the Dev Console log.
@@ -84,7 +66,7 @@ fun ToolsScreen(onBack: () -> Unit) {
         busy = true
         scope.launch {
             try {
-                val report = withContext(Dispatchers.Default) { ToolRunner.run(registry, call, approver) }
+                val report = withContext(Dispatchers.Default) { ToolRunner.run(registry, call, approval.approver, recorder = ActionLogs.get(ctx)) }
                 val shown = report.text() + "\n" + report.traceText()
                 if (fromBox) { runOk = report.ok; runText = shown } else { verdictOk = report.ok; verdict = shown }
                 if (report.ok) AppLog.i("Tools", report.logLine()) else AppLog.w("Tools", report.logLine())
@@ -95,23 +77,7 @@ fun ToolsScreen(onBack: () -> Unit) {
         }
     }
 
-    pending?.let { p ->
-        AlertDialog(
-            onDismissRequest = { p.answer.complete(false) },
-            title = { Text("Confirm a high-risk tool") },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    p.request.lines().forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                    Text(
-                        "Nothing runs unless you tap Run it. Cancel, closing this box or waiting ${RiskGate.DEFAULT_APPROVAL_TIMEOUT_MS / 1000} seconds runs nothing.",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            },
-            confirmButton = { TextButton(onClick = { p.answer.complete(true) }) { Text("Run it") } },
-            dismissButton = { TextButton(onClick = { p.answer.complete(false) }) { Text("Cancel") } }
-        )
-    }
+    ApprovalDialog(approval)
 
     Column(Modifier.fillMaxSize()) {
         AvTopBar("Tools", onBack)

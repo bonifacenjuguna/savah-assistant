@@ -10,23 +10,29 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
-- **Current version: 0.0.4-beta.1** (versionCode 7), **Step 1.4 built, waiting for the owner's check** (unit tests, Lint and the 14 tool checks not run yet by the owner).
-  Phone taps #32 to #41 (in `SMOKE_TEST.md`).
-  Also in this build: `accessibility/AccessibilityKeeper.kt` (owner report: Accessibility kept turning Off, probably after every reinstall). It switches the service back on at app start,
-  after MY_PACKAGE_REPLACED and after boot, only if WRITE_SECURE_SETTINGS is granted and Developer > Status > "Keep Accessibility on" is on. The real cause was not proven:
-  read the `Keeper` lines in the Console (they say whether it was off at that moment). Also: the splash logo no longer has a white disc behind the mark (`splash_logo*` are mark-only; light splash = dark mark, dark/AMOLED = white mark; `splash_logo_color` deleted; repo check keeps it that way).
-  The keeper deliberately does NOT re-enable on service disconnect, so it never fights a manual switch-off.
+- **Current version: 0.0.5-beta.1** (versionCode 8), **Step 1.5 built, waiting for the owner's check** (unit tests, Lint and the 22 tool checks not run yet by the owner).
+  Phone taps #42 to #49 (in `SMOKE_TEST.md`). Step 1.4 (0.0.4-beta.1) is also still waiting for its phone taps #32 to #41 (including the Accessibility keeper and the splash logo fix).
+- **Step 1.5 (action log + replay, done in code):** `tools/ActionLog.kt`. `ToolRunner.run(..., recorder, replayOf)` tells an `ActionRecorder` about every run, whatever way it ended
+  (`ok`, `failed`, `not verified`, `rejected`, `declined`). `ActionLog` keeps them in one text file, `filesDir/action_log.jsonl` (one JSON object per line, newest 200 kept, written through a side file,
+  unreadable lines skipped). **Decision:** a small file now; Step 2.1 (Room) must read this file once and move it into the database. `ActionReplay.replay` parses the saved call and runs it through
+  `ToolRunner` again (validation and the risk gate apply again: a high-risk replay asks again, default approver says no), then `ActionCompare` says SAME or lists the differences (result, message, check, steps; never the time).
+  UI: Developer > **History** tab (`ui/ActionHistoryPanel.kt`: list, tap for the trace, Replay, Copy call, Copy all, Clear) and the confirmation box moved to `ui/ToolApproval.kt`, shared by Tools and History.
+  Tests: `ActionLogTest`, `ActionReplayTest`. `tools/tool-checks` has 22 checks. The Developer tab bar uses the content version of `Tab` (no side padding) so five labels fit on a phone.
 - Steps 1.1 to 1.3 are finished (tags v0.0.1-beta.2, v0.0.2-beta.1, v0.0.3-beta.1 once the owner tags it). Last confirmed gate result (0.0.3-beta.1): ALL GATES PASSED
   (unit tests, Lint, backup 18/18, schedule 43/43, notifications 45/45, repo 17/17, tools 10/10); the confirmation dialog and the trailing-text fix were confirmed on the phone
   in screenshots (2026-12-19).
-- **Step 1.3 (risk gate):** `tools/RiskGate.kt`; high-risk tools run only after a clear yes. `ToolRunner.run(..., approver)` defaults to `Approver.DenyAll`.
-- **Step 1.4 (executor, done in code):** `ToolRunner` retries (only retryable failures and timeouts, at most `spec.retries` up to 3, **never a high-risk tool**), then calls
+- **Step 1.4 (executor, built in 0.0.4-beta.1, still to confirm):** `ToolRunner` retries (only retryable failures and timeouts, at most `spec.retries` up to 3, **never a high-risk tool**), then calls
   `Tool.verify` after a success (default "not checked"). `open_app.verify` checks the app is in front via `SavahAccessibilityService.activePackage()` (null when Accessibility
   is off, so "not checked"; do NOT use `Core.foregroundPackage`, it only follows apps the owner selected). Every run has a trace (`Execution.kt`, `RunReport.traceText()`),
-  shown on the Tools screen and logged. New test tool `test_flaky`. Tests: `ExecutorTest`. `tools/tool-checks` has 14 checks.
-- **Next step: Step 1.5, action log + replay (Day 6)**: save every action (call, report, trace) in the database, a Dev Console history list with a Replay button per entry,
-  and a test that replaying a log gives the same results or shows the differences. Replay must go through `ToolRunner` and the `RiskGate` again (a replayed high-risk
-  action asks for confirmation again). Room arrives in Step 2.1, so decide in Step 1.5 whether to use a small file or a temporary store and say so.
+  shown on the Tools screen and logged. New test tool `test_flaky`. Tests: `ExecutorTest`.
+  Also in 0.0.4-beta.1: `accessibility/AccessibilityKeeper.kt` (Accessibility kept turning Off, probably after every reinstall). It switches the service back on at app start,
+  after MY_PACKAGE_REPLACED and after boot, only if WRITE_SECURE_SETTINGS is granted and Developer > Status > "Keep Accessibility on" is on. The real cause was not proven:
+  read the `Keeper` lines in the Console (they say whether it was off at that moment). It deliberately does NOT re-enable on service disconnect, so it never fights a manual switch-off.
+  The splash logo has no white disc (`splash_logo*` are mark-only; light splash = dark mark, dark/AMOLED = white mark; `splash_logo_color` deleted; repo check keeps it that way).
+- **Step 1.3 (risk gate):** `tools/RiskGate.kt`; high-risk tools run only after a clear yes. `ToolRunner.run(..., approver)` defaults to `Approver.DenyAll`.
+- **Next step: Step 1.6, Leak Watch (Day 7)**: a debug-only watcher that keeps weak references to every screen and service that was just destroyed; after a short wait and a
+  garbage collection, anything still alive is an amber line in Developer > Console and is counted in Developer > Status. Unit tests with pretend objects (a held object is reported,
+  a released one is not, nothing is reported before the wait is over). LeakCanary stays exactly as it is. See `ROADMAP.md`.
 - **Roadmap changed:** a new Step 1.6 "Leak Watch" (Day 7) was added, so every later day moved one day later (57 days in total). See `ROADMAP.md`.
 - **Version naming:** use the playbook rule (a roadmap step bumps the patch number, a fix to a tagged build is `beta.2`) unless the owner names a version.
 - Still open: detekt and ktlint (Step 0.2), and the Phase 0 phone checks in `SMOKE_TEST.md` if not yet confirmed.
@@ -34,7 +40,7 @@ This file is the memory of the project. A new chat does not remember earlier cha
   `TimeoutException` while the PC is busy, run `.\gradlew.bat --stop` and repeat.
 
 ## Where things are in the app now
-- **Developer** (Menu > More > Developer) has four tabs: **Console** (the live app log, coloured by level, full height, chips for Add line / All levels /
+- **Developer** (Menu > More > Developer) has five tabs: **History** (Step 1.5, the saved actions with a Replay button; see below) and **Console** (the live app log, coloured by level, full height, chips for Add line / All levels /
   Handled error / Tools / Copy / Share / Clear / Crash test), **Events** (the engines' live event log, scrolls in its own box, last 200),
   **Status** (crash report, log settings, diagnostics, overlay, engine states) and **Tools** (the tool contract and a note on leaks).
   The old separate "Dev Console" menu entry is gone; `--es screen console` still works and opens Developer.
@@ -50,9 +56,9 @@ This file is the memory of the project. A new chat does not remember earlier cha
 ## What exists for tools (Step 1.1)
 - Code: `app/src/main/java/savah/assistant/tools/` (`ToolModel.kt` spec, risk, results; `ToolValidation.kt` the rules; `ToolRegistry.kt` plus `Tools.get(context)`;
   `ToolSchema.kt` JSON text; `ToolCallParser.kt` JSON in (rejects trailing text), verdict text out; `BuiltInTools.kt`; `OpenAppTool.kt`, `AppResolver.kt`,
-  `AppLauncher.kt` for `open_app`; `RiskGate.kt` the confirmation gate (Step 1.3); `Execution.kt` trace stages and verification results (Step 1.4); `ToolRunner.kt` the executor, the only caller of `execute`). Screen: `ui/ToolsScreen.kt` (Dest.TOOLS). Tests use `FakeLauncher` (`ToolTestSupport.kt`).
+  `AppLauncher.kt` for `open_app`; `RiskGate.kt` the confirmation gate (Step 1.3); `Execution.kt` trace stages and verification results (Step 1.4); `ToolRunner.kt` the executor, the only caller of `execute`; `ActionLog.kt` the saved list, the comparison and the replay, Step 1.5). Screens: `ui/ToolsScreen.kt` (Dest.TOOLS), `ui/ActionHistoryPanel.kt` (Developer > History), `ui/ToolApproval.kt` (the one confirmation box). Tests use `FakeLauncher` (`ToolTestSupport.kt`).
 - Docs: `docs/TOOLS.md`. Check: `tools/tool-checks/run_checks.py` keeps `BuiltInTools.kt` and `docs/TOOLS.md` in step.
-- The Tools screen validates calls (Check) and runs them (Run) through `ToolRunner`. A high-risk call opens a confirmation dialog first (Step 1.3); the trace of each run is shown under the result (Step 1.4).
+- The Tools screen validates calls (Check) and runs them (Run) through `ToolRunner`. A high-risk call opens a confirmation dialog first (Step 1.3); the trace of each run is shown under the result (Step 1.4). Every run is also saved in the action log (Step 1.5).
 - Dev Console colours: `core/LogLines.kt` decides the level of each line, `ui/DevConsoleScreen.kt` paints it.
 
 ## The owner's setup (do not ask again)

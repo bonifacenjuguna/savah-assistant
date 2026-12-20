@@ -151,6 +151,75 @@ def check_the_executor_tests_exist():
     if n < 20: return f"ExecutorTest.kt has only {n} tests (expected at least 20): were some deleted?"
 
 
+UI_DIR = "app/src/main/java/savah/assistant/ui"
+
+
+def check_the_runner_tells_the_action_log_about_every_run():
+    # Step 1.5: ToolRunner.run is the only door, so it is also the one place that makes sure no action goes unwritten.
+    text = read(TOOLS_DIR + "/ToolRunner.kt")
+    if not re.search(r"recorder:\s*ActionRecorder\s*=\s*ActionRecorder\.None", text): return "ToolRunner.run lost its 'recorder: ActionRecorder = ActionRecorder.None' parameter"
+    if "recorder.record(" not in text: return "ToolRunner.run no longer calls recorder.record(...), so runs would not reach the action log"
+    if not re.search(r"val report = runCore\(", text): return "ToolRunner.run should call runCore once and record its report (every way out of a run is recorded)"
+
+
+def check_the_tools_screen_saves_its_runs():
+    if "recorder = ActionLogs.get(" not in read(UI_DIR + "/ToolsScreen.kt"): return "ToolsScreen.kt runs tools without the action log (recorder = ActionLogs.get(ctx))"
+
+
+def check_replay_goes_through_the_runner_and_the_gate():
+    text = read(TOOLS_DIR + "/ActionLog.kt")
+    m = re.search(r"object ActionReplay\s*\{(.*?)\n\}", text, re.S)
+    if not m: return "could not find 'object ActionReplay' in ActionLog.kt"
+    body = m.group(1)
+    if "ToolRunner.run(" not in body: return "ActionReplay no longer runs the saved call through ToolRunner.run (that would skip validation and the risk gate)"
+    if "replayOf = record.id" not in body: return "a replay is no longer saved with replayOf = record.id"
+    if re.search(r"approver:\s*Approver\s*=\s*Approver\.DenyAll", body) is None: return "ActionReplay.replay must default 'approver' to Approver.DenyAll (no approver = no high-risk replay)"
+
+
+def check_the_history_tab_is_wired_and_asks_again():
+    menu = read(UI_DIR + "/MenuScreens.kt")
+    if 'HISTORY("History")' not in menu or "DevHistoryPanel(" not in menu: return "Developer no longer has the History tab (MenuScreens.kt)"
+    panel = read(UI_DIR + "/ActionHistoryPanel.kt")
+    if "ActionReplay.replay(" not in panel: return "the History tab has no Replay"
+    if "approval.approver" not in panel: return "the History tab must pass the confirmation dialog's approver to Replay, or a replayed high-risk action could never run (or run unasked)"
+    if "ApprovalDialog(approval)" not in panel: return "the History tab does not show the confirmation dialog"
+
+
+def check_the_confirmation_dialog_fails_closed():
+    text = read(UI_DIR + "/ToolApproval.kt")
+    if "onDismissRequest = { p.answer.complete(false) }" not in text: return "closing the confirmation box must answer no"
+    if text.count("complete(true)") != 1: return f"only the 'Run it' button may answer yes; found {text.count('complete(true)')} places that do"
+    if not re.search(r"confirmButton\s*=\s*\{\s*TextButton\(onClick\s*=\s*\{\s*p\.answer\.complete\(true\)", text): return "the one yes must be the 'Run it' confirm button"
+
+
+def check_the_action_log_stays_small_and_private():
+    text = read(TOOLS_DIR + "/ActionLog.kt")
+    m = re.search(r"DEFAULT_MAX_ENTRIES\s*=\s*(\d+)", text)
+    if not m or not (1 <= int(m.group(1)) <= 1000): return "ActionLog.DEFAULT_MAX_ENTRIES must exist and be between 1 and 1000 (the file must stay small)"
+    if "Files.move(" not in text and "renameTo(" not in text: return "ActionLog no longer rewrites its file through a side file (a crash could lose the history)"
+    if "filesDir" not in text: return "the action log must live in the app's private folder (filesDir)"
+    for bad in ("getExternalFilesDir", "externalCacheDir", "Environment.getExternalStorage"):
+        if bad in text: return f"the action log must not be written to shared storage ({bad})"
+
+
+def check_the_docs_name_every_outcome():
+    docs = read("docs/TOOLS.md")
+    labels = re.findall(r'[A-Z_]+\("([a-z ]+)"\)', read(TOOLS_DIR + "/ActionLog.kt").split("enum class Outcome")[1].split("companion")[0])
+    if not labels: return "could not read the outcome labels in ActionLog.kt"
+    missing = [l for l in labels if f"`{l}`" not in docs]
+    if missing: return f"docs/TOOLS.md does not list these action log outcomes (in backticks): {missing}"
+    for word in ("Developer > History", "Replay"):
+        if word not in docs: return f"docs/TOOLS.md does not explain '{word}'"
+
+
+def check_the_action_log_tests_exist():
+    for name, need in (("ActionLogTest.kt", 20), ("ActionReplayTest.kt", 14)):
+        p = ROOT / "app/src/test/java/savah/assistant/tools" / name
+        if not p.exists(): return f"app/src/test/.../tools/{name} is missing: the proof for the action log and replay"
+        n = len(re.findall(r"@Test", p.read_text(encoding="utf-8")))
+        if n < need: return f"{name} has only {n} tests (expected at least {need}): were some deleted?"
+
+
 CHECKS = [
     ("tools: the tool classes are found", check_some_tools_found),
     ("tools: names are valid and unique", check_names_are_valid_and_unique),
@@ -166,6 +235,14 @@ CHECKS = [
     ("tools: retries are bounded (at most 3)", check_retries_are_bounded),
     ("tools: every trace stage is documented in TOOLS.md", check_the_trace_is_documented),
     ("tools: the executor tests exist", check_the_executor_tests_exist),
+    ("history: the runner tells the action log about every run", check_the_runner_tells_the_action_log_about_every_run),
+    ("history: the Tools screen saves its runs", check_the_tools_screen_saves_its_runs),
+    ("history: replay goes through the runner and the risk gate", check_replay_goes_through_the_runner_and_the_gate),
+    ("history: the History tab is wired and replay asks again", check_the_history_tab_is_wired_and_asks_again),
+    ("history: the confirmation dialog fails closed (one yes only)", check_the_confirmation_dialog_fails_closed),
+    ("history: the action log stays small and private", check_the_action_log_stays_small_and_private),
+    ("history: docs/TOOLS.md names every outcome and Replay", check_the_docs_name_every_outcome),
+    ("history: the action log tests exist", check_the_action_log_tests_exist),
 ]
 
 if __name__ == "__main__":

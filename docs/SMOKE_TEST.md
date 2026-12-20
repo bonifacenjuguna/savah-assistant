@@ -26,7 +26,7 @@ Tests find logic mistakes. This list finds the things that only look or feel wro
 | 19 | Check a call: `{"tool": "test_dangerous", "args": {"label": "x"}}`, tap Run | (Since 0.0.3-beta.1) a confirmation box opens; see taps #26 to #29. Cancel gives red "Not run. 'test_dangerous' is high risk. You declined, so nothing ran." |
 | 20 | Developer > Console | The run lines are there: normal for the success, amber for the failures |
 | 21 | Close Savah completely, open it again. Do this once with the phone in dark mode and once in light mode | The splash shows the Savah mark (hexagon with three gears), never the old "A V" mark. Same for the Leaks icon |
-| 22 | Menu > More > Developer | Four tabs: Console, Events, Status, Tools. In Console the buttons are one row you can swipe sideways, every word readable, and the log fills the rest of the page |
+| 22 | Menu > More > Developer | (Since 0.0.5-beta.1 five tabs: Console, Events, Status, Tools, History.) In Console the buttons are one row you can swipe sideways, every word readable, and the log fills the rest of the page |
 | 23 | Developer > Events, then scroll | The list scrolls inside its own box (at most 200 events). Clear empties it. The other tabs do not get longer |
 | 24 | Open the side menu and scroll it | The Savah title, the master switch, the pages and About all move together. Nothing stays pinned |
 | 25 | PC: `adb shell am start -n savah.assistant/.ui.MainActivity --es screen console` | Savah opens the Developer page on the Console tab |
@@ -46,5 +46,13 @@ Tests find logic mistakes. This list finds the things that only look or feel wro
 | 39 | Turn Accessibility off for Savah in phone Settings, then open Savah | Within a few seconds it is **On** again. Console: `Keeper: Accessibility was OFF (Savah was opened). Savah switched it back on.` |
 | 40 | Developer > Status > Accessibility: turn **Keep Accessibility on** off. Turn Accessibility off in phone Settings, open Savah | It stays Off (the Console says the keeper is off). Turn the switch back on afterwards |
 | 41 | Close Savah completely and open it, in light mode and in dark mode (and in Settings > Theme try Light, Dark and AMOLED, closing and reopening each time) | The splash shows only the hexagon mark, no white circle or box behind it: dark mark on the light splash, white mark on the dark ones |
+| 42 | Developer > Tools > Check a call: tap Example, then Run. Then open Developer > History | The newest entry at the top: `#N  echo`, a green `ok`, the call JSON, `hello hello` and `proposed -> approved -> executed -> not checked -> reported`. The five tab labels are whole in light, dark and AMOLED |
+| 43 | History: tap that entry, then tap Copy call | The entry opens: every trace step on its own line, `1 try, NN ms`. Copy call says "Call copied" (paste it anywhere to see the JSON) |
+| 44 | History: tap Replay on the echo entry | A box at the top, green: `Replay of #N: SAME. ok: hello hello` and the trace. A new entry appears, `replay of #N` |
+| 45 | Tools: run `{"tool": "test_dangerous", "args": {"label": "x"}}` and tap Run it. In History tap Replay on that entry | The confirmation box appears AGAIN. Tap Cancel: red `Replay of #N: DIFFERENT`, `Result: was ok, now declined`. Nothing ran. Replay it again and tap Run it: green `SAME` |
+| 46 | Tools: run `{"tool": "get_time", "args": {"format": "time"}}`, wait a few seconds, Replay it in History | `DIFFERENT` with `Message: was "HH:MM:SS", now "HH:MM:SS"` (a new time is expected) |
+| 47 | Close Savah completely, open Developer > History. Rotate the phone | The entries are still there. The list scrolls inside its own box; the tab bar and the buttons do not move |
+| 48 | History > Copy all, paste it into any text field | Text like `#1 2026-12-19 14:03:22 echo [ok]`, then `call:`, `message:`, `steps:` for each entry |
+| 49 | History > Clear > Clear | A question first. After Clear the list says "No actions saved yet" |
 
 When a build adds a screen or a permission, add its taps here in the same commit.
