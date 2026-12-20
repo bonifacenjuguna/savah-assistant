@@ -38,6 +38,12 @@ abstract class SavahTile : TileService() {
 
     override fun onStopListening() { job?.cancel(); job = null }
 
+    override fun onDestroy() {
+        job?.cancel(); job = null
+        super.onDestroy()
+        LeakWatch.watch(this, "service")   // debug builds only (Step 1.6)
+    }
+
     /** Emits whenever something this tile shows has changed. */
     protected abstract fun changes(): Flow<*>
     protected abstract fun render()

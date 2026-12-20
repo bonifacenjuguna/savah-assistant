@@ -9,9 +9,9 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-**Current version: 0.0.5-beta.1** (Step 1.5, the action log and replay; waits for your phone check, taps #42 to #49). Step 1.4 (0.0.4-beta.1, executor: retries, outcome check, trace) is built and its phone taps #32 to #41 are still to confirm. Step 1.3 (0.0.3-beta.1) passed its gates and phone check on 2026-12-19.
+**Current version: 0.0.6-beta.1** (Step 1.6, Leak Watch; waits for your phone check, taps #50 to #55). Step 1.5 (0.0.5-beta.1, action log and replay) is built and its taps #42 to #49 are still to confirm. Step 1.4 (0.0.4-beta.1, executor: retries, outcome check, trace) is built and its phone taps #32 to #41 are still to confirm. Step 1.3 (0.0.3-beta.1) passed its gates and phone check on 2026-12-19.
 Step 1.1 (0.0.1-beta.2) and Step 1.2 (0.0.2-beta.1) are confirmed on the phone and committed: all gates passed and phone taps #17 to #20 are
-ok (2026-12-18). Gate: backup 18/18, schedule 43/43, notifications 45/45, repo 14/14, tools 6/6, privilege 20 ok. Taps #21 to #25 (0.0.2-beta.2) were checked from screenshots. Step 1.3 gate (0.0.3-beta.1): unit tests, Lint and all checks passed (tools 10/10). Next: **Step 1.6**.
+ok (2026-12-18). Gate: backup 18/18, schedule 43/43, notifications 45/45, repo 14/14, tools 6/6, privilege 20 ok. Taps #21 to #25 (0.0.2-beta.2) were checked from screenshots. Step 1.3 gate (0.0.3-beta.1): unit tests, Lint and all checks passed (tools 10/10). Next: **Step 2.1**.
 
 | Step | Status | Notes |
 |---|---|---|
@@ -27,8 +27,9 @@ ok (2026-12-18). Gate: backup 18/18, schedule 43/43, notifications 45/45, repo 1
 | 1.3 Validator + risk gate | ✅ | Built in 0.0.3-beta.1 (Day 4). High-risk tools ask in a dialog; no answer or a "no" runs nothing; only `ToolRunner` may execute a tool (checked). Also fixed: trailing text after a call, Tools buttons, drawer switch text, StrictMode disk read. Phone check: smoke test #26 to #31. |
 | 1.4 Executor + verifier | 🟢 🔲 | Built in 0.0.4-beta.1 (Day 5). Retries (never for high risk), outcome check (`open_app` checks the app is in front), trace `proposed -> approved -> executed -> verified -> reported`. Phone check: smoke test #32 to #37, plus #38 to #40 for the Accessibility keeper fix, #41 for the splash logo fix. |
 | 1.5 Action log + replay | 🟢 🔲 | Built in 0.0.5-beta.1 (Day 6). Every run is saved in a small private file (Room comes in Step 2.1), Developer > History lists it with a Replay button, and a replay goes through the runner and the risk gate again (a high-risk action asks again) and says SAME or DIFFERENT. Phone check: smoke test #42 to #49. |
-| 1.6 Leak Watch | ⏳ | **Next (Day 7).** New. LeakCanary stays as it is. |
-| 2.1 to 8.x | ⏳ | See the phases below. Every day after Day 6 moved one day later when Step 1.6 was added: the plan is now 57 days. |
+| 1.6 Leak Watch | 🟢 🔲 | Built in 0.0.6-beta.1 (Day 7). Debug builds only. A destroyed screen or service that is still in memory after 5 seconds is an amber line in Developer > Console and is counted in Developer > Status. LeakCanary untouched. Phone check: smoke test #50 to #55. |
+| 2.1 Database + migrations | ⏳ | **Next (Day 8).** Room; the action log file (`action_log.jsonl`) is moved into it once. |
+| 2.2 to 8.x | ⏳ | See the phases below. Every day after Day 6 moved one day later when Step 1.6 was added: the plan is now 57 days. |
 
 ### The quality system (the entry point for everything)
 
@@ -164,6 +165,7 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 - **Catch errors**: replaying a log produces the same results (or clearly shows differences).
 
 ### Step 1.6: Leak Watch (Day 7, added after Step 1.2)
+- **Status**: 🟢 built in 0.0.6-beta.1 (code `core/LeakWatch.kt`, tests `LeakWatcherTest`, checks `tools/leak-checks`). 🔲 Your check: smoke test #50 to #55.
 - **Why**: LeakCanary (the separate "Leaks" icon on debug builds) stays exactly as it is. Leak Watch is Savah's own small watcher, so leaks show up in the
   Developer page without opening another icon. LeakCanary can be removed at any time by deleting its one `debugImplementation` line in
   `app/build.gradle.kts` (see `HANDOFF.md`); Leak Watch keeps working on its own.

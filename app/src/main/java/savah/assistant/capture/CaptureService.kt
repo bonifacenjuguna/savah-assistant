@@ -413,6 +413,7 @@ class CaptureService : Service() {
         releaseAll()
         scope.cancel()
         super.onDestroy()
+        LeakWatch.watch(this, "service")
     }
 
     private fun startFg(text: String, recording: Boolean = false) {

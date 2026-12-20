@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import savah.assistant.automation.AutomationEngine
 import savah.assistant.core.Core
 import savah.assistant.core.Engine
+import savah.assistant.core.LeakWatch
 import savah.assistant.core.Severity
 import savah.assistant.permissions.Permissions
 import kotlinx.coroutines.CoroutineScope
@@ -42,6 +43,7 @@ class SavahNotificationListener : NotificationListenerService() {
         stopHelpers()
         scope.cancel()
         super.onDestroy()
+        LeakWatch.watch(this, "service")
     }
 
     override fun onListenerConnected() {

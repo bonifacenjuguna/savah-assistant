@@ -174,6 +174,7 @@ class OverlayService : Service(), OverlayHost {
         main.removeCallbacksAndMessages(null)
         Core.overlayRunning.value = false
         super.onDestroy()
+        LeakWatch.watch(this, "service")
     }
 
     private fun startFg() {

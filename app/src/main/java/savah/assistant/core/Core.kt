@@ -51,6 +51,8 @@ object Core {
             Haptics.start(context.applicationContext)
             AppLog.install(context.applicationContext)
             CrashLog.install(context.applicationContext)
+            // debug builds only: Step 1.6 Leak Watch (a release build installs nothing)
+            if (savah.assistant.BuildConfig.DEBUG) (context.applicationContext as? android.app.Application)?.let { LeakWatch.install(it) }
         }
     }
 

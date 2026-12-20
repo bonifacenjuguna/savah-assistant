@@ -54,5 +54,11 @@ Tests find logic mistakes. This list finds the things that only look or feel wro
 | 47 | Close Savah completely, open Developer > History. Rotate the phone | The entries are still there. The list scrolls inside its own box; the tab bar and the buttons do not move |
 | 48 | History > Copy all, paste it into any text field | Text like `#1 2026-12-19 14:03:22 echo [ok]`, then `call:`, `message:`, `steps:` for each entry |
 | 49 | History > Clear > Clear | A question first. After Clear the list says "No actions saved yet" |
+| 50 | Install the debug build, open Savah, then Developer > Console | A normal line `I/LeakWatch: Leak Watch is on (debug build): ...` near the top of this session |
+| 51 | Rotate the phone once (Savah recreates its screen), wait 8 seconds, look at Developer > Console | One normal line `LeakWatch: nothing leaked (1 checked: MainActivity)`. If you see an **amber** line naming `MainActivity` instead, that is a real leak: send me that line |
+| 52 | Developer > Status > Leak Watch | Three rows: counts (`Watched N, freed N, still in memory 0, waiting 0`) with a green `clean` label, **Check now** and **Reset counts** |
+| 53 | Phone Settings > Accessibility > Savah: switch it Off, wait 8 seconds, switch it On, open Savah, Developer > Console | A `LeakWatch:` line for `SavahAccessibilityService (service)`: either `nothing leaked (...)` or an amber one. Both are fine to send me; amber means Android or Savah kept the old service in memory |
+| 54 | Developer > Status > Leak Watch > Check now (right after tap #51 or #53, within 5 seconds) | The row says `Nothing is due yet (N waiting)`. Wait 8 seconds and tap again: `Checked N: N freed, 0 leaked` |
+| 55 | Leak Watch > Reset counts. Then Menu > More > Developer > Status > Copy diagnostics, paste it anywhere | Counts are back to 0. The pasted text has a `Leak Watch` block (`Watched ..., freed ..., leaked ..., still in memory ...`) |
 
 When a build adds a screen or a permission, add its taps here in the same commit.

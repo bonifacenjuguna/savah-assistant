@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.0.6-beta.1
+
+Step 1.6 (Phase 1): Leak Watch. Version code 9. Built, waiting for your check on the phone. Debug builds only.
+
+App
+- **Savah's own leak watcher.** When a screen or a service is destroyed, Leak Watch keeps a weak note of it (it never keeps the object alive itself). After 5 seconds and a
+  garbage collection, an object that is still in memory is a leak: the Developer > Console shows an **amber line** naming it, for example
+  `LeakWatch: SavahNotificationListener (service) is still in memory 5 s after it was destroyed. Something is holding on to it.` When everything was freed, one normal line says
+  `LeakWatch: nothing leaked (1 checked: MainActivity)`.
+- **Developer > Status > Leak Watch** (new section): how many were watched, freed and are still in memory, with a green `clean` or an amber `N leaked` label,
+  plus **Check now** (looks at everything whose 5 seconds are over) and **Reset counts**. The numbers are also in **Copy diagnostics**.
+- Every screen is watched automatically. The four services (Overlay, Capture, Notification listener, Accessibility) and the Quick Settings tiles hand themselves over in `onDestroy`.
+- Developer > Tools > Memory leaks now lists Leak Watch above LeakCanary. **LeakCanary is untouched** (its Leaks icon and its one line in `app/build.gradle.kts`).
+- **Debug builds only.** Core.init installs it behind `BuildConfig.DEBUG`; in a release build every call does nothing.
+
+Docs and tests
+- New unit tests `LeakWatcherTest` (18): a held object is reported, a released one is not, nothing is reported (and no garbage collection is asked for) before the wait is over,
+  a leak is reported once, counts add up, a leak freed later stops counting as "still in memory", lists never grow without limit, a broken log or collector never breaks a check.
+- New check folder `tools/leak-checks` (10 checks, found by `scripts/quality.*` by itself): debug only, weak references only, every screen and every service reports, LeakCanary untouched and
+  removable, Console and Status wired, tests and docs exist.
+- `docs/SMOKE_TEST.md` taps #50 to #55, `docs/HANDOFF.md`, `docs/ROADMAP.md`.
+- Not tested here: the Android build, the unit tests and the real garbage collector (it only exists on the phone). The tests use pretend objects on purpose.
+
 ## 0.0.5-beta.1
 
 Step 1.5 (Phase 1): the action log and replay. Version code 8. Built, waiting for your check on the phone.

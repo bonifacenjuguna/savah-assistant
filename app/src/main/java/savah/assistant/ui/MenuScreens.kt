@@ -181,6 +181,12 @@ private fun DevToolsPanel(onOpenTools: () -> Unit, modifier: Modifier) {
         SectionHeader("Memory leaks")
         Group {
             ListRow(
+                "Leak Watch", "Debug builds only. Savah's own watcher: a screen or service that is still in memory 5 seconds after it was destroyed " +
+                    "shows as an amber line in the Console and is counted in Developer > Status.",
+                Icons.Outlined.Memory
+            )
+            RowDivider()
+            ListRow(
                 "Leaks (LeakCanary)", "Debug builds only. It has its own Leaks icon on the home screen, runs only on this phone and has no internet access. " +
                     "Open that icon to see leaks. It can be removed from the build at any time (see docs/HANDOFF.md).",
                 Icons.Outlined.Memory
@@ -245,6 +251,30 @@ private fun DevStatusPanel(modifier: Modifier) {
                     else "Needs the Secure settings permission: run scripts\\setup_adb.ps1 once from the PC. Until then Savah cannot do this.",
                     keep, enabled = canKeep
                 ) { keep = it; savah.assistant.accessibility.AccessibilityKeeper.setWanted(ctx, it) }
+            }
+
+            SectionHeader("Leak Watch")
+            var leakNote by remember { mutableStateOf<String?>(null) }
+            val leaks = remember(tick, leakNote) { LeakWatch.counts() }
+            Group {
+                if (leaks == null) {
+                    ListRow("Leak Watch is off", "Debug builds only. A release build never installs it.", Icons.Outlined.Memory)
+                } else {
+                    ListRow(
+                        "Destroyed screens and services",
+                        "Watched ${leaks.watched}, freed ${leaks.released}, still in memory ${leaks.stillInMemory}, waiting ${leaks.waiting}. " +
+                            "An amber line in the Console names each one that stayed in memory.",
+                        Icons.Outlined.Memory,
+                        trailing = { if (leaks.stillInMemory == 0) StatusChip("clean", Semantic.ok(mode)) else StatusChip("${leaks.stillInMemory} leaked", Semantic.warn(mode)) }
+                    )
+                    RowDivider()
+                    ListRow("Check now", leakNote ?: "Looks at everything whose 5 second wait is over", Icons.Outlined.Refresh, onClick = {
+                        val r = LeakWatch.checkNow()
+                        leakNote = if (r == null) "Leak Watch is off" else if (r.checked == 0) "Nothing is due yet (${r.notDueYet} waiting)" else "Checked ${r.checked}: ${r.released} freed, ${r.leaked} leaked"
+                    })
+                    RowDivider()
+                    ListRow("Reset counts", "Starts the numbers again from zero", Icons.Outlined.Delete, onClick = { LeakWatch.reset(); leakNote = "Counts reset" })
+                }
             }
 
             SectionHeader("Overlay")

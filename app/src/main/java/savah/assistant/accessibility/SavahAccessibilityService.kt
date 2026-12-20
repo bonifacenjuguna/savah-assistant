@@ -32,6 +32,11 @@ class SavahAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() {}
 
+    override fun onDestroy() {
+        super.onDestroy()
+        savah.assistant.core.LeakWatch.watch(this, "service")   // debug builds only (Step 1.6)
+    }
+
     private val chord = VolumeChord()
 
     /**
