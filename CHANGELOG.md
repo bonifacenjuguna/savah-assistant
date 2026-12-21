@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.9-beta.2
+
+Step 2.3: Reminders screen. Version code 13. Built, waiting for your check.
+
+App
+- Menu > Plan > Reminders: list and delete (delete cancels the alarm).
+
+Docs and tests
+- Smoke taps S4 and S5. Not tested here: nothing was compiled.
+
 ## 0.0.9-beta.1
 
 Step 2.3 core: reminders. Version code 12. Built, waiting for your check.

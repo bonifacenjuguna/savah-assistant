@@ -10,6 +10,8 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
+- **0.0.9-beta.2: Reminders screen (`ui/RemindersScreen.kt`) built, waiting for the owner's check** (taps S4, S5). This finishes Step 2.3 once confirmed; then the next roadmap step.
+- **2026-12-21: 0.0.9-beta.1 gates ALL PASSED; the owner marked everything built ✅, including phone taps #56 to #78 and S1 to S3.** This replaces any older "not reported" or "waiting" note below. Open: Reminders screen, detekt, ktlint.
 - **0.0.9-beta.1: Step 2.3 core built, waiting for the owner's check.** `set_reminder`, `reminders/Reminders.kt`. Still to do: Reminders screen (list, delete), taps S1-S3 in SMOKE_TEST.md. The older lines below describe 0.0.8.
 - **Current version: 0.0.8-beta.1** (versionCode 11), **Step 2.2 ✅ done: all quality gates passed on the owner's PC.** Step 2.1 (0.0.7-beta.1) is ✅ done too. Phone taps #56 to #78 are **not reported yet**: they stay open in `SMOKE_TEST.md` and in the "Still to do" line of the next commit. Everything before Step 2.1 was confirmed earlier.
   Only detekt and ktlint (Step 0.2) are still open from Phase 0.
@@ -92,7 +94,7 @@ This file is the memory of the project. A new chat does not remember earlier cha
 
 ## The owner's setup (do not ask again)
 - Windows PC, **Windows PowerShell 5.1** (keep `.ps1` files ASCII only), Android Studio, Python 3.14 installed with `cryptography` and `tzdata`.
-- Project folder (the repo): `C:\Users\Boniface\Desktop\GitHub\savah-assistant-v2`. This is the folder that goes after `cd` in the commit block (`COMMITS.md`).
+- Project folder (the repo): `C:\Users\Boniface\Desktop\GitHub\savah-assistant`. This is the folder that goes after `cd` in the commit block (`COMMITS.md`).
 - adb folder: `C:\Users\Boniface\Desktop\tools\platform-tools` (adb is on PATH when run from there; the scripts in the project need adb on PATH).
 - Phone: Android 13 (API 33), serial `1113955431006031`. minSdk 26, compileSdk and targetSdk 34, Kotlin 2.0.20, Gradle 8.14.3.
 - The owner uses the **Claude phone app**. Keep replies short, lead with the answer, give exact PowerShell commands and say which folder.

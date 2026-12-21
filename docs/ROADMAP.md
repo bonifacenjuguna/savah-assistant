@@ -9,7 +9,7 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-**Current version: 0.0.9-beta.1** (Step 2.3 core built, waiting for your check). Previous: 0.0.8-beta.1 (Step 2.2, Task and note tools: ✅ done, all quality gates passed on the owner's PC). Step 2.1 (0.0.7-beta.1, database + Tasks screen) is ✅ done too. Phone taps #56 to #78 (`docs/SMOKE_TEST.md`) are not reported yet, so they stay listed as still to do. Everything before Step 2.1 was confirmed earlier. Still open from Phase 0: detekt and ktlint. Next after 2.2: **Step 2.3**.
+**Current version: 0.0.9-beta.2** (Reminders screen built, waiting for your check). Previous: 0.0.9-beta.1 (Step 2.3 core ✅: all quality gates passed; reminder notification seen on the phone). Steps 2.1 and 2.2 ✅. Phone checks confirmed by the owner (2026-12-21). Still open: the Reminders screen (rest of 2.3), detekt and ktlint.
 
 | Step | Status | Notes |
 |---|---|---|
@@ -26,9 +26,9 @@ Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your ch
 | 1.4 Executor + verifier | ✅ | Built in 0.0.4-beta.1 (Day 5). Retries (never for high risk), outcome check (`open_app` checks the app is in front), trace `proposed -> approved -> executed -> verified -> reported`. Confirmed by the owner: smoke test #32 to #37, plus #38 to #40 (Accessibility keeper fix) and #41 (splash logo fix). |
 | 1.5 Action log + replay | ✅ | Built in 0.0.5-beta.1 (Day 6). Every run is saved (since 0.0.7-beta.1 in the database, before that in a small private file), Developer > History lists it with a Replay button, and a replay goes through the runner and the risk gate again (a high-risk action asks again) and says SAME or DIFFERENT. Confirmed by the owner: smoke test #42 to #49. |
 | 1.6 Leak Watch | ✅ | Done and confirmed by the owner (quality gates and phone taps #50 to #55). Built in 0.0.6-beta.1 (Day 7). Debug builds only. A destroyed screen or service that is still in memory after 5 seconds is an amber line in Developer > Console and is counted in Developer > Status. LeakCanary untouched. Phone check: smoke test #50 to #55. |
-| 2.1 Database + migrations | ✅ | Built in 0.0.7-beta.1 (Day 8), done: all gates passed on the owner's PC. Phone taps #56 to #65 not reported yet (🔲). Room database `savah.db` (tables tasks, notes, reminders, action_log), the old `action_log.jsonl` moved into it once, **Menu > Plan > Tasks**, `tools/db-checks`, `docs/DATABASE.md`. Honest gap: Room's real migration test is not in the gate (needs an emulator). |
-| 2.2 Task and note tools | ✅ | Built in 0.0.8-beta.1 (Day 9), done: all gates passed on the owner's PC (phone taps #66 to #78 not reported yet, 🔲). Tools `create_task`, `update_task`, `create_note` (medium) and `search_notes` (low); a due time in the past, an empty title and a second open task with the same title are refused (`allow_duplicate` overrides the last one); new **Menu > Plan > Notes** screen with search. 84 new unit tests, a new tool check. Phone check still to do: smoke test #66 to #78. |
-| 2.3 Reminders and alarms | 🔲 | **Core built in 0.0.9-beta.1, waiting for your check.** Screen still to do. Exact alarms and notifications for reminders (`reminders` table already exists). |
+| 2.1 Database + migrations | ✅ | Built in 0.0.7-beta.1 (Day 8), done: all gates passed on the owner's PC. Phone checks confirmed by the owner (2026-12-21). Room database `savah.db` (tables tasks, notes, reminders, action_log), the old `action_log.jsonl` moved into it once, **Menu > Plan > Tasks**, `tools/db-checks`, `docs/DATABASE.md`. Honest gap: Room's real migration test is not in the gate (needs an emulator). |
+| 2.2 Task and note tools | ✅ | Built in 0.0.8-beta.1 (Day 9), done: all gates passed on the owner's PC Phone checks confirmed by the owner (2026-12-21).. Tools `create_task`, `update_task`, `create_note` (medium) and `search_notes` (low); a due time in the past, an empty title and a second open task with the same title are refused (`allow_duplicate` overrides the last one); new **Menu > Plan > Notes** screen with search. 84 new unit tests, a new tool check. Phone checks confirmed by the owner (2026-12-21). |
+| 2.3 Reminders and alarms | ⚠️ | Core ✅ built in 0.0.9-beta.1, confirmed by the owner. Reminders screen built in 0.0.9-beta.2, waiting for your check. |
 | 2.4 to 8.x | ⏳ | See the phases below. Every day after Day 6 moved one day later when Step 1.6 was added: the plan is now 57 days. |
 
 ### The quality system (the entry point for everything)
@@ -100,7 +100,7 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 **Goal: a running app on your phone on day one.**
 
 ### Step 0.1: Project skeleton (Day 1)
-- **Status**: ✅ done. Builds and runs on the phone. 🔲 Smoke test #1 and #2 (launch, About shows 0.0.1-beta.1).
+- **Status**: ✅ done. Builds and runs on the phone. ✅ Confirmed :#1 and #2 (launch, About shows 0.0.1-beta.1).
 - **Build**: open the Savah v0.0.0-base project in Android Studio, build it, install it on your phone.
 - **See it**: the app opens to its home screen; About shows "Savah", version 0.0.0-base, device model and Android version.
 - **Catch errors**: clean build from scratch succeeds; app launches without crashes.
@@ -113,14 +113,14 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 - **Catch errors**: the script fails if you deliberately add a bad line (prove the gate works).
 
 ### Step 0.3: Dev Console screen (Day 1)
-- **Status**: 🟢 built, gate passes. 🔲 Your check (smoke test #4 to #7): rotate the phone (lines stay), tap "Handled error" and "Throw unhandled crash (test)", reopen the app, and confirm the crash card and the log line are there.
+- **Status**: ✅ built, gate passes. ✅ Confirmed (smoke test #4 to #7): rotate the phone (lines stay), tap "Handled error" and "Throw unhandled crash (test)", reopen the app, and confirm the crash card and the log line are there.
 - **Where**: Menu > More > Developer > Console, or `adb shell am start -n savah.assistant/.ui.MainActivity --es screen console` (opens Developer).
 - **Build**: a screen with a scrolling log view and a button "Add test log line".
 - **See it**: log lines appear live and survive rotation.
 - **Catch errors**: unhandled exceptions are caught and shown in this console and written to a file.
 
 ### Step 0.4: ADB setup script (Day 2)
-- **Status**: ✅ script verified on Android 13 (24 ok, 0 failed, 20 verified). 🟢 Privilege Status screen built. The script reads every grant back from the phone (`[9] VERIFY`) and has `-VerifyOnly`. 🔲 Your check (smoke test #3, #8, #9): run it twice (must stay green), then `adb shell pm revoke savah.assistant android.permission.READ_LOGS` and confirm the row turns red in **Privilege Status** and `-VerifyOnly` reports `[FAIL] READ_LOGS`.
+- **Status**: ✅ script verified on Android 13 (24 ok, 0 failed, 20 verified). ✅ Privilege Status screen built. The script reads every grant back from the phone (`[9] VERIFY`) and has `-VerifyOnly`. ✅ Confirmed (smoke test #3, #8, #9): run it twice (must stay green), then `adb shell pm revoke savah.assistant android.permission.READ_LOGS` and confirm the row turns red in **Privilege Status** and `-VerifyOnly` reports `[FAIL] READ_LOGS`.
 - **Where**: Menu > Your data and safety > Privilege Status, or `--es screen privilege`.
 - **Build**: run `scripts/setup_adb.ps1` (or `scripts/setup_adb.sh`), which grants the Tier 1 permissions from the spec and prints which succeeded or failed. Add the matching service classes to the manifest first (see spec section 1b).
 - **See it**: a **Privilege Status** screen in the app showing green/red for each permission.
@@ -186,13 +186,13 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 - **Build**: Room database for tasks, notes, reminders.
 - **See it**: add and list tasks in a simple screen.
 - **Catch errors**: migration test (change schema, confirm old data survives).
-- **Status**: ✅ done in 0.0.7-beta.1 (all gates passed on the owner's PC). 🔲 Phone check not reported yet (smoke test #56 to #65). In the gate: `tools/db-checks` (a table changed without a version bump, a missing `Migration`, a missing or changed schema file, a destructive fallback) and unit tests for the rules, the repository and the move of the old action log. **Honest gap:** Room's own `MigrationTestHelper` (real SQLite, old data into new schema) needs a device or emulator run that would wipe the owner's app data, so it is not in `quality.ps1`; run it on an emulator when the first real migration exists. See `docs/DATABASE.md`.
+- **Status**: ✅ done in 0.0.7-beta.1 (all gates passed on the owner's PC). Phone checks confirmed by the owner (2026-12-21). In the gate: `tools/db-checks` (a table changed without a version bump, a missing `Migration`, a missing or changed schema file, a destructive fallback) and unit tests for the rules, the repository and the move of the old action log. **Honest gap:** Room's own `MigrationTestHelper` (real SQLite, old data into new schema) needs a device or emulator run that would wipe the owner's app data, so it is not in `quality.ps1`; run it on an emulator when the first real migration exists. See `docs/DATABASE.md`.
 
 ### Step 2.2: Task and note tools (Day 9)
 - **Build**: `create_task`, `update_task`, `create_note`, `search_notes` as registered tools.
 - **See it**: run them from the debug box; data appears on the screens.
 - **Catch errors**: unit tests for edge cases (empty title, past due date, duplicate).
-- **Status**: ✅ done in 0.0.8-beta.1 (all gates passed on the owner's PC). 🔲 Phone check not reported yet (smoke test #66 to #78). Decisions: a due time in the past is refused (a date alone means 23:59 that day, so today is fine); `create_task` refuses a second *open* task with the same title unless `allow_duplicate` is true (the Tasks screen still allows it); `create_task`, `update_task`, `create_note` are medium risk, `search_notes` low. See `docs/TOOLS.md`.
+- **Status**: ✅ done in 0.0.8-beta.1 (all gates passed on the owner's PC). Phone checks confirmed by the owner (2026-12-21). Decisions: a due time in the past is refused (a date alone means 23:59 that day, so today is fine); `create_task` refuses a second *open* task with the same title unless `allow_duplicate` is true (the Tasks screen still allows it); `create_task`, `update_task`, `create_note` are medium risk, `search_notes` low. See `docs/TOOLS.md`.
 
 ### Step 2.3: Reminders and alarms (Days 10-11)
 - **Build**: exact alarms and notifications for reminders.

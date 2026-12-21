@@ -147,6 +147,7 @@ enum class Dest(val title: String, val icon: ImageVector, val tab: Boolean) {
     TOOLS("Tools", Icons.Outlined.Build, false),
 
     // reached from the menu (Step 2.1)
+    REMINDERS("Reminders", Icons.Outlined.Alarm, false),
     TASKS("Tasks", Icons.Outlined.TaskAlt, false),
     NOTES("Notes", Icons.Outlined.StickyNote2, false)
 }
@@ -353,6 +354,7 @@ fun SavahApp(vm: LibraryViewModel, requested: String?, consumed: () -> Unit) {
                     Dest.TOOLS -> ToolsScreen(back)
                     Dest.TASKS -> TasksScreen(back)
                     Dest.NOTES -> NotesScreen(back)
+                    Dest.REMINDERS -> RemindersScreen(back)
                     Dest.DEVELOPER, Dest.CONSOLE -> DeveloperScreen(back) { go(Dest.TOOLS) }   // the console now lives in the Developer page
                     Dest.BACKUP -> BackupRestoreScreen(back)
                     Dest.SCHEDULES -> SchedulerScreen(back)

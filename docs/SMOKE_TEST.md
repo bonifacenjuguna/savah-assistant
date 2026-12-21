@@ -90,3 +90,5 @@ When a build adds a screen or a permission, add its taps here in the same commit
 - S1: run `set_reminder` 2 minutes ahead; a notification appears.
 - S2: set one 5 minutes ahead and restart the phone; it still appears.
 - S3: repeat S1 with battery saver on.
+- S4: Menu > Plan > Reminders lists your reminders.
+- S5: set one 2 minutes ahead, delete it there; no notification appears.

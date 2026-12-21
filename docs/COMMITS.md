@@ -47,7 +47,7 @@ git status
 ## Worked example (Savah)
 
 ```
-cd C:\Users\Boniface\Desktop\GitHub\savah-assistant-v2
+cd C:\Users\Boniface\Desktop\GitHub\savah-assistant
 git add -A
 @'
 docs: mark Steps 2.1 and 2.2 done (all gates passed)

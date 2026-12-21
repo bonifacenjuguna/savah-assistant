@@ -35,6 +35,11 @@ object Reminders {
         return exact
     }
 
+    fun delete(c: Context, id: Long) {
+        c.getSystemService(AlarmManager::class.java).cancel(alarmIntent(c, id))
+        dao(c).delete(id)
+    }
+
     /** After a restart, update or app start: set future alarms again and show missed ones. */
     fun restore(c: Context) {
         val now = System.currentTimeMillis()
