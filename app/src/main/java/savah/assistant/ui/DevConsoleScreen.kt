@@ -31,7 +31,13 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import android.widget.Toast
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import savah.assistant.tools.ActionLogs
+import savah.assistant.tools.ToolCall
+import savah.assistant.tools.ToolRunner
+import savah.assistant.tools.Tools
 import kotlinx.coroutines.withContext
 import savah.assistant.core.AppLog
 import savah.assistant.core.CrashLog
@@ -48,6 +54,7 @@ import savah.assistant.core.LogLines
 fun DevConsolePanel(onOpenTools: () -> Unit, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val tick = rememberTick(1000)
+    val scope = rememberCoroutineScope()
     var bump by remember { mutableIntStateOf(0) }
     var follow by rememberSaveable { mutableStateOf(true) }
     var confirmCrash by remember { mutableStateOf(false) }
@@ -87,6 +94,14 @@ fun DevConsolePanel(onOpenTools: () -> Unit, modifier: Modifier = Modifier) {
             ToolChip("Handled error", Icons.Outlined.BugReport) {
                 runCatching { error("Test error from the Dev Console") }.onFailure { CrashLog.record(ctx, "Dev Console test", it) }
                 bump++
+            }
+            ToolChip("Read screen in 5 s", Icons.Outlined.Visibility) {
+                Toast.makeText(ctx, "Switch to the app now", Toast.LENGTH_SHORT).show()
+                scope.launch {
+                    val report = ToolRunner.run(Tools.get(ctx), ToolCall("read_screen", mapOf("delay_seconds" to 5)), recorder = ActionLogs.get(ctx))
+                    if (!report.ok) AppLog.w("Screen", report.text())
+                    bump++
+                }
             }
             ToolChip("Tools", Icons.Outlined.Build, onOpenTools)
             ToolChip("Copy", Icons.Outlined.ContentCopy) { copyToClipboard(ctx, "Savah log", log.ifBlank { "(empty)" }, "Log copied") }

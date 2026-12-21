@@ -9,7 +9,7 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-**Current version: 0.0.10-beta.1** 🟢 Steps 2.4 + 2.5 built, waiting for the owner's check (gates and phone taps C1 to C8, D1 to D4 in `SMOKE_TEST.md`). Step 2.3 is ✅ done. Still open: detekt and ktlint (Step 0.2). Next after confirmation: **Steps 3.1 + 3.2**.
+**Current version: 0.0.11-beta.1** 🟢 Steps 3.1 + 3.2 built, waiting for your check (quality gates, taps P1 to P6). Steps 2.4 + 2.5 ✅; taps C1, C4, C5, C7, C8, D2 (task part), D3, D4 still to do. Still open: detekt and ktlint (Step 0.2). Next: **Step 3.3**.
 
 | Step | Status | Notes |
 |---|---|---|
@@ -29,9 +29,11 @@ Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your ch
 | 2.1 Database + migrations | ✅ | Built in 0.0.7-beta.1 (Day 8), done: all gates passed on the owner's PC. Phone checks confirmed by the owner (2026-12-21). Room database `savah.db` (tables tasks, notes, reminders, action_log), the old `action_log.jsonl` moved into it once, **Menu > Plan > Tasks**, `tools/db-checks`, `docs/DATABASE.md`. Honest gap: Room's real migration test is not in the gate (needs an emulator). |
 | 2.2 Task and note tools | ✅ | Built in 0.0.8-beta.1 (Day 9), done: all gates passed on the owner's PC Phone checks confirmed by the owner (2026-12-21).. Tools `create_task`, `update_task`, `create_note` (medium) and `search_notes` (low); a due time in the past, an empty title and a second open task with the same title are refused (`allow_duplicate` overrides the last one); new **Menu > Plan > Notes** screen with search. 84 new unit tests, a new tool check. Phone checks confirmed by the owner (2026-12-21). |
 | 2.3 Reminders and alarms | ✅ | Built in 0.0.9-beta.1 and 0.0.9-beta.2: `set_reminder`, alarms, Menu > Plan > Reminders. Confirmed by the owner. |
-| 2.4 Calendar | 🔲 | Built in 0.0.10-beta.1, waiting for the owner's check. Tools `create_event` (medium) and `list_events` (low), Calendar permission, events read back after adding. |
-| 2.5 Daily plan view | 🔲 | Built in 0.0.10-beta.1, waiting for the owner's check. Menu > Plan > Today merges events, tasks and reminders; overlaps and busy days are marked; an empty day is handled. |
-| 3.1 to 8.x | ⏳ | See the combined build plan below. |
+| 2.4 Calendar | ✅ | Built in 0.0.10-beta.1, all gates passed; create_event verified on the phone (C3, C6). Tools `create_event` (medium) and `list_events` (low), Calendar permission, events read back after adding. |
+| 2.5 Daily plan view | ✅ | Built in 0.0.10-beta.1, all gates passed; Today page confirmed on the phone (D1). Menu > Plan > Today merges events, tasks and reminders; overlaps and busy days are marked; an empty day is handled. |
+| 3.1 Privilege manager | 🔲 | Built in 0.0.11-beta.1, waiting for your check. |
+| 3.2 Screen reading | 🔲 | Built in 0.0.11-beta.1, `read_screen`, waiting for your check. |
+| 3.3 to 8.x | ⏳ | See the combined build plan below. |
 
 ### Combined build plan (decided 2026-12-21)
 
@@ -39,8 +41,8 @@ The remaining steps are built in this order. This replaces the one-step-per-day 
 
 | Build | Steps | Status |
 |---|---|---|
-| 1 | 2.4 + 2.5 Calendar, daily plan | 🔲 Built in 0.0.10-beta.1, waiting for the owner's check |
-| 2 | 3.1 + 3.2 Privileges, screen reading | ⏳ **Next** |
+| 1 | 2.4 + 2.5 Calendar, daily plan | ✅ Done in 0.0.10-beta.1 |
+| 2 | 3.1 + 3.2 Privileges, screen reading | 🔲 Built in 0.0.11-beta.1, waiting for your check |
 | 3 | 3.3 Shizuku | ⏳ |
 | 4 | 4.1 + 4.2 Screen tools, verify | ⏳ |
 | 5 | 4.3 + 4.4 Vision, scenarios | ⏳ |

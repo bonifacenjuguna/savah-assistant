@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import savah.assistant.core.AppLog
 import savah.assistant.permissions.PrivState
+import savah.assistant.permissions.PrivilegeManager
 import savah.assistant.permissions.PrivilegeItem
 import savah.assistant.permissions.PrivilegeReport
 import savah.assistant.permissions.PrivilegeStatus
@@ -28,6 +29,7 @@ fun PrivilegeStatusScreen(onBack: () -> Unit) {
     val tick = rememberTick(1500)
     val items = remember(tick) { PrivilegeStatus.collect(ctx) }
     val missing = PrivilegeReport.missing(items)
+    val grants = remember(tick) { PrivilegeStatus.grants(ctx) }
 
     // Log a change so it shows up in the Dev Console too.
     var lastMissing by remember { mutableStateOf<List<String>?>(null) }
@@ -50,6 +52,20 @@ fun PrivilegeStatusScreen(onBack: () -> Unit) {
                 )
             }
 
+            SectionHeader("What Savah can do now")
+            Group {
+                PrivilegeManager.all(grants).forEachIndexed { i, choice ->
+                    if (i > 0) RowDivider()
+                    ListRow(
+                        choice.capability.label, choice.text(), null,
+                        trailing = {
+                            if (choice.best != null) StatusChip("Ready", Semantic.ok(mode))
+                            else StatusChip("Not yet", MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    )
+                }
+            }
+
             items.groupBy { it.tier }.toSortedMap().forEach { (tier, list) ->
                 SectionHeader("Tier $tier  ·  ${PrivilegeReport.tierName(tier)}")
                 Group {
@@ -63,7 +79,7 @@ fun PrivilegeStatusScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SecondaryButton("Copy report", Modifier.weight(1f), Icons.Outlined.ContentCopy) {
-                    copyToClipboard(ctx, "Savah privileges", PrivilegeReport.toText(items, appVersionName(ctx)), "Report copied")
+                    copyToClipboard(ctx, "Savah privileges", PrivilegeReport.toText(items, appVersionName(ctx)) + "\n" + PrivilegeManager.toText(grants), "Report copied")
                 }
                 SecondaryButton("Copy fixes", Modifier.weight(1f), Icons.Outlined.Terminal, enabled = missing.any { it.fix != null }) {
                     copyToClipboard(ctx, "Savah ADB fixes", PrivilegeReport.fixCommands(items), "ADB commands copied")

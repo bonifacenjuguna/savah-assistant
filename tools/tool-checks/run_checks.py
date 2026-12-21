@@ -275,7 +275,18 @@ def check_the_calendar_tools_are_safe_and_wired():
         if word not in docs: return f"docs/TOOLS.md no longer explains '{word}'"
 
 
+def check_read_screen_is_private():
+    # Step 3.2: read_screen.
+    if {n: r for _, n, r in kotlin_tools()}.get("read_screen") != "LOW": return "read_screen must exist and be LOW risk (it only reads)"
+    if "historyMessage = head" not in read(TOOLS_DIR + "/ReadScreenTool.kt"): return "read_screen must save only a summary in the action log, not the words on the screen"
+    if "historyMessage" not in read(TOOLS_DIR + "/ActionLog.kt"): return "the action log no longer honours historyMessage"
+    reader = read("app/src/main/java/savah/assistant/screen/ScreenReader.kt")
+    if "selectedApps" not in reader: return "read_screen must only read apps in Supported Apps"
+    if "isPassword" not in read("app/src/main/java/savah/assistant/accessibility/SavahAccessibilityService.kt"): return "password fields must stay hidden"
+
+
 CHECKS = [
+    ("screen: read_screen is low risk, limited to supported apps and keeps screen text out of the history", check_read_screen_is_private),
     ("tools: the tool classes are found", check_some_tools_found),
     ("tools: names are valid and unique", check_names_are_valid_and_unique),
     ("tools: every tool object is registered in all()", check_every_tool_is_registered),

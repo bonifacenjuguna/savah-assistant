@@ -65,9 +65,9 @@ data class ActionRecord(
                     val (outcome, message, verification) = when (result) {
                         is ToolResult.Failure -> Triple(Outcome.FAILED, result.reason, "")
                         is ToolResult.Success -> when (report.verification) {
-                            is Verification.Verified -> Triple(Outcome.OK, result.message, "verified")
-                            is Verification.NotVerified -> Triple(Outcome.NOT_VERIFIED, result.message, "not verified")
-                            is Verification.NotChecked -> Triple(Outcome.OK, result.message, "not checked")
+                            is Verification.Verified -> Triple(Outcome.OK, result.historyMessage ?: result.message, "verified")
+                            is Verification.NotVerified -> Triple(Outcome.NOT_VERIFIED, result.historyMessage ?: result.message, "not verified")
+                            is Verification.NotChecked -> Triple(Outcome.OK, result.historyMessage ?: result.message, "not checked")
                         }
                     }
                     ActionRecord(id, timeMs, call.tool, json, outcome, message.take(MAX_MESSAGE), verification, report.attempts, report.millis, report.trace, replayOf)

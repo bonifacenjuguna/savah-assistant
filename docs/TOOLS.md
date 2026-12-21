@@ -29,6 +29,7 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | `set_reminder` | medium | Shows a notification at `at` (`2026-12-31 18:30`) (Step 2.3). |
 | `create_event` | medium | Adds an event to the phone's calendar (Step 2.4). `start` `2026-12-31` is all-day, `2026-12-31 18:30` is timed. Refuses a past start, an end before the start and the same event twice (unless `allow_duplicate`). |
 | `list_events` | low | Lists calendar events from a date (default today) for 1 to 14 days. Changes nothing (Step 2.4). |
+| `read_screen` | low | Lists the elements on a supported app's screen as a tree (Step 3.2). Changes nothing. |
 | `open_app` | low | Opens an installed app by name or package (Step 1.2). Unknown or ambiguous names fail with a clear message and open nothing. |
 | `test_dangerous` | high | Pretends to be dangerous and does nothing. It exists so Step 1.3 has something to guard. |
 | `test_flaky` | low | Fails its first tries on purpose (`fail_first`, 0 to 5), then works. Changes nothing. It exists so the retries in Step 1.4 can be seen. |
@@ -64,6 +65,11 @@ Tests use a pretend calendar. Both tools work inside `withContext(Dispatchers.IO
 - **Today page** (Menu > Plan > Today, `--es screen today`): one scrolling page for a day with Previous / Today / Next. Sections: Overdue (open tasks due before today, today only), All day, Schedule (timed events, reminders and tasks with a time, in time order), Due today (tasks saved with a date only; finished ones last and crossed out). Overlapping events are marked in red with the names they overlap; a day with 8 hours or more of event time (overlaps counted once) says `busy day`. An empty day says `Nothing planned for this day.` Without the calendar permission the page still shows tasks and reminders and offers **Allow calendar**.
 
 Try them: Developer > Tools > Check a call, for example `{"tool": "create_event", "args": {"title": "Dentist", "start": "2026-12-28 09:30", "location": "Main street"}}`, then open the phone's Calendar app, and `{"tool": "list_events", "args": {"date": "2026-12-28"}}`.
+
+## Screen reading (Step 3.2)
+`{"tool": "read_screen", "args": {"delay_seconds": 5}}`, then switch to the app within 5 seconds (or Developer > Console > **Read screen in 5 s**).
+The app must be in Supported Apps, with Accessibility and the Accessibility engine on. Password fields are hidden. At most 120 lines. Fewer than 3 useful elements is reported as a **weak tree**.
+The history keeps only the summary line; the full tree goes to the app log (so Console > Share includes it).
 
 ## What the schema looks like
 `ToolSchema.toJson(spec)` gives the text shown on the Tools screen and later handed to a model:

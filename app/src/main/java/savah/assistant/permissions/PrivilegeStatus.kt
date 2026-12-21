@@ -121,6 +121,17 @@ object PrivilegeStatus {
         )
     }
 
+    /** Step 3.1: what is granted or running right now. Shizuku is never in the set until Step 3.3 builds it. */
+    fun grants(ctx: Context): Set<Grant> = buildSet {
+        if (Permissions.calendar(ctx)) add(Grant.CALENDAR)
+        if (Permissions.notificationListener(ctx)) add(Grant.NOTIFICATION_ACCESS)
+        if (usageStats(ctx)) add(Grant.USAGE_STATS)
+        if (granted(ctx, Manifest.permission.WRITE_SECURE_SETTINGS)) add(Grant.SECURE_SETTINGS)
+        // The running service, not just the switch in Android's settings.
+        if (savah.assistant.accessibility.SavahAccessibilityService.instance != null) add(Grant.ACCESSIBILITY)
+        if (deviceOwner(ctx).state == PrivState.GRANTED) add(Grant.DEVICE_OWNER)
+    }
+
     private fun deviceOwner(ctx: Context): PrivilegeItem {
         val owner = runCatching {
             (ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager).isDeviceOwnerApp(ctx.packageName)

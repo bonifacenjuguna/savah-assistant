@@ -124,8 +124,8 @@ class SavahAccessibilityService : AccessibilityService() {
                 UiNode(
                     depth, n.className?.toString()?.substringAfterLast('.') ?: "?",
                     if (n.isPassword) "••••" else n.text?.toString()?.take(80),
-                    n.contentDescription?.toString()?.take(80),
-                    n.viewIdResourceName, n.isClickable, n.isScrollable, r.flattenToString()
+                    if (n.isPassword) null else n.contentDescription?.toString()?.take(80),
+                    n.viewIdResourceName, n.isClickable, n.isScrollable, r.flattenToString(), n.isVisibleToUser
                 )
             )
             for (i in 0 until n.childCount) walk(n.getChild(i), depth + 1)

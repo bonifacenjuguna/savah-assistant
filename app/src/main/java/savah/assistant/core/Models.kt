@@ -41,7 +41,8 @@ data class UiNode(
     val viewId: String?,
     val clickable: Boolean,
     val scrollable: Boolean,
-    val bounds: String
+    val bounds: String,
+    val visible: Boolean = true
 )
 
 data class Observation(

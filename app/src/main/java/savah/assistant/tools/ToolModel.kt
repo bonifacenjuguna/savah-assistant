@@ -92,7 +92,8 @@ data class ToolSpec(
 
 /** What a tool returns. Both kinds go back to the Brain as context for the next step. */
 sealed class ToolResult {
-    data class Success(val message: String, val data: Map<String, Any?> = emptyMap()) : ToolResult()
+    /** [historyMessage] replaces [message] in the saved action log when the full message should not be kept. */
+    data class Success(val message: String, val data: Map<String, Any?> = emptyMap(), val historyMessage: String? = null) : ToolResult()
     data class Failure(val reason: String, val retryable: Boolean = false) : ToolResult()
 }
 

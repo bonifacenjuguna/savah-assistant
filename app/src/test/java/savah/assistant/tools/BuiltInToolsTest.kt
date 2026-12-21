@@ -18,7 +18,7 @@ class BuiltInToolsTest {
     @Test fun oneToolOfEachRiskLevelExists() {
         assertEquals(setOf(RiskLevel.LOW, RiskLevel.MEDIUM, RiskLevel.HIGH), registry.specs().map { it.risk }.toSet())
         assertEquals(
-            listOf("create_event", "create_note", "create_task", "echo", "get_time", "list_events", "log_note", "open_app", "search_notes", "set_reminder", "test_dangerous", "test_flaky", "update_task"),
+            listOf("create_event", "create_note", "create_task", "echo", "get_time", "list_events", "log_note", "open_app", "read_screen", "search_notes", "set_reminder", "test_dangerous", "test_flaky", "update_task"),
             registry.specs().map { it.name }
         )
     }

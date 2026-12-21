@@ -1,8 +1,22 @@
 # Changelog
 
+## 0.0.11-beta.1
+
+Steps 3.1 and 3.2: privilege manager and screen reading. Version code 15. Built, waiting for the owner's check.
+
+App
+- Privilege Status has a new list, **What Savah can do now**: each job, the way it is done and what takes over if that is missing. Copy report includes it.
+- New tool `read_screen` (low): the elements of a supported app as a tree, shown in Developer > Console. `delay_seconds` gives time to switch apps. A chip **Read screen in 5 s** does the same.
+- The action history saves only a summary of a screen read, never the words on the screen. The words are in the app log, so Console > Share includes them.
+- Password fields now hide their description as well as their text.
+
+Docs and tests
+- New unit tests `PrivilegeManagerTest` (6), `ReadScreenToolTest` (5); `BuiltInToolsTest` expects fourteen tools. New check in `tools/tool-checks`. Smoke taps P1 to P6.
+- Not tested here: the Android build and the unit tests.
+
 ## 0.0.10-beta.1
 
-Steps 2.4 and 2.5: calendar and the Today page. Version code 14. Built, waiting for the owner's check (nothing was compiled here).
+Steps 2.4 and 2.5: calendar and the Today page. Version code 14. Done: all quality gates passed on the owner's PC; create_event, the overlap message and the Today page confirmed on the phone.
 
 App
 - **Two new tools** (Developer > Tools > Check a call): `create_event` (medium) adds an event to the phone's own calendar, the one the Calendar app shows; `list_events` (low) reads it. `start` `2026-12-31` makes an all-day event, `2026-12-31 18:30` a timed one (60 minutes unless you give an `end`). A past start, an end before the start and the same event twice are refused (`allow_duplicate` overrides the last). An overlapping event is added and the message names what it overlaps. After adding, the tool reads the event back (`Verified`).

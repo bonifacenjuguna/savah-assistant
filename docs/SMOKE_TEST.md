@@ -107,3 +107,11 @@ Use a date a few days ahead (replace 2026-12-28). Taps C1 to C8 and D1 to D4.
 - S3: repeat S1 with battery saver on.
 - S4: Menu > Plan > Reminders lists your reminders.
 - S5: set one 2 minutes ahead, delete it there; no notification appears.
+
+## Step 3.1 and 3.2 privileges and screen reading
+- P1: Menu > Privilege Status. "What Savah can do now": Read the screen is Ready, "Via Accessibility"; Force stop an app says "Needs Shizuku".
+- P2: Add Chrome, Settings and Calculator to Supported Apps, and turn the Accessibility engine on.
+- P3: Developer > Console > Read screen in 5 s, then open Settings. Come back: a tree of Settings is in the Console.
+- P4: Repeat for Chrome and Calculator. Note any that says "Weak tree".
+- P5: Run the chip again and stay in Savah: amber line "Savah itself is in front". Developer > History: the good runs show only a summary line.
+- P6: On the PC run `adb shell am force-stop savah.assistant`, open Savah, wait 5 seconds, repeat P3. It works again (needs the Secure settings grant and "Keep Accessibility on").
