@@ -220,6 +220,29 @@ def check_the_action_log_tests_exist():
         if n < need: return f"{name} has only {n} tests (expected at least {need}): were some deleted?"
 
 
+def check_the_task_and_note_tools_are_safe_and_wired():
+    # Step 2.2: create_task, update_task, create_note, search_notes.
+    by_name = {n: r for _, n, r in kotlin_tools()}
+    want = {"create_task": "MEDIUM", "update_task": "MEDIUM", "create_note": "MEDIUM", "search_notes": "LOW"}
+    for name, risk in want.items():
+        if name not in by_name: return f"the tool {name} is missing"
+        if by_name[name] != risk: return f"{name} must be {risk} risk (it {'only reads' if risk == 'LOW' else 'changes what the person saved'}); the code says {by_name[name]}"
+    for f in ("CreateTaskTool.kt", "UpdateTaskTool.kt", "CreateNoteTool.kt", "SearchNotesTool.kt"):
+        text = read(TOOLS_DIR + "/" + f)
+        if "withContext(Dispatchers.IO)" not in text: return f"{f} must touch the database inside withContext(Dispatchers.IO) (the main thread must never wait for the disk)"
+        if f in ("CreateTaskTool.kt", "UpdateTaskTool.kt") and "DueDate.parse(" not in text: return f"{f} no longer refuses a due time in the past (DueDate.parse)"
+    if "findOpen(" not in read(TOOLS_DIR + "/CreateTaskTool.kt") or "allow_duplicate" not in read(TOOLS_DIR + "/CreateTaskTool.kt"): return "create_task lost its duplicate rule (findOpen / allow_duplicate)"
+    if "AndroidDataAccess(" not in read(TOOLS_DIR + "/ToolRegistry.kt"): return "Tools.get must register the tools with AndroidDataAccess (the real database)"
+    if "DataAccess.Unavailable" not in read(KT): return "BuiltInTools.all must default to DataAccess.Unavailable so a registry without a database fails cleanly"
+    p = ROOT / "app/src/test/java/savah/assistant/tools/DataToolsTest.kt"
+    if not p.exists(): return "DataToolsTest.kt is missing: the proof for the task and note tools"
+    n = len(re.findall(r"@Test", p.read_text(encoding="utf-8")))
+    if n < 30: return f"DataToolsTest.kt has only {n} tests (expected at least 30): were some deleted?"
+    docs = read("docs/TOOLS.md")
+    for word in ("allow_duplicate", "in the past", "Task numbers"):
+        if word not in docs: return f"docs/TOOLS.md no longer explains '{word}'"
+
+
 CHECKS = [
     ("tools: the tool classes are found", check_some_tools_found),
     ("tools: names are valid and unique", check_names_are_valid_and_unique),
@@ -243,6 +266,7 @@ CHECKS = [
     ("history: the action log stays small and private", check_the_action_log_stays_small_and_private),
     ("history: docs/TOOLS.md names every outcome and Replay", check_the_docs_name_every_outcome),
     ("history: the action log tests exist", check_the_action_log_tests_exist),
+    ("data tools: task and note tools have the right risk, refuse past dates and duplicates, use the database off the main thread", check_the_task_and_note_tools_are_safe_and_wired),
 ]
 
 if __name__ == "__main__":

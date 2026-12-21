@@ -6,6 +6,7 @@ STEP 1. READ BEFORE ANSWERING (unzip it, read in this order)
 3. docs/ROADMAP.md (the Progress table at the top says what is done and what is next)
 4. docs/PROJECT_SPEC.md
 5. docs/TOOLS.md (what exists so far for tools)
+5b. docs/DATABASE.md (only when the step touches the database: how to change a table safely)
 6. CHANGELOG.md (newest entry only)
 7. scripts/quality.ps1 (the one command that runs every check)
 
@@ -20,6 +21,8 @@ STEP 3. HOW I WANT YOU TO WORK
 - For every new thing I can try on the phone, give me the exact text to type or paste (for example the JSON of a tool call) and what I should see.
 - You cannot compile or run Android code. Say honestly what you could not test. Mark a step as "built, waiting for my check" until I confirm.
 - Follow docs/BUILD_PLAYBOOK.md exactly. It is the definition of done for every build.
+- When I say a step is confirmed (phone checks and quality gates done), mark it done in docs/ROADMAP.md and docs/HANDOFF.md in the next build, without asking.
+- Any change to a database table follows docs/DATABASE.md: raise the version, add a Migration, and tell me to commit app/schemas. Never add a "start again with an empty database" fallback.
 - If I attach screenshots or logs, read them and tell me what they mean in plain words.
 - Only the current Savah logo (hexagon with three gears) may be in the project or in any zip. Never bring back the old "A V" logo, in any folder (check drawable-night too).
 - Keep dev tools removable (for example LeakCanary is one line in app/build.gradle.kts). Say so in docs/HANDOFF.md when you add one.

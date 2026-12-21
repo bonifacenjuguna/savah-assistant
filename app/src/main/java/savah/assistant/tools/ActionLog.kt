@@ -13,9 +13,10 @@ import java.nio.file.StandardCopyOption
  * trace of stages. The list is shown in Developer > History, and each entry has a Replay button. A replay runs the saved call
  * again THROUGH [ToolRunner] (so the risk gate asks again for a high-risk tool) and says whether the result is the same.
  *
- * Storage (decided in Step 1.5): one small text file, one JSON object per line, the newest [DEFAULT_MAX_ENTRIES] kept.
- * Room (the database) only arrives in Step 2.1; when it does, this file is read once and moved into it. The file lives in
- * the app's private folder, is never uploaded and is not part of any backup.
+ * Storage in Step 1.5 was one small text file, one JSON object per line, the newest [DEFAULT_MAX_ENTRIES] kept.
+ * Since Step 2.1 the entries live in the database (data/RoomActionHistory.kt) and this file is read once and moved into it
+ * (data/ActionLogMigration.kt). This class stays to read the old file's format, and for its tests. The file lived in
+ * the app's private folder (filesDir), was never uploaded and is not part of any backup.
  */
 
 /** How a recorded action ended. */
@@ -137,6 +138,19 @@ internal object ActionRecordJson {
     }
 }
 
+/**
+ * The saved list as the screens see it (Step 2.1): the database version is [savah.assistant.data.RoomActionHistory], the old file
+ * version is [ActionLog]. Methods are blocking: call them off the main thread.
+ */
+interface ActionHistory : ActionRecorder {
+    /** The newest records first, at most [limit]. */
+    fun recent(limit: Int): List<ActionRecord>
+    fun get(id: Long): ActionRecord?
+    fun size(): Int
+    /** Deletes every saved record. */
+    fun clear()
+}
+
 /** Something [ToolRunner] tells about every run. The default does nothing. A recorder must never throw into the run. */
 fun interface ActionRecorder {
     fun record(call: ToolCall, report: RunReport, replayOf: Long?)
@@ -156,7 +170,7 @@ class ActionLog(
     private val trimSlack: Int = DEFAULT_TRIM_SLACK,
     private val clock: () -> Long = System::currentTimeMillis,
     private val onProblem: (String) -> Unit = {}
-) : ActionRecorder {
+) : ActionHistory {
     private var nextId = 0L        // 0 means "not read from the file yet"
     private var count = -1         // -1 means "not counted yet"
     private var warnedAboutBadLines = false
@@ -210,16 +224,18 @@ class ActionLog(
     }
 
     /** The newest records first, at most [limit]. */
-    fun recent(limit: Int = maxEntries): List<ActionRecord> = all().asReversed().take(limit)
+    override fun recent(limit: Int): List<ActionRecord> = all().asReversed().take(limit)
 
-    fun get(id: Long): ActionRecord? = all().firstOrNull { it.id == id }
+    fun recent(): List<ActionRecord> = recent(maxEntries)
+
+    override fun get(id: Long): ActionRecord? = all().firstOrNull { it.id == id }
 
     @Synchronized
-    fun size(): Int = all().size
+    override fun size(): Int = all().size
 
     /** Deletes every saved record. New ids keep counting up, so an id is never used twice in one run of the app. */
     @Synchronized
-    fun clear() {
+    override fun clear() {
         loadCounters()
         try {
             if (file.exists()) file.delete()
@@ -251,16 +267,16 @@ class ActionLog(
     }
 }
 
-/** The app's own action log, in the app's private folder. */
+/**
+ * The app's own action log. Since Step 2.1 it lives in the database (see [savah.assistant.data.Databases.actionHistory]).
+ * Before that it was the text file action_log.jsonl in the app's private folder (filesDir); that file is read once and moved
+ * into the database, and the old [ActionLog] class stays only to read it and for its tests.
+ */
 object ActionLogs {
-    @Volatile private var instance: ActionLog? = null
+    fun get(context: android.content.Context): ActionHistory = savah.assistant.data.Databases.actionHistory(context)
 
-    fun get(context: android.content.Context): ActionLog = instance ?: synchronized(this) {
-        instance ?: ActionLog(
-            File(context.applicationContext.filesDir, "action_log.jsonl"),
-            onProblem = { savah.assistant.core.AppLog.w("ActionLog", it) }
-        ).also { instance = it }
-    }
+    /** Where the old text file was (the app's private folder, never shared storage). */
+    fun legacyFile(context: android.content.Context): File = File(context.applicationContext.filesDir, "action_log.jsonl")
 }
 
 /** The history as plain text, for pasting into a chat or a bug report. */

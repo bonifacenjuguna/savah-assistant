@@ -4,6 +4,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.devtools.ksp")
 }
 
 // Release signing is optional. To sign release builds with your own key, create keystore.properties (git-ignored) next to
@@ -35,8 +36,8 @@ android {
         applicationId = "savah.assistant"
         minSdk = 26
         targetSdk = 34
-        versionCode = 9
-        versionName = "0.0.6-beta.1"
+        versionCode = 11
+        versionName = "0.0.8-beta.1"
     }
 
     signingConfigs {
@@ -74,6 +75,12 @@ android {
     buildFeatures { compose = true; buildConfig = true }
 }
 
+// Step 2.1: Room writes a copy of the table layout of every database version into app/schemas. Commit those files:
+// tools/db-checks uses them to catch a changed table without a version bump and a missing migration.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.09.00")
     implementation(composeBom)
@@ -95,6 +102,10 @@ dependencies {
     // v0.0.5: the script engine. Mozilla Rhino is a JavaScript interpreter written in Java (MPL-2.0). It runs in interpreted mode (no code
     // generation, which Android cannot do), with no access to Java classes, and every script is counted, limited and permission-checked.
     implementation("org.mozilla:rhino:1.7.15")
+    // Step 2.1: the database (tasks, notes, reminders, the action log). Room is Google's wrapper around the phone's own SQLite; no internet.
+    val room = "2.6.1"
+    implementation("androidx.room:room-runtime:$room")
+    ksp("androidx.room:room-compiler:$room")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
     debugImplementation("androidx.compose.ui:ui-tooling")

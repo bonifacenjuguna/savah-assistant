@@ -9,27 +9,27 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-**Current version: 0.0.6-beta.1** (Step 1.6, Leak Watch; waits for your phone check, taps #50 to #55). Step 1.5 (0.0.5-beta.1, action log and replay) is built and its taps #42 to #49 are still to confirm. Step 1.4 (0.0.4-beta.1, executor: retries, outcome check, trace) is built and its phone taps #32 to #41 are still to confirm. Step 1.3 (0.0.3-beta.1) passed its gates and phone check on 2026-12-19.
-Step 1.1 (0.0.1-beta.2) and Step 1.2 (0.0.2-beta.1) are confirmed on the phone and committed: all gates passed and phone taps #17 to #20 are
-ok (2026-12-18). Gate: backup 18/18, schedule 43/43, notifications 45/45, repo 14/14, tools 6/6, privilege 20 ok. Taps #21 to #25 (0.0.2-beta.2) were checked from screenshots. Step 1.3 gate (0.0.3-beta.1): unit tests, Lint and all checks passed (tools 10/10). Next: **Step 2.1**.
+**Current version: 0.0.8-beta.1** (Step 2.2, Task and note tools: built, waiting for your check on the phone, taps #66 to #78). Step 2.1 (0.0.7-beta.1, database + Tasks screen) is marked done on the owner's word (2026-12-20); everything before it was confirmed earlier. Still open from Phase 0: detekt and ktlint. Next after 2.2: **Step 2.3**.
 
 | Step | Status | Notes |
 |---|---|---|
-| 0.1 Project skeleton | ✅ | Builds and installs on the phone (Android 13). Version 0.0.1-beta.1. 🔲 About shows the version (smoke test #2). |
+| 0.1 Project skeleton | ✅ | Builds and installs on the phone (Android 13). Version 0.0.1-beta.1. About shows the version (confirmed). |
 | 0.2 Quality gates | ⚠️ | ✅ Lint (0 errors), unit tests (609), Python reference checks, repo checks, `-SelfTest`, StrictMode, LeakCanary, one entry point `scripts/quality.*`. **Missing:** detekt and ktlint. |
-| 0.3 Dev Console | 🟢 🔲 | Built. Phone check: smoke test #4 to #7 (log line, handled error, rotation, crash survives restart). |
-| 0.4 ADB setup + Privilege Status | ✅ script · 🟢 🔲 screen | Script verified on Android 13: 24 actions ok, 0 failed, 20 verified ok. Screen built; phone check: smoke test #3, #8, #9. |
+| 0.3 Dev Console | ✅ | Built and confirmed by the owner (smoke test #4 to #7: log line, handled error, rotation, crash survives restart). |
+| 0.4 ADB setup + Privilege Status | ✅ | Script verified on Android 13: 24 actions ok, 0 failed, 20 verified ok. Screen confirmed by the owner (smoke test #3, #8, #9). |
 | Quality system (new) | ✅ | `quality.*` auto-runs every `tools/*-checks/run_checks.py`; `-Fast`, `-List`, `-SelfTest`, `-Device`; `docs/SMOKE_TEST.md`; repo checks keep versions, scripts and privacy rules consistent. |
 | Handoff system (new) | ✅ | `docs/HANDOFF.md` and `docs/BUILD_PLAYBOOK.md` let a new chat continue without memory. |
 | 1.1 Tool contract | ✅ | Built in 0.0.1-beta.2, gate passes, phone check done. Also fixed: Dev Console lines are coloured by level. |
 | 1.2 `open_app` | ✅ | Built in 0.0.2-beta.1, gate passes, phone taps #17 to #20 confirmed. |
-| UI fixes (0.0.2-beta.2) | 🟢 🔲 | Old A/V splash logo removed (it was a night-mode leftover), Dev Console moved into **Developer** (tabs Console, Events, Status, Tools), full-height log, event log scrolls, menu scrolls as one page. Phone check: smoke test #21 to #25. |
+| UI fixes (0.0.2-beta.2) | ✅ | Old A/V splash logo removed (it was a night-mode leftover), Dev Console moved into **Developer** (tabs Console, Events, Status, Tools), full-height log, event log scrolls, menu scrolls as one page. Confirmed (smoke test #21 to #25). |
 | 1.3 Validator + risk gate | ✅ | Built in 0.0.3-beta.1 (Day 4). High-risk tools ask in a dialog; no answer or a "no" runs nothing; only `ToolRunner` may execute a tool (checked). Also fixed: trailing text after a call, Tools buttons, drawer switch text, StrictMode disk read. Phone check: smoke test #26 to #31. |
-| 1.4 Executor + verifier | 🟢 🔲 | Built in 0.0.4-beta.1 (Day 5). Retries (never for high risk), outcome check (`open_app` checks the app is in front), trace `proposed -> approved -> executed -> verified -> reported`. Phone check: smoke test #32 to #37, plus #38 to #40 for the Accessibility keeper fix, #41 for the splash logo fix. |
-| 1.5 Action log + replay | 🟢 🔲 | Built in 0.0.5-beta.1 (Day 6). Every run is saved in a small private file (Room comes in Step 2.1), Developer > History lists it with a Replay button, and a replay goes through the runner and the risk gate again (a high-risk action asks again) and says SAME or DIFFERENT. Phone check: smoke test #42 to #49. |
-| 1.6 Leak Watch | 🟢 🔲 | Built in 0.0.6-beta.1 (Day 7). Debug builds only. A destroyed screen or service that is still in memory after 5 seconds is an amber line in Developer > Console and is counted in Developer > Status. LeakCanary untouched. Phone check: smoke test #50 to #55. |
-| 2.1 Database + migrations | ⏳ | **Next (Day 8).** Room; the action log file (`action_log.jsonl`) is moved into it once. |
-| 2.2 to 8.x | ⏳ | See the phases below. Every day after Day 6 moved one day later when Step 1.6 was added: the plan is now 57 days. |
+| 1.4 Executor + verifier | ✅ | Built in 0.0.4-beta.1 (Day 5). Retries (never for high risk), outcome check (`open_app` checks the app is in front), trace `proposed -> approved -> executed -> verified -> reported`. Confirmed by the owner: smoke test #32 to #37, plus #38 to #40 (Accessibility keeper fix) and #41 (splash logo fix). |
+| 1.5 Action log + replay | ✅ | Built in 0.0.5-beta.1 (Day 6). Every run is saved (since 0.0.7-beta.1 in the database, before that in a small private file), Developer > History lists it with a Replay button, and a replay goes through the runner and the risk gate again (a high-risk action asks again) and says SAME or DIFFERENT. Confirmed by the owner: smoke test #42 to #49. |
+| 1.6 Leak Watch | ✅ | Done and confirmed by the owner (quality gates and phone taps #50 to #55). Built in 0.0.6-beta.1 (Day 7). Debug builds only. A destroyed screen or service that is still in memory after 5 seconds is an amber line in Developer > Console and is counted in Developer > Status. LeakCanary untouched. Phone check: smoke test #50 to #55. |
+| 2.1 Database + migrations | ✅ | Built in 0.0.7-beta.1 (Day 8), marked done on the owner's word. Room database `savah.db` (tables tasks, notes, reminders, action_log), the old `action_log.jsonl` moved into it once, **Menu > Plan > Tasks**, `tools/db-checks`, `docs/DATABASE.md`. Honest gap: Room's real migration test is not in the gate (needs an emulator). |
+| 2.2 Task and note tools | 🟢 🔲 | Built in 0.0.8-beta.1 (Day 9), **built, waiting for your check**. Tools `create_task`, `update_task`, `create_note` (medium) and `search_notes` (low); a due time in the past, an empty title and a second open task with the same title are refused (`allow_duplicate` overrides the last one); new **Menu > Plan > Notes** screen with search. 84 new unit tests, a new tool check. Phone check: smoke test #66 to #78. Not run on a phone: the Android build and the unit tests. |
+| 2.3 Reminders and alarms | ⏳ | **Next (Days 10-11).** Exact alarms and notifications for reminders (`reminders` table already exists). |
+| 2.4 to 8.x | ⏳ | See the phases below. Every day after Day 6 moved one day later when Step 1.6 was added: the plan is now 57 days. |
 
 ### The quality system (the entry point for everything)
 
@@ -165,7 +165,7 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 - **Catch errors**: replaying a log produces the same results (or clearly shows differences).
 
 ### Step 1.6: Leak Watch (Day 7, added after Step 1.2)
-- **Status**: 🟢 built in 0.0.6-beta.1 (code `core/LeakWatch.kt`, tests `LeakWatcherTest`, checks `tools/leak-checks`). 🔲 Your check: smoke test #50 to #55.
+- **Status**: ✅ done and confirmed by the owner (0.0.6-beta.1; code `core/LeakWatch.kt`, tests `LeakWatcherTest`, checks `tools/leak-checks`, smoke test #50 to #55).
 - **Why**: LeakCanary (the separate "Leaks" icon on debug builds) stays exactly as it is. Leak Watch is Savah's own small watcher, so leaks show up in the
   Developer page without opening another icon. LeakCanary can be removed at any time by deleting its one `debugImplementation` line in
   `app/build.gradle.kts` (see `HANDOFF.md`); Leak Watch keeps working on its own.
@@ -186,11 +186,13 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 - **Build**: Room database for tasks, notes, reminders.
 - **See it**: add and list tasks in a simple screen.
 - **Catch errors**: migration test (change schema, confirm old data survives).
+- **Status**: built in 0.0.7-beta.1, waiting for the owner's phone check (smoke test #56 to #65). In the gate: `tools/db-checks` (a table changed without a version bump, a missing `Migration`, a missing or changed schema file, a destructive fallback) and unit tests for the rules, the repository and the move of the old action log. **Honest gap:** Room's own `MigrationTestHelper` (real SQLite, old data into new schema) needs a device or emulator run that would wipe the owner's app data, so it is not in `quality.ps1`; run it on an emulator when the first real migration exists. See `docs/DATABASE.md`.
 
 ### Step 2.2: Task and note tools (Day 9)
 - **Build**: `create_task`, `update_task`, `create_note`, `search_notes` as registered tools.
 - **See it**: run them from the debug box; data appears on the screens.
 - **Catch errors**: unit tests for edge cases (empty title, past due date, duplicate).
+- **Status**: built in 0.0.8-beta.1, waiting for the owner's phone check (smoke test #66 to #78). Decisions: a due time in the past is refused (a date alone means 23:59 that day, so today is fine); `create_task` refuses a second *open* task with the same title unless `allow_duplicate` is true (the Tasks screen still allows it); `create_task`, `update_task`, `create_note` are medium risk, `search_notes` low. See `docs/TOOLS.md`.
 
 ### Step 2.3: Reminders and alarms (Days 10-11)
 - **Build**: exact alarms and notifications for reminders.

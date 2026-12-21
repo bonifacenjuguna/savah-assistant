@@ -10,34 +10,51 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
-- **Current version: 0.0.6-beta.1** (versionCode 9), **Step 1.6 built, waiting for the owner's check** (unit tests, Lint and the 10 leak checks not run yet by the owner).
-  Phone taps #50 to #55 (in `SMOKE_TEST.md`). Steps 1.5 (0.0.5-beta.1, taps #42 to #49) and 1.4 (0.0.4-beta.1, taps #32 to #41, including the Accessibility keeper and the splash logo fix) are also still waiting for their phone taps.
-- **Step 1.6 (Leak Watch, done in code, DEBUG BUILDS ONLY):** `core/LeakWatch.kt`. `LeakWatcher` is plain Kotlin (unit tested with pretend objects): `watch(obj, kind)` keeps only a weak reference and the class name;
+- **Current version: 0.0.8-beta.1** (versionCode 11), **Step 2.2 built, waiting for the owner's check** (quality gates and phone taps #66 to #78). Step 2.1 (0.0.7-beta.1) is marked done on the owner's word (2026-12-20); everything before it was confirmed earlier.
+  Only detekt and ktlint (Step 0.2) are still open from Phase 0.
+- **Step 2.2 (Task and note tools, built in 0.0.8-beta.1, still to confirm):** tools `create_task`, `update_task`, `create_note` (medium) and `search_notes` (low), **one tool per file** in `tools/` (`tools/tool-checks` reads them that way:
+  a second `: Tool` class in the same file would not be found). They get the database, the clock and the time zone from `tools/DataAccess.kt` (`AndroidDataAccess` in the app, pretend ones in tests, `DataAccess.Unavailable` as the default of `BuiltInTools.all(launcher, data)` so older tests still build).
+  Rules live in `data/`: `TaskRules` (title/notes limits, `sameTitle`, order), `TaskRepository` (`findOpen`, `update` with `TaskChange`/`UpdateResult`), `DueDate` (`2026-12-31` = 23:59 that day, `2026-12-31 18:30`, `none`; past, impossible and more than 10 years ahead are refused),
+  `NoteRules`, `NoteSearch` (every word must match, capitals and accents ignored, title matches first), `NoteRepository`. New DAO query `TaskDao.update` (no table change, so no version bump and no migration). New screen `ui/NotesScreen.kt` (`Dest.NOTES`, Menu > Plan > Notes: list, search, open, delete; notes are added with the `create_note` tool for now).
+  Decisions: a past due time is refused; `create_task` refuses a second open task with the same title unless `allow_duplicate` is true (the Tasks screen still allows duplicates); finished tasks never count as duplicates; `update_task` needs at least one change and saves nothing when any part is invalid.
+  Both create tools and `update_task` check the database again after running (`verified` in the trace). Tests: `DataToolsTest` (36), `DueDateTest`, `NoteRepositoryTest`, more in `TaskRulesTest` and `TaskRepositoryTest`. Check: new `tools/tool-checks` entry (risk levels, due-date and duplicate rules kept, IO thread, tests, docs). Docs: `docs/TOOLS.md`.
+  **Not tested here:** the Android build and the unit tests (nothing was compiled).
+- **Step 2.1 (Database + migrations, built in 0.0.7-beta.1, confirmed by the owner):** Room 2.6.1 with KSP (`id("com.google.devtools.ksp") version "2.0.20-1.0.25"` in the root `build.gradle.kts`; its first number must equal the Kotlin version).
+  Code in `data/`: `Entities.kt` (tables `tasks`, `notes`, `reminders`, `action_log`), `Daos.kt` (plain blocking methods: call them off the main thread), `SavahDatabase.kt` (`VERSION = 1`, `FILE_NAME = "savah.db"`, and `Databases`: opens it, `warmUp`, `counts`),
+  `Migrations.kt` (empty at version 1), `RoomActionHistory.kt` (`RoomActionHistory`, `LazyActionHistory`, `ActionRows`), `ActionLogMigration.kt` (the one-time move), `TaskRepository.kt` (`TaskRules`, `TaskRepository`).
+  `ActionLogs.get(context)` now returns the database-backed `ActionHistory` (new interface in `tools/ActionLog.kt`, which the old file-based `ActionLog` also implements; it stays only to read the old file's format and for its tests).
+  `Core.init` starts a small thread `savah-db-warmup` that opens the database and moves `filesDir/action_log.jsonl` in **once** (old ids kept, rows inserted with "ignore if the id exists", file deleted only after every entry was found in the database; the Console says what happened).
+  UI: `ui/TasksScreen.kt` (`Dest.TASKS`, Menu > **Plan** > Tasks): add, tick, delete, delete finished; the database is only touched inside `withContext(Dispatchers.IO)`.
+  Tests (new folder `app/src/test/.../data`): `TaskRulesTest`, `TaskRepositoryTest`, `ActionHistoryDbTest`, `ActionLogMigrationTest` with pretend tables (`FakeTaskDao`, `FakeActionDao`). Checks: new `tools/db-checks` (12 checks). Docs: `docs/DATABASE.md` (**read it before touching a table**).
+  **Rules:** change an entity => raise `SavahDatabase.VERSION` + add a `Migration` in `Migrations.kt` + build once + commit `app/schemas/` (the files for every version stay in git). Never add `fallbackToDestructiveMigration` or `allowMainThreadQueries` (the gate fails).
+  **Not tested here:** the Android build (KSP/Room code generation), the unit tests, and real Room on a real database. The first build writes `app/schemas/savah.assistant.data.SavahDatabase/1.json`: **commit it**.
+  **Honest gap:** the real migration test (Room's `MigrationTestHelper`, old database into new schema) needs a device or emulator run that would wipe the owner's app data, so it is not in `quality.ps1`. Do it on an emulator when the first real migration is written.
+  Tasks, notes and reminders are **not** in Backup & Restore yet (a later step must add them).
+- **Step 1.6 (Leak Watch, done and confirmed, DEBUG BUILDS ONLY):** `core/LeakWatch.kt`. `LeakWatcher` is plain Kotlin (unit tested with pretend objects): `watch(obj, kind)` keeps only a weak reference and the class name;
   `check()` looks at everything whose 5 s wait is over, asks for one garbage collection, reports each object still alive once as a WARN line (amber in the Console, tag `LeakWatch`) and says
   `nothing leaked (n checked: ...)` when all were freed. `LeakWatch` (object) is the Android side: `Core.init` installs it behind `BuildConfig.DEBUG` (a release build installs nothing and every call does nothing),
   it hooks `onActivityDestroyed` for every screen, and the services call `LeakWatch.watch(this, "service")` in `onDestroy` (Overlay, Capture, Notification listener, Accessibility, and the Quick Settings tiles).
   Developer > Status > **Leak Watch** shows watched / freed / still in memory with Check now and Reset counts; the numbers are also in Copy diagnostics. Tests: `LeakWatcherTest` (18). Checks: `tools/leak-checks` (10).
-  **If a new service is added it must call `LeakWatch.watch(this, "service")` in `onDestroy`** (the leak check fails when it does not). Not tested on a phone yet: the real garbage collector.
-- **Step 1.5 (action log + replay, done in code):** `tools/ActionLog.kt`. `ToolRunner.run(..., recorder, replayOf)` tells an `ActionRecorder` about every run, whatever way it ended
+  **If a new service is added it must call `LeakWatch.watch(this, "service")` in `onDestroy`** (the leak check fails when it does not). The real garbage collector was confirmed on the phone (taps #50 to #55).
+- **Step 1.5 (action log + replay, done and confirmed; since 0.0.7-beta.1 stored in the database, see Step 2.1):** `tools/ActionLog.kt`. `ToolRunner.run(..., recorder, replayOf)` tells an `ActionRecorder` about every run, whatever way it ended
   (`ok`, `failed`, `not verified`, `rejected`, `declined`). `ActionLog` keeps them in one text file, `filesDir/action_log.jsonl` (one JSON object per line, newest 200 kept, written through a side file,
-  unreadable lines skipped). **Decision:** a small file now; Step 2.1 (Room) must read this file once and move it into the database. `ActionReplay.replay` parses the saved call and runs it through
+  unreadable lines skipped). **Decision (carried out in Step 2.1):** a small file first; Step 2.1 read it once and moved it into the database. `ActionReplay.replay` parses the saved call and runs it through
   `ToolRunner` again (validation and the risk gate apply again: a high-risk replay asks again, default approver says no), then `ActionCompare` says SAME or lists the differences (result, message, check, steps; never the time).
   UI: Developer > **History** tab (`ui/ActionHistoryPanel.kt`: list, tap for the trace, Replay, Copy call, Copy all, Clear) and the confirmation box moved to `ui/ToolApproval.kt`, shared by Tools and History.
   Tests: `ActionLogTest`, `ActionReplayTest`. `tools/tool-checks` has 22 checks. The Developer tab bar uses the content version of `Tab` (no side padding) so five labels fit on a phone.
 - Steps 1.1 to 1.3 are finished (tags v0.0.1-beta.2, v0.0.2-beta.1, v0.0.3-beta.1 once the owner tags it). Last confirmed gate result (0.0.3-beta.1): ALL GATES PASSED
   (unit tests, Lint, backup 18/18, schedule 43/43, notifications 45/45, repo 17/17, tools 10/10); the confirmation dialog and the trailing-text fix were confirmed on the phone
   in screenshots (2026-12-19).
-- **Step 1.4 (executor, built in 0.0.4-beta.1, still to confirm):** `ToolRunner` retries (only retryable failures and timeouts, at most `spec.retries` up to 3, **never a high-risk tool**), then calls
+- **Step 1.4 (executor, built in 0.0.4-beta.1, confirmed):** `ToolRunner` retries (only retryable failures and timeouts, at most `spec.retries` up to 3, **never a high-risk tool**), then calls
   `Tool.verify` after a success (default "not checked"). `open_app.verify` checks the app is in front via `SavahAccessibilityService.activePackage()` (null when Accessibility
   is off, so "not checked"; do NOT use `Core.foregroundPackage`, it only follows apps the owner selected). Every run has a trace (`Execution.kt`, `RunReport.traceText()`),
   shown on the Tools screen and logged. New test tool `test_flaky`. Tests: `ExecutorTest`.
-  Also in 0.0.4-beta.1: `accessibility/AccessibilityKeeper.kt` (Accessibility kept turning Off, probably after every reinstall). It switches the service back on at app start,
+  Also in 0.0.4-beta.1 (confirmed, taps #38 to #41): `accessibility/AccessibilityKeeper.kt` (Accessibility kept turning Off, probably after every reinstall). It switches the service back on at app start,
   after MY_PACKAGE_REPLACED and after boot, only if WRITE_SECURE_SETTINGS is granted and Developer > Status > "Keep Accessibility on" is on. The real cause was not proven:
   read the `Keeper` lines in the Console (they say whether it was off at that moment). It deliberately does NOT re-enable on service disconnect, so it never fights a manual switch-off.
   The splash logo has no white disc (`splash_logo*` are mark-only; light splash = dark mark, dark/AMOLED = white mark; `splash_logo_color` deleted; repo check keeps it that way).
 - **Step 1.3 (risk gate):** `tools/RiskGate.kt`; high-risk tools run only after a clear yes. `ToolRunner.run(..., approver)` defaults to `Approver.DenyAll`.
-- **Next step: Step 2.1, Database + migrations (Day 8)**: Room database for tasks, notes and reminders, a simple screen to add and list tasks, and a migration test.
-  The action log file (`filesDir/action_log.jsonl`) must be read once and moved into the database (decided in Step 1.5). See `ROADMAP.md`.
+- **Next step: Step 2.3, Reminders and alarms (Days 10-11)**: exact alarms and notifications for reminders (the `reminders` table exists), a reminder for 1 minute from now fires a notification; reboot restores reminders; test with battery saver on. Reminders must go through the same repository/rules pattern and tools as tasks. See `ROADMAP.md`.
 - **Roadmap changed:** a new Step 1.6 "Leak Watch" (Day 7) was added, so every later day moved one day later (57 days in total). See `ROADMAP.md`.
 - **Version naming:** use the playbook rule (a roadmap step bumps the patch number, a fix to a tagged build is `beta.2`) unless the owner names a version.
 - Still open: detekt and ktlint (Step 0.2), and the Phase 0 phone checks in `SMOKE_TEST.md` if not yet confirmed.
@@ -45,6 +62,8 @@ This file is the memory of the project. A new chat does not remember earlier cha
   `TimeoutException` while the PC is busy, run `.\gradlew.bat --stop` and repeat.
 
 ## Where things are in the app now
+- **Notes** (Menu > Plan > Notes, Step 2.2): saved notes, newest first, search box (same rules as `search_notes`), tap to read, bin to delete. `--es screen notes` opens it.
+- **Tasks** (Menu > Plan > Tasks, Step 2.1): add, tick, delete and delete-finished tasks, saved in the database. `--es screen tasks` opens it.
 - **Developer** (Menu > More > Developer) has five tabs (Status now also has a **Leak Watch** section): **History** (Step 1.5, the saved actions with a Replay button; see below) and **Console** (the live app log, coloured by level, full height, chips for Add line / All levels /
   Handled error / Tools / Copy / Share / Clear / Crash test), **Events** (the engines' live event log, scrolls in its own box, last 200),
   **Status** (crash report, log settings, diagnostics, overlay, engine states) and **Tools** (the tool contract and a note on leaks).
@@ -93,6 +112,10 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Every build ends with the steps in `BUILD_PLAYBOOK.md`, including the commit message and description in two code blocks.
 
 ## Known leftovers (not blocking)
+- Step 2.1 first build: Gradle must download the KSP plugin and Room (internet for Gradle only; the app stays offline). If Gradle says the KSP version does not exist, keep its first number equal to the Kotlin version and pick the newest `2.0.20-1.0.x` from the KSP releases.
+- The first build writes `app/schemas/savah.assistant.data.SavahDatabase/1.json`: commit it (it is not git-ignored). Without it the next schema change cannot be checked.
+- Tasks, notes and reminders are not in Backup & Restore yet.
+- The real migration test (`MigrationTestHelper`) is not in the gate (see `docs/DATABASE.md`).
 - 69 Lint warnings (see the last report). Worth fixing later: `ClickableViewAccessibility` in `FanWindows.kt`, `SelectedPhotoAccess` (Android 14 partial photo access),
   `OldTargetApi` (only matters for publishing).
 - detekt and ktlint are not installed yet.

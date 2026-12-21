@@ -22,11 +22,31 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | `echo` | low | Repeats a text (1 to 5 times, optionally in capitals). Changes nothing. |
 | `get_time` | low | Tells the date and time (`iso`, `time` or `date`). Changes nothing. |
 | `log_note` | medium | Writes a note into Savah's own log. The only side effect. |
+| `create_task` | medium | Adds a task to Menu > Plan > Tasks (Step 2.2). Refuses an empty title, a due time in the past and a second open task with the same title (unless `allow_duplicate` is true). |
+| `update_task` | medium | Changes a task by its number: `title`, `notes`, `done`, `due` (`none` removes it). Only what is given changes (Step 2.2). |
+| `create_note` | medium | Saves a note (`title`, optional `body`) to Menu > Plan > Notes (Step 2.2). |
+| `search_notes` | low | Finds notes that contain every word of `query` (capitals and accents ignored). Changes nothing (Step 2.2). |
 | `open_app` | low | Opens an installed app by name or package (Step 1.2). Unknown or ambiguous names fail with a clear message and open nothing. |
 | `test_dangerous` | high | Pretends to be dangerous and does nothing. It exists so Step 1.3 has something to guard. |
 | `test_flaky` | low | Fails its first tries on purpose (`fail_first`, 0 to 5), then works. Changes nothing. It exists so the retries in Step 1.4 can be seen. |
 
 Real phone tools (`open_app` first, Step 1.2) are added the same way: write the tool, add it to `BuiltInTools.all()`, add a row here.
+
+## Task and note tools (Step 2.2)
+Code: `tools/CreateTaskTool.kt`, `UpdateTaskTool.kt`, `CreateNoteTool.kt`, `SearchNotesTool.kt` (one tool per file: `tools/tool-checks` reads them that way), `tools/DataAccess.kt`
+(where the tools get the database, the clock and the time zone; tests use pretend ones). Rules and finding notes: `data/TaskRepository.kt`, `data/NoteRepository.kt`, `data/DueDate.kt`.
+All four work inside `withContext(Dispatchers.IO)` and the create and update tools check the database again afterwards (`verified` in the trace).
+
+- **Task numbers.** Every result says `#N`. `update_task` needs that number (the Tasks screen shows no numbers yet; use the number from the result, or Developer > History).
+- **Due time** (`due`): `2026-12-31` (due at 23:59 that day, so today is allowed), `2026-12-31 18:30` or `2026-12-31T18:30`, or `none` (update only: removes it). A time in the past, a date that does not exist,
+  anything else (`tomorrow`) and a date more than 10 years away are refused with a message. The phone's own clock and time zone decide what "past" means.
+- **Duplicates.** `create_task` refuses a title that an **open** task already has (capitals, extra spaces and line breaks do not matter) and says which task. A finished task does not count. `allow_duplicate: true` adds it anyway.
+  The Tasks screen itself still lets a person add the same text twice.
+- **Empty title / too long.** Refused before anything is saved (title 200, notes 2000, note text 5000 characters).
+- **update_task** needs at least one of `title`, `notes` (an empty text clears them), `done`, `due`. An unknown number is `There is no task #N.` Nothing is saved when any part of the change is invalid.
+- **search_notes**: every word of the query must be in the title or the text; notes with a word in the title come first, then the newest; `limit` 1 to 20 (default 5). No match is a normal answer, not a failure.
+
+Try them: Developer > Tools > Check a call, for example `{"tool": "create_task", "args": {"title": "Buy milk", "due": "2027-01-05"}}`, then look at Menu > Plan > Tasks.
 
 ## What the schema looks like
 `ToolSchema.toJson(spec)` gives the text shown on the Tools screen and later handed to a model:
@@ -94,9 +114,9 @@ can be run again), the outcome, the message, the check, the number of tries, the
 | `rejected` | The call was invalid (unknown tool, wrong or missing argument). Nothing ran. |
 | `declined` | A high-risk tool was not confirmed. Nothing ran. |
 
-**Where it lives.** One small text file in the app's private folder (`action_log.jsonl`, one entry per line), the newest 200 kept. It never leaves the phone and is not
-in any backup. A line that cannot be read is skipped. If the file cannot be written, the run still works and the Console says so. Room arrives in Step 2.1; this file
-is then moved into the database.
+**Where it lives.** Since 0.0.7-beta.1 (Step 2.1) in the database `savah.db` (table `action_log`, see `docs/DATABASE.md`), in the app's private folder, the newest 200 kept.
+It never leaves the phone and is not in any backup. If it cannot be written, the run still works and the Console says so. Before 0.0.7-beta.1 it was a text file
+(`action_log.jsonl`); that file is read once at the first start and moved into the database with its old entry numbers, then deleted.
 
 **Developer > History** shows the list, newest first. Tap an entry for its trace. **Replay** runs the saved call again; **Copy call** copies its JSON; **Copy all**
 copies the whole list as text; **Clear** asks first and then empties it.

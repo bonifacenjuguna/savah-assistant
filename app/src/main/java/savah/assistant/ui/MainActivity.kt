@@ -144,7 +144,11 @@ enum class Dest(val title: String, val icon: ImageVector, val tab: Boolean) {
     SECURITY("Security and lock", Icons.Outlined.Lock, false),
     AUTO_BACKUP("Automatic backups", Icons.Outlined.Backup, false),
     RELIABILITY("Keep Savah running", Icons.Outlined.BatteryChargingFull, false),
-    TOOLS("Tools", Icons.Outlined.Build, false)
+    TOOLS("Tools", Icons.Outlined.Build, false),
+
+    // reached from the menu (Step 2.1)
+    TASKS("Tasks", Icons.Outlined.TaskAlt, false),
+    NOTES("Notes", Icons.Outlined.StickyNote2, false)
 }
 
 /** Returns a function that asks for runtime permissions and reports whether all were granted. */
@@ -347,6 +351,8 @@ fun SavahApp(vm: LibraryViewModel, requested: String?, consumed: () -> Unit) {
                     Dest.NOTIFICATIONS -> NotificationsScreen(requestPerm, back)
                     Dest.PRIVILEGE -> PrivilegeStatusScreen(back)
                     Dest.TOOLS -> ToolsScreen(back)
+                    Dest.TASKS -> TasksScreen(back)
+                    Dest.NOTES -> NotesScreen(back)
                     Dest.DEVELOPER, Dest.CONSOLE -> DeveloperScreen(back) { go(Dest.TOOLS) }   // the console now lives in the Developer page
                     Dest.BACKUP -> BackupRestoreScreen(back)
                     Dest.SCHEDULES -> SchedulerScreen(back)

@@ -53,6 +53,8 @@ object Core {
             CrashLog.install(context.applicationContext)
             // debug builds only: Step 1.6 Leak Watch (a release build installs nothing)
             if (savah.assistant.BuildConfig.DEBUG) (context.applicationContext as? android.app.Application)?.let { LeakWatch.install(it) }
+            // Step 2.1: open the database and move the old action log file into it, in a small thread, so no screen waits for the disk.
+            Thread({ savah.assistant.data.Databases.warmUp(context.applicationContext) }, "savah-db-warmup").apply { isDaemon = true }.start()
         }
     }
 

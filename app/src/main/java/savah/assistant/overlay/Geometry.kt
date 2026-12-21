@@ -15,7 +15,7 @@ internal object Geo {
     fun clamp(v: Int, lo: Int, hi: Int): Int = if (hi < lo) lo else if (v < lo) lo else if (v > hi) hi else v
     fun clamp(v: Float, lo: Float, hi: Float): Float = if (hi < lo) lo else if (v < lo) lo else if (v > hi) hi else v
 
-    /** Scale factor limits that keep a w x h box inside [minW..maxW] x [minH..maxH] with its aspect ratio. */
+    /** Scale factor limits that keep a w x h box between minW and maxW wide and minH and maxH high, with its aspect ratio. */
     fun scaleLimits(w: Float, h: Float, minW: Float, maxW: Float, minH: Float, maxH: Float): Pair<Float, Float> {
         if (w <= 0f || h <= 0f) return 1f to 1f
         val lo = max(minW / w, minH / h)

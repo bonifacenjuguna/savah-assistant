@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.0.8-beta.1
+
+Step 2.2 (Phase 2): task and note tools. Version code 11. Built, waiting for your check on the phone.
+
+App
+- **Four new tools** (Developer > Tools > Check a call): `create_task`, `update_task`, `create_note` (medium risk, logged prominently) and `search_notes` (low). Each result says `#N` so you can refer to it. After running, the create and update tools look in the database again and say `Verified`.
+- **`create_task`** refuses an empty title, a title over 200 characters, a due time in the past and a due time it cannot read (`tomorrow`). A date alone (`2026-12-31`) is due at 23:59 that day, so today is allowed; a date and time is written `2026-12-31 18:30`. It also refuses a second **open** task with the same title (capitals and spaces ignored) and names the first one; `allow_duplicate: true` adds it anyway. A finished task never blocks a new one.
+- **`update_task`** changes a task by its number: `title`, `notes` (an empty text clears them), `done` (true or false) and `due` (`none` removes it). Only what you give changes; with nothing to change, or a bad part, nothing is saved. An unknown number says `There is no task #N.`
+- **`create_note`** saves a title and an optional text (up to 5000 characters). **`search_notes`** finds notes that contain every word of the query, ignoring capitals and accents (`cafe` finds `Café`), title matches first, then the newest; `limit` 1 to 20, default 5. No match is a normal answer.
+- **New screen: Menu > Plan > Notes.** The saved notes, newest first, with a search box that uses the same rules as the tool, tap to read all of a note, bin to delete. Notes are added with `create_note` for now.
+
+Fixes to existing code
+- `BuiltInTools.all(launcher, data)` takes the new `DataAccess` (default: no database), so every older test still builds. `TaskDao` has one new query (`update`); the tables did not change, so the database version stays 1 and no migration is needed.
+
+Docs and tests
+- New unit tests: `DataToolsTest` (36, through the real runner), `DueDateTest` (15), `NoteRepositoryTest` (19), and 14 more in `TaskRulesTest` and `TaskRepositoryTest`. `BuiltInToolsTest` now expects the ten tools.
+- New check in `tools/tool-checks`: the four tools exist with the right risk, still refuse past dates and duplicates, use the database off the main thread, are registered with the real database, and have their tests and docs. `tools/db-checks` now also expects the new tests.
+- `docs/TOOLS.md` (rows and a new section), `docs/SMOKE_TEST.md` taps #66 to #78, `docs/HANDOFF.md`, `docs/ROADMAP.md` (Step 2.1 marked done on the owner's word).
+- Not tested here: the Android build and the unit tests (nothing was compiled).
+
+## 0.0.7-beta.1
+
+Step 2.1 (Phase 2): the database. Version code 10. Built, waiting for your check on the phone.
+
+App
+- **A real database.** Savah now keeps what you save in one private database file, `savah.db` (Room). It has four tables: tasks, notes, reminders and the action log. It never leaves the phone and an app update keeps it.
+- **New screen: Menu > Plan > Tasks.** Type a task, tap Add task. Tick the box to finish it (it moves down and is crossed out), tap the bin to delete it, **Delete finished** (asks first) clears the ticked ones. Open tasks with the soonest due date come first. The list scrolls inside its own box. A line under the list shows the database version and how many rows each table has.
+- **The action log moved into the database.** The History tab (Developer > History) looks the same, but its entries now live in the database. At the first start after the update, the old `action_log.jsonl` is read once, every readable entry is copied with its old number (so `replay of #N` still works), checked, and only then is the file deleted. The Console says what happened. Anything doubtful keeps the file and tries again at the next start.
+- The database is opened in a small background thread at app start, and every screen reads it off the main thread, so nothing waits for the disk.
+
+Fixes to existing code
+- `ActionLogs.get` now returns the database-backed log through a new `ActionHistory` interface. The old file-based `ActionLog` class stays only to read the old file's format (and for its tests, which are unchanged).
+
+Docs and tests
+- New unit tests (folder `app/src/test/.../data`): `TaskRulesTest` (title cleaning, 200-character limit, notes limit, order), `TaskRepositoryTest` (add, finish, delete, delete finished, database problems never crash), `ActionHistoryDbTest` (row and record are identical both ways, newest first, limit 200, clear, ids never reused, replay link, a failing save never breaks a run, the one-time move runs once), `ActionLogMigrationTest` (ids kept, unreadable lines skipped, crash then retry makes no duplicates, an existing row is never overwritten, the file is kept when an entry cannot be confirmed, newest 200 kept).
+- New check folder `tools/db-checks` (12 checks, found by `scripts/quality.*` by itself): the version is declared once and the schema exported, every entity is in the database, Gradle has Room and a KSP that matches Kotlin, no destructive fallback and no main-thread queries, **every version step has a Migration**, the exported schema matches the code, **a committed schema file never changes under the same version** (that is how a forgotten version bump is caught), schema files are not git-ignored, the database is private and opened off the main thread, the old log is moved safely, the tests exist, the docs exist.
+- `docs/DATABASE.md` (what is in the database and the exact steps to change a table), `docs/SMOKE_TEST.md` taps #56 to #65, `docs/HANDOFF.md`, `docs/ROADMAP.md`, `docs/TOOLS.md`, `docs/NEW_CHAT_PROMPT.txt`.
+- Roadmap statuses: Steps 0.1, 0.3, 0.4, the UI fixes of 0.0.2-beta.2, 1.4 and 1.5 are now marked done (confirmed by the owner, together with 1.6).
+- Not tested here: the Android build (Room and KSP generate code when you build), the unit tests, and real Room on a real database. Room's own migration test (`MigrationTestHelper`) is not in the gate because running it on your phone would wipe the app's data; do it on an emulator when the first real migration exists (see `docs/DATABASE.md`).
+
 ## 0.0.6-beta.1
 
 Step 1.6 (Phase 1): Leak Watch. Version code 9. Built, waiting for your check on the phone. Debug builds only.

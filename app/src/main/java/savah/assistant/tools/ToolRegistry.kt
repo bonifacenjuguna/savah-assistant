@@ -38,7 +38,7 @@ object Tools {
 
     fun get(context: android.content.Context): ToolRegistry = instance ?: synchronized(this) {
         instance ?: ToolRegistry().apply {
-            BuiltInTools.all(AndroidAppLauncher(context.applicationContext)).forEach { register(it) }
+            BuiltInTools.all(AndroidAppLauncher(context.applicationContext), AndroidDataAccess(context.applicationContext)).forEach { register(it) }
         }.also { instance = it }
     }
 }
