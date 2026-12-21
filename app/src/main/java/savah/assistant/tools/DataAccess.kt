@@ -13,6 +13,9 @@ import java.time.ZoneId
 interface DataAccess {
     val tasks: TaskRepository
     val notes: NoteRepository
+    val reminders: savah.assistant.data.ReminderDao get() = throw IllegalStateException("Reminders are not available in this registry.")
+    /** Sets the alarm. True when it is exact to the minute. */
+    fun schedule(id: Long, atMs: Long): Boolean = false
     fun nowMs(): Long = System.currentTimeMillis()
     val zone: ZoneId get() = ZoneId.systemDefault()
 
@@ -28,4 +31,6 @@ interface DataAccess {
 class AndroidDataAccess(private val context: android.content.Context) : DataAccess {
     override val tasks: TaskRepository get() = Databases.tasks(context)
     override val notes: NoteRepository get() = Databases.notes(context)
+    override val reminders get() = savah.assistant.reminders.Reminders.dao(context)
+    override fun schedule(id: Long, atMs: Long) = savah.assistant.reminders.Reminders.schedule(context, id, atMs)
 }

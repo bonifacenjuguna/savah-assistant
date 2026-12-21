@@ -85,3 +85,8 @@ Tests find logic mistakes. This list finds the things that only look or feel wro
 | 78 | Close Savah completely, open Menu > Plan > Tasks and Notes. Rotate the phone | Everything you added is still there, in the same order. The lists scroll in their own box |
 
 When a build adds a screen or a permission, add its taps here in the same commit.
+
+## Step 2.3 reminders
+- S1: run `set_reminder` 2 minutes ahead; a notification appears.
+- S2: set one 5 minutes ahead and restart the phone; it still appears.
+- S3: repeat S1 with battery saver on.

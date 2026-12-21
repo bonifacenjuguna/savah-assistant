@@ -11,7 +11,7 @@ import java.time.format.DateTimeFormatter
 object BuiltInTools {
 
     fun all(launcher: AppLauncher, data: DataAccess = DataAccess.Unavailable): List<Tool> =
-        listOf(Echo, GetTime, LogNote, TestDangerous, TestFlaky(), OpenAppTool(launcher), CreateTaskTool(data), UpdateTaskTool(data), CreateNoteTool(data), SearchNotesTool(data))
+        listOf(Echo, GetTime, LogNote, TestDangerous, TestFlaky(), OpenAppTool(launcher), CreateTaskTool(data), UpdateTaskTool(data), CreateNoteTool(data), SearchNotesTool(data), SetReminderTool(data))
 
     /** LOW: repeats a text. Changes nothing. */
     object Echo : Tool {

@@ -28,7 +28,7 @@ PASSWORD = "correct horse battery"
 
 plain = build([flow(1), flow(2), flow(3)], SETTINGS)
 open(f"{FIX}/valid_plain.svx", "wb").write(plain)
-open(f"{FIX}/valid_encrypted.svx", "wb").write(encrypt(plain, PASSWORD, 100_000))
+open(f"{FIX}/valid_encrypted.svx", "wb").write(encrypt(plain, PASSWORD, 100_000, salt=FIXTURE_SALT, nonce=FIXTURE_NONCE))
 open(f"{FIX}/flows_only.svx", "wb").write(build([flow(7)], {}, kind="FLOWS"))
 open(f"{FIX}/tampered_checksum.svx", "wb").write(build([flow(1)], {}, tamper=lambda m, f: f.__setitem__("workflows/001.json", f["workflows/001.json"] + b" ")))
 open(f"{FIX}/future_version.svx", "wb").write(build([flow(1)], {}, version=99))

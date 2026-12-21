@@ -7,6 +7,7 @@ STEP 1. READ BEFORE ANSWERING (unzip it, read in this order)
 4. docs/PROJECT_SPEC.md
 5. docs/TOOLS.md (what exists so far for tools)
 5b. docs/DATABASE.md (only when the step touches the database: how to change a table safely)
+5c. docs/COMMITS.md (the commit format; read it before writing the commit)
 6. CHANGELOG.md (newest entry only)
 7. scripts/quality.ps1 (the one command that runs every check)
 
@@ -21,7 +22,7 @@ STEP 3. HOW I WANT YOU TO WORK
 - For every new thing I can try on the phone, give me the exact text to type or paste (for example the JSON of a tool call) and what I should see.
 - You cannot compile or run Android code. Say honestly what you could not test. Mark a step as "built, waiting for my check" until I confirm.
 - Follow docs/BUILD_PLAYBOOK.md exactly. It is the definition of done for every build.
-- When I say a step is confirmed (phone checks and quality gates done), mark it done in docs/ROADMAP.md and docs/HANDOFF.md in the next build, without asking.
+- When I say a step is confirmed (the quality gates passed on my PC), mark it done with a green tick in docs/ROADMAP.md and docs/HANDOFF.md in the next build, without asking. Phone taps I have not reported yet stay listed as still to do (in the roadmap and in the commit's "Still to do" line).
 - Any change to a database table follows docs/DATABASE.md: raise the version, add a Migration, and tell me to commit app/schemas. Never add a "start again with an empty database" fallback.
 - If I attach screenshots or logs, read them and tell me what they mean in plain words.
 - Only the current Savah logo (hexagon with three gears) may be in the project or in any zip. Never bring back the old "A V" logo, in any folder (check drawable-night too).
@@ -33,7 +34,7 @@ STEP 4. AT THE END OF EVERY BUILD YOU MUST GIVE ME ALL OF THIS
 2. The version bumped (rule in the playbook), and CHANGELOG.md, README.md, docs/ROADMAP.md (Progress table and the step status), docs/HANDOFF.md and docs/TOOLS.md (when tools change) updated.
 3. The quality checks updated for this build: new unit tests, or a new check in tools/repo-checks or a new tools/<name>-checks/run_checks.py (scripts/quality.ps1 finds them by itself), and new taps in docs/SMOKE_TEST.md if something is only visible on the phone. Scripts always change in pairs (.ps1 and .sh), and .ps1 files stay ASCII only.
 4. The commands to run, in order, each in a code block: .\scripts\quality.ps1 -Fast, then .\scripts\quality.ps1, then .\scripts\quality.ps1 -Device before tagging.
-5. The commit message and the commit description as TWO SEPARATE CODE BLOCKS that I can copy: first the subject line alone, then the description. After them, the commands: git add -A, git commit, git tag v<version>.
+5. The commit as ONE PowerShell code block that I paste whole, in the format of docs/COMMITS.md (the same format in every repo): cd to the repo folder from docs/HANDOFF.md, git add -A, the message in a here-string piped to git commit -F -, then git tag v<version> (releases only) and git status. ASCII only inside the message.
 6. docs/NEW_CHAT_PROMPT.txt (this message) updated by you if anything about how we work changed, and the current copy sent to me with the zips. Do this yourself every build, I will not ask.
 7. One last line: "Next: Step x.y", and a reminder to send you the table printed by quality.ps1 and anything that failed.
 

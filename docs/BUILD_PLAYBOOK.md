@@ -33,32 +33,13 @@ Follow this at the end of **every** roadmap step, in this order. It is what keep
 3. Give the owner the exact commands, in this order, each in a code block:
    `.\scripts\quality.ps1 -Fast` (about 3 min), then `.\scripts\quality.ps1` (about 6 min), then `.\scripts\quality.ps1 -Device` before tagging.
 4. For every new thing the owner can try on the phone, give the exact text to type or paste (for example the JSON of a tool call), plus what he should see.
-5. **Commit message and description, as two separate code blocks** (the subject line alone, then the description), then the commands:
-   `git add -A`, `git commit` (paste both), `git tag v<version>`.
+5. **The commit as ONE PowerShell block**, in the format of `docs/COMMITS.md`: `cd` to the repo folder (from `HANDOFF.md`), `git add -A`, the message in a
+   here-string piped to `git commit -F -`, then `git tag v<version>` (releases only) and `git status`.
 6. **Update `docs/NEW_CHAT_PROMPT.txt` yourself.** After every build, re-read it. If anything about how we work changed (new rules, new habits of the owner,
    a new kind of check, a changed folder or command), edit it in the same commit. Then send the current copy to the owner next to the zips, even when nothing
    changed, so he can use it for the next chat. He should never have to ask for this.
 7. End with one line: "Next: Step x.y", and tell the owner to send the quality table and anything that failed.
 
 ## Commit format
-Subject: `feat: Savah <version> - <what this build adds>` (use `fix:`, `docs:`, `chore:` when it fits).
-
-Description sections, in this order, skipping empty ones:
-
-```
-<one sentence: what this build is>
-
-App
-- ...
-Scripts
-- ...
-Fixes to existing code
-- ...
-Docs and tests
-- ...
-Results
-- Unit tests: <n> passed. Android Lint: <n> errors. Reference checks: <list>. Repo checks: <n>/<n>.
-Still to do (tracked in docs/ROADMAP.md): ...
-```
-
+The format lives in **`docs/COMMITS.md`** and is the same in every repo (only the folder after `cd` changes). Read it before writing the commit.
 Write what changed for a person, not file names only. Never claim a test passed unless the owner sent the output showing it.

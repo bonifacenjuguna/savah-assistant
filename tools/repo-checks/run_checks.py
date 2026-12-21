@@ -89,7 +89,7 @@ def check_every_checks_folder_runs():
 
 
 def check_playbook_files_exist():
-    need = ["docs/HANDOFF.md", "docs/BUILD_PLAYBOOK.md", "docs/SMOKE_TEST.md", "docs/ROADMAP.md", "docs/PROJECT_SPEC.md"]
+    need = ["docs/HANDOFF.md", "docs/BUILD_PLAYBOOK.md", "docs/COMMITS.md", "docs/SMOKE_TEST.md", "docs/ROADMAP.md", "docs/PROJECT_SPEC.md"]
     missing = [n for n in need if not (ROOT / n).exists()]
     if missing: return "missing: " + ", ".join(missing)
 
@@ -140,6 +140,18 @@ def check_new_chat_prompt_updates_itself():
     if "NEW_CHAT_PROMPT" not in read("docs/BUILD_PLAYBOOK.md"): return "docs/BUILD_PLAYBOOK.md does not mention updating NEW_CHAT_PROMPT.txt"
 
 
+def check_commit_format_is_one_block():
+    """The commit comes as one PowerShell block (docs/COMMITS.md); the playbook, the prompt and the handoff must say the same."""
+    if not (ROOT / "docs/COMMITS.md").exists(): return "docs/COMMITS.md is missing"
+    c = read("docs/COMMITS.md")
+    for need in ("git add -A", "@'", "'@ | git commit -F -", "git status", "cd <REPO_FOLDER>"):
+        if need not in c: return f"docs/COMMITS.md lost a part of the block: {need}"
+    for n in ("docs/BUILD_PLAYBOOK.md", "docs/NEW_CHAT_PROMPT.txt", "docs/HANDOFF.md"):
+        t = read(n)
+        if "COMMITS.md" not in t: return f"{n} does not point to docs/COMMITS.md"
+        if "TWO SEPARATE CODE BLOCKS" in t or "two separate code blocks" in t.lower(): return f"{n} still asks for the commit in two code blocks"
+
+
 def check_accessibility_keeper_is_wired():
     m = read("app/src/main/AndroidManifest.xml")
     if "WRITE_SECURE_SETTINGS" not in m: return "WRITE_SECURE_SETTINGS left the manifest: Savah can no longer switch its own Accessibility back on"
@@ -164,6 +176,16 @@ def check_no_secrets_committed():
     if hits: return "looks like a hard-coded secret in: " + ", ".join(hits[:5])
 
 
+def check_test_fixtures_are_reproducible():
+    # The gate rewrites the test fixtures on every run. They must come out byte for byte the same, or every run dirties git
+    # (random salt, zip time stamps, or a text file written in the computer's own encoding made a second "noise" commit each time).
+    ref = read("tools/backup-checks/svx_reference.py")
+    if "date_time=(2024, 1, 1, 0, 0, 0)" not in ref or "z.writestr(n, d)" in ref: return "svx_reference.py must write zip entries with a fixed time stamp (_entry), not the current time"
+    if "FIXTURE_SALT" not in read("tools/backup-checks/run_checks.py"): return "the encrypted test fixture must use the fixed FIXTURE_SALT and FIXTURE_NONCE"
+    notif = read("tools/notif-checks/run_checks.py")
+    if notif.count('encoding="utf-8", newline="\\n"') < 2: return "notif-checks must write matcher_vectors.json and .tsv as UTF-8 with LF line endings on every computer"
+
+
 CHECKS = [
     ("branding: the splash logo has no background disc and shows on every splash", check_splash_logo_has_no_background),
     ("accessibility: the keeper is wired (receiver, app start, permission, test)", check_accessibility_keeper_is_wired),
@@ -181,9 +203,11 @@ CHECKS = [
     ("branding: the old logo is not in res or branding", check_old_logo_is_gone),
     ("branding: no night-only splash logo", check_splash_has_one_logo),
     ("docs: NEW_CHAT_PROMPT.txt exists and updates itself every build", check_new_chat_prompt_updates_itself),
+    ("docs: the commit comes as one block, in the format of COMMITS.md", check_commit_format_is_one_block),
     ("docs: roadmap keeps its Progress table", check_roadmap_has_progress_table),
-    ("docs: handoff, playbook, smoke test, roadmap and spec exist", check_playbook_files_exist),
+    ("docs: handoff, playbook, commit format, smoke test, roadmap and spec exist", check_playbook_files_exist),
     ("tools: every *-checks folder has a run_checks.py", check_every_checks_folder_runs),
+    ("fixtures: the generated test files are the same bytes on every run", check_test_fixtures_are_reproducible),
 ]
 
 if __name__ == "__main__":

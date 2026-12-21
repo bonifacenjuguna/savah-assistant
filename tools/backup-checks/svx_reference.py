@@ -26,6 +26,13 @@ class BackupError(Exception):
 def sha(b): return hashlib.sha256(b).hexdigest()
 
 
+def _entry(name):
+    """A zip entry with a fixed time stamp, so the same backup is always the same bytes (the test fixtures then never change between runs)."""
+    info = zipfile.ZipInfo(name, date_time=(2024, 1, 1, 0, 0, 0))
+    info.compress_type = zipfile.ZIP_DEFLATED
+    return info
+
+
 def build(flows, settings, now=1732780000000, kind="FULL", version=FORMAT_VERSION, extra_files=None, tamper=None):
     files = {}
     for i, f in enumerate(flows):
@@ -40,16 +47,20 @@ def build(flows, settings, now=1732780000000, kind="FULL", version=FORMAT_VERSIO
         tamper(manifest, files)
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("manifest.json", json.dumps(manifest, indent=2))
+        z.writestr(_entry("manifest.json"), json.dumps(manifest, indent=2))
         for n, d in files.items():
-            z.writestr(n, d)
+            z.writestr(_entry(n), d)
         for n, d in (extra_files or {}).items():
-            z.writestr(n, d)
+            z.writestr(_entry(n), d)
     return out.getvalue()
 
 
-def encrypt(plain, password, iterations=600_000):
-    salt, nonce = os.urandom(16), os.urandom(12)
+# Only the committed test fixture uses these. Every other encryption (and the app itself) uses fresh random values.
+FIXTURE_SALT, FIXTURE_NONCE = b"savah-fixture-s1", b"fixture-nonc"
+
+
+def encrypt(plain, password, iterations=600_000, salt=None, nonce=None):
+    salt, nonce = salt or os.urandom(16), nonce or os.urandom(12)
     header = b"SVXE" + bytes([1, 1]) + struct.pack(">I", iterations) + bytes([len(salt)]) + salt + bytes([len(nonce)]) + nonce
     key = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, iterations, 32)
     return header + AESGCM(key).encrypt(nonce, plain, header)

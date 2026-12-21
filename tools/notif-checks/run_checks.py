@@ -62,9 +62,10 @@ for fld, op, term, ti, te in itertools.product(fields, ops, ["invoice", "otp", "
 for pat, val in [("code ?????", "CODE 12345"), ("*invoice*", "an invoice here"), ("a*b*c", "a-b-c"), ("a*b*c", "acb"), ("*", ""), ("?", "x"), ("??", "x"), ("abc*", "ABCdef")]:
     for cs in (False, True):
         r = R(conds=[C("TEXT", "PATTERN", [pat], cs=cs)]); e = E(text=val); cases.append(dict(rule=r, event=e, expected=rule_matches(r, e)))
-json.dump(cases, open(os.path.join(OUT, "matcher_vectors.json"), "w"))
+with open(os.path.join(OUT, "matcher_vectors.json"), "w", encoding="utf-8", newline="\n") as jf:
+    json.dump(cases, jf)
 def nz(x): return "\u0001" if x is None else x
-with open(os.path.join(OUT, "matcher_vectors.tsv"), "w") as f:
+with open(os.path.join(OUT, "matcher_vectors.tsv"), "w", encoding="utf-8", newline="\n") as f:   # UTF-8 and LF on every computer, so the file never flips between runs
     for c in cases:
         cd = c["rule"]["conds"][0]
         f.write("\t".join([cd["field"], cd["op"], "\u001f".join(cd["terms"]), cd["mode"], "1" if cd["cs"] else "0", nz(c["event"]["title"]), nz(c["event"]["text"]), "1" if c["expected"] else "0"]) + "\n")

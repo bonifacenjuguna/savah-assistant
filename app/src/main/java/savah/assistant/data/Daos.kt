@@ -40,6 +40,8 @@ interface ReminderDao {
     @Query("SELECT * FROM reminders ORDER BY remind_at") fun all(): List<ReminderEntity>
     @Query("SELECT * FROM reminders WHERE id = :id") fun get(id: Long): ReminderEntity?
     @Query("DELETE FROM reminders WHERE id = :id") fun delete(id: Long): Int
+    /** 1 only for the first caller, so a reminder is never shown twice. */
+    @Query("UPDATE reminders SET done = 1 WHERE id = :id AND done = 0") fun claim(id: Long): Int
     @Query("SELECT COUNT(*) FROM reminders") fun count(): Int
 }
 

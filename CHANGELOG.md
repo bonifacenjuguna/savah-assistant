@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.0.9-beta.1
+
+Step 2.3 core: reminders. Version code 12. Built, waiting for your check.
+
+App
+- New tool `set_reminder` (title, at). Exact alarm and notification; alarms are set again after a restart; missed ones show late.
+- No Reminders screen yet.
+
+Docs and tests
+- New `SetReminderToolTest`. Not tested here: nothing was compiled.
+
 ## 0.0.8-beta.1
 
 Step 2.2 (Phase 2): task and note tools. Version code 11. Built, waiting for your check on the phone.
@@ -12,6 +23,8 @@ App
 - **New screen: Menu > Plan > Notes.** The saved notes, newest first, with a search box that uses the same rules as the tool, tap to read all of a note, bin to delete. Notes are added with `create_note` for now.
 
 Fixes to existing code
+- **The quality gate no longer dirties git.** Every run rewrote the backup test files (`*.svx`: random salt, current time in the zip entries) and `matcher_vectors.tsv` (the computer's own text encoding), so every commit was followed by a second "noise" commit. Both are now reproducible (fixed salt and time stamp for the committed fixture only, UTF-8 and LF everywhere); the committed files were regenerated once. New repo check `fixtures: the generated test files are the same bytes on every run`.
+- `overlay/Geometry.kt`: a code comment with `[a..b]` made KSP stop the build ("Closing bracket expected"). It now says the same in plain words.
 - `BuiltInTools.all(launcher, data)` takes the new `DataAccess` (default: no database), so every older test still builds. `TaskDao` has one new query (`update`); the tables did not change, so the database version stays 1 and no migration is needed.
 
 Docs and tests

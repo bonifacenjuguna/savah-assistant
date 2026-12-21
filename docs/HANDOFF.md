@@ -10,16 +10,18 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
-- **Current version: 0.0.8-beta.1** (versionCode 11), **Step 2.2 built, waiting for the owner's check** (quality gates and phone taps #66 to #78). Step 2.1 (0.0.7-beta.1) is marked done on the owner's word (2026-12-20); everything before it was confirmed earlier.
+- **0.0.9-beta.1: Step 2.3 core built, waiting for the owner's check.** `set_reminder`, `reminders/Reminders.kt`. Still to do: Reminders screen (list, delete), taps S1-S3 in SMOKE_TEST.md. The older lines below describe 0.0.8.
+- **Current version: 0.0.8-beta.1** (versionCode 11), **Step 2.2 ✅ done: all quality gates passed on the owner's PC.** Step 2.1 (0.0.7-beta.1) is ✅ done too. Phone taps #56 to #78 are **not reported yet**: they stay open in `SMOKE_TEST.md` and in the "Still to do" line of the next commit. Everything before Step 2.1 was confirmed earlier.
   Only detekt and ktlint (Step 0.2) are still open from Phase 0.
-- **Step 2.2 (Task and note tools, built in 0.0.8-beta.1, still to confirm):** tools `create_task`, `update_task`, `create_note` (medium) and `search_notes` (low), **one tool per file** in `tools/` (`tools/tool-checks` reads them that way:
+- **Step 2.2 (Task and note tools, built in 0.0.8-beta.1, ✅ done, phone taps #66 to #78 not reported yet):** tools `create_task`, `update_task`, `create_note` (medium) and `search_notes` (low), **one tool per file** in `tools/` (`tools/tool-checks` reads them that way:
   a second `: Tool` class in the same file would not be found). They get the database, the clock and the time zone from `tools/DataAccess.kt` (`AndroidDataAccess` in the app, pretend ones in tests, `DataAccess.Unavailable` as the default of `BuiltInTools.all(launcher, data)` so older tests still build).
   Rules live in `data/`: `TaskRules` (title/notes limits, `sameTitle`, order), `TaskRepository` (`findOpen`, `update` with `TaskChange`/`UpdateResult`), `DueDate` (`2026-12-31` = 23:59 that day, `2026-12-31 18:30`, `none`; past, impossible and more than 10 years ahead are refused),
   `NoteRules`, `NoteSearch` (every word must match, capitals and accents ignored, title matches first), `NoteRepository`. New DAO query `TaskDao.update` (no table change, so no version bump and no migration). New screen `ui/NotesScreen.kt` (`Dest.NOTES`, Menu > Plan > Notes: list, search, open, delete; notes are added with the `create_note` tool for now).
   Decisions: a past due time is refused; `create_task` refuses a second open task with the same title unless `allow_duplicate` is true (the Tasks screen still allows duplicates); finished tasks never count as duplicates; `update_task` needs at least one change and saves nothing when any part is invalid.
   Both create tools and `update_task` check the database again after running (`verified` in the trace). Tests: `DataToolsTest` (36), `DueDateTest`, `NoteRepositoryTest`, more in `TaskRulesTest` and `TaskRepositoryTest`. Check: new `tools/tool-checks` entry (risk levels, due-date and duplicate rules kept, IO thread, tests, docs). Docs: `docs/TOOLS.md`.
-  **Not tested here:** the Android build and the unit tests (nothing was compiled).
-- **Step 2.1 (Database + migrations, built in 0.0.7-beta.1, confirmed by the owner):** Room 2.6.1 with KSP (`id("com.google.devtools.ksp") version "2.0.20-1.0.25"` in the root `build.gradle.kts`; its first number must equal the Kotlin version).
+  Also in this build: the gate no longer rewrites the committed test files differently on every run (`tools/backup-checks` fixed salt and zip time stamp for the committed fixture, `tools/notif-checks` UTF-8 with LF); a new repo check keeps it so. If `git status` is dirty after a gate run again, that check or a new generator is the place to look.
+  **Gates:** the Android build, the unit tests, Lint and every check passed on the owner's PC. **Not reported yet:** phone taps #66 to #78.
+- **Step 2.1 (Database + migrations, built in 0.0.7-beta.1, ✅ done, phone taps #56 to #65 not reported yet):** Room 2.6.1 with KSP (`id("com.google.devtools.ksp") version "2.0.20-1.0.25"` in the root `build.gradle.kts`; its first number must equal the Kotlin version).
   Code in `data/`: `Entities.kt` (tables `tasks`, `notes`, `reminders`, `action_log`), `Daos.kt` (plain blocking methods: call them off the main thread), `SavahDatabase.kt` (`VERSION = 1`, `FILE_NAME = "savah.db"`, and `Databases`: opens it, `warmUp`, `counts`),
   `Migrations.kt` (empty at version 1), `RoomActionHistory.kt` (`RoomActionHistory`, `LazyActionHistory`, `ActionRows`), `ActionLogMigration.kt` (the one-time move), `TaskRepository.kt` (`TaskRules`, `TaskRepository`).
   `ActionLogs.get(context)` now returns the database-backed `ActionHistory` (new interface in `tools/ActionLog.kt`, which the old file-based `ActionLog` also implements; it stays only to read the old file's format and for its tests).
@@ -27,7 +29,7 @@ This file is the memory of the project. A new chat does not remember earlier cha
   UI: `ui/TasksScreen.kt` (`Dest.TASKS`, Menu > **Plan** > Tasks): add, tick, delete, delete finished; the database is only touched inside `withContext(Dispatchers.IO)`.
   Tests (new folder `app/src/test/.../data`): `TaskRulesTest`, `TaskRepositoryTest`, `ActionHistoryDbTest`, `ActionLogMigrationTest` with pretend tables (`FakeTaskDao`, `FakeActionDao`). Checks: new `tools/db-checks` (12 checks). Docs: `docs/DATABASE.md` (**read it before touching a table**).
   **Rules:** change an entity => raise `SavahDatabase.VERSION` + add a `Migration` in `Migrations.kt` + build once + commit `app/schemas/` (the files for every version stay in git). Never add `fallbackToDestructiveMigration` or `allowMainThreadQueries` (the gate fails).
-  **Not tested here:** the Android build (KSP/Room code generation), the unit tests, and real Room on a real database. The first build writes `app/schemas/savah.assistant.data.SavahDatabase/1.json`: **commit it**.
+  **Gates:** the build (KSP/Room code generation) and the unit tests passed on the owner's PC. **Not reported yet:** phone taps #56 to #65 (real Room on a real database). The first build writes `app/schemas/savah.assistant.data.SavahDatabase/1.json`: **commit it**.
   **Honest gap:** the real migration test (Room's `MigrationTestHelper`, old database into new schema) needs a device or emulator run that would wipe the owner's app data, so it is not in `quality.ps1`. Do it on an emulator when the first real migration is written.
   Tasks, notes and reminders are **not** in Backup & Restore yet (a later step must add them).
 - **Step 1.6 (Leak Watch, done and confirmed, DEBUG BUILDS ONLY):** `core/LeakWatch.kt`. `LeakWatcher` is plain Kotlin (unit tested with pretend objects): `watch(obj, kind)` keeps only a weak reference and the class name;
@@ -57,7 +59,8 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - **Next step: Step 2.3, Reminders and alarms (Days 10-11)**: exact alarms and notifications for reminders (the `reminders` table exists), a reminder for 1 minute from now fires a notification; reboot restores reminders; test with battery saver on. Reminders must go through the same repository/rules pattern and tools as tasks. See `ROADMAP.md`.
 - **Roadmap changed:** a new Step 1.6 "Leak Watch" (Day 7) was added, so every later day moved one day later (57 days in total). See `ROADMAP.md`.
 - **Version naming:** use the playbook rule (a roadmap step bumps the patch number, a fix to a tagged build is `beta.2`) unless the owner names a version.
-- Still open: detekt and ktlint (Step 0.2), and the Phase 0 phone checks in `SMOKE_TEST.md` if not yet confirmed.
+- Still open: detekt and ktlint (Step 0.2), phone taps #56 to #78 (Steps 2.1 and 2.2) in `SMOKE_TEST.md`, and the Phase 0 phone checks if not yet confirmed.
+- **Git history was rewritten** (18 commits, one tag per release, not pushed yet). Every commit and tag now comes as one paste-ready PowerShell block: see `COMMITS.md`.
 - If `-Device` shows a red permission, run `.\scripts\setup_adb.ps1 -EnableAccessibility` (it grants them). If Android Lint stops with a Gradle
   `TimeoutException` while the PC is busy, run `.\gradlew.bat --stop` and repeat.
 
@@ -89,7 +92,7 @@ This file is the memory of the project. A new chat does not remember earlier cha
 
 ## The owner's setup (do not ask again)
 - Windows PC, **Windows PowerShell 5.1** (keep `.ps1` files ASCII only), Android Studio, Python 3.14 installed with `cryptography` and `tzdata`.
-- Project folder: `C:\Users\Boniface\Desktop\GitHub\savah-assistant`
+- Project folder (the repo): `C:\Users\Boniface\Desktop\GitHub\savah-assistant-v2`. This is the folder that goes after `cd` in the commit block (`COMMITS.md`).
 - adb folder: `C:\Users\Boniface\Desktop\tools\platform-tools` (adb is on PATH when run from there; the scripts in the project need adb on PATH).
 - Phone: Android 13 (API 33), serial `1113955431006031`. minSdk 26, compileSdk and targetSdk 34, Kotlin 2.0.20, Gradle 8.14.3.
 - The owner uses the **Claude phone app**. Keep replies short, lead with the answer, give exact PowerShell commands and say which folder.
@@ -98,7 +101,7 @@ This file is the memory of the project. A new chat does not remember earlier cha
 ## How the owner works with files
 - The assistant (Claude) **cannot compile or run Android code**. It edits the project, then hands back (a) a small zip of only the changed files in
   their project folder structure and (b) the full project zip. The owner unzips over the project ("Replace all"), builds and runs the gate.
-- Always say honestly what was not tested. Mark a step "built, waiting for your check" until the owner confirms on the phone.
+- Always say honestly what was not tested. Mark a step "built, waiting for your check" until the owner says the quality gates passed; then mark it ✅. Phone taps the owner has not reported stay listed as still to do.
 
 ## Rules that must not be broken
 - **Only the current Savah logo** (hexagon with three gears, in `branding/` and the `ic_logo*`, `ic_launcher*` and `splash_logo*` drawables) may be in the project
@@ -109,7 +112,7 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - `.ps1` files: ASCII only. No `$var:` directly followed by text inside strings (use `${var}`).
 - The app stays offline: the `INTERNET` permission stays removed from the merged manifest. `allowBackup` stays `false`.
 - Never reproduce earlier bugs: encrypted backups use the header `SVXE`; script line numbers come from `ScriptRuntime.constructError`.
-- Every build ends with the steps in `BUILD_PLAYBOOK.md`, including the commit message and description in two code blocks.
+- Every build ends with the steps in `BUILD_PLAYBOOK.md`, including the commit as **one PowerShell block** in the format of `COMMITS.md` (the same format in every repo).
 
 ## Known leftovers (not blocking)
 - Step 2.1 first build: Gradle must download the KSP plugin and Room (internet for Gradle only; the app stays offline). If Gradle says the KSP version does not exist, keep its first number equal to the Kotlin version and pick the newest `2.0.20-1.0.x` from the KSP releases.

@@ -26,6 +26,7 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | `update_task` | medium | Changes a task by its number: `title`, `notes`, `done`, `due` (`none` removes it). Only what is given changes (Step 2.2). |
 | `create_note` | medium | Saves a note (`title`, optional `body`) to Menu > Plan > Notes (Step 2.2). |
 | `search_notes` | low | Finds notes that contain every word of `query` (capitals and accents ignored). Changes nothing (Step 2.2). |
+| `set_reminder` | medium | Shows a notification at `at` (`2026-12-31 18:30`) (Step 2.3). |
 | `open_app` | low | Opens an installed app by name or package (Step 1.2). Unknown or ambiguous names fail with a clear message and open nothing. |
 | `test_dangerous` | high | Pretends to be dangerous and does nothing. It exists so Step 1.3 has something to guard. |
 | `test_flaky` | low | Fails its first tries on purpose (`fail_first`, 0 to 5), then works. Changes nothing. It exists so the retries in Step 1.4 can be seen. |
