@@ -1,8 +1,26 @@
 # Changelog
 
+## 0.0.10-beta.1
+
+Steps 2.4 and 2.5: calendar and the Today page. Version code 14. Built, waiting for the owner's check (nothing was compiled here).
+
+App
+- **Two new tools** (Developer > Tools > Check a call): `create_event` (medium) adds an event to the phone's own calendar, the one the Calendar app shows; `list_events` (low) reads it. `start` `2026-12-31` makes an all-day event, `2026-12-31 18:30` a timed one (60 minutes unless you give an `end`). A past start, an end before the start and the same event twice are refused (`allow_duplicate` overrides the last). An overlapping event is added and the message names what it overlaps. After adding, the tool reads the event back (`Verified`).
+- **Calendar permission.** The app now asks for Calendar (read and write). Without it the tools fail with a plain sentence and save nothing; with no calendar on the phone `create_event` says so. Privilege Status has a new Calendar line.
+- **New page: Menu > Plan > Today.** One scrolling page for a day (Previous, Today, Next) with Overdue, All day, Schedule and Due today. Events, tasks and reminders are merged in time order; overlapping events are marked in red; a day with 8 hours or more of events says `busy day`; an empty day says so. Without the calendar permission it still shows tasks and reminders and offers **Allow calendar**.
+
+Fixes to existing code
+- `DueDate.parse` takes an optional word for its messages (`start`, `end`); tasks and reminders still say `due time`.
+
+Docs and tests
+- New unit tests: `EventRulesTest` (25), `DayPlannerTest` (20), `CalendarToolsTest` (23). `BuiltInToolsTest` expects the thirteen tools.
+- New check in `tools/tool-checks` (risk levels, permission handling, read-back, Today wired, tests, docs).
+- `docs/TOOLS.md` (rows and a Calendar section), `docs/SMOKE_TEST.md` taps C1 to C8 and D1 to D4.
+- Not tested here: the Android build and the unit tests (nothing was compiled). Not done: calendar items are not in Backup & Restore (they live in the phone's calendar).
+
 ## 0.0.9-beta.2
 
-Step 2.3: Reminders screen. Version code 13. Built, waiting for your check.
+Step 2.3: Reminders screen. Version code 13. Done and confirmed by the owner.
 
 App
 - Menu > Plan > Reminders: list and delete (delete cancels the alarm).
@@ -12,7 +30,7 @@ Docs and tests
 
 ## 0.0.9-beta.1
 
-Step 2.3 core: reminders. Version code 12. Built, waiting for your check.
+Step 2.3 core: reminders. Version code 12. Done and confirmed by the owner.
 
 App
 - New tool `set_reminder` (title, at). Exact alarm and notification; alarms are set again after a restart; missed ones show late.
@@ -23,7 +41,7 @@ Docs and tests
 
 ## 0.0.8-beta.1
 
-Step 2.2 (Phase 2): task and note tools. Version code 11. Built, waiting for your check on the phone.
+Step 2.2 (Phase 2): task and note tools. Version code 11. Done and confirmed by the owner.
 
 App
 - **Four new tools** (Developer > Tools > Check a call): `create_task`, `update_task`, `create_note` (medium risk, logged prominently) and `search_notes` (low). Each result says `#N` so you can refer to it. After running, the create and update tools look in the database again and say `Verified`.
@@ -45,7 +63,7 @@ Docs and tests
 
 ## 0.0.7-beta.1
 
-Step 2.1 (Phase 2): the database. Version code 10. Built, waiting for your check on the phone.
+Step 2.1 (Phase 2): the database. Version code 10. Done and confirmed by the owner.
 
 App
 - **A real database.** Savah now keeps what you save in one private database file, `savah.db` (Room). It has four tables: tasks, notes, reminders and the action log. It never leaves the phone and an app update keeps it.
@@ -65,7 +83,7 @@ Docs and tests
 
 ## 0.0.6-beta.1
 
-Step 1.6 (Phase 1): Leak Watch. Version code 9. Built, waiting for your check on the phone. Debug builds only.
+Step 1.6 (Phase 1): Leak Watch. Version code 9. Done and confirmed by the owner. Debug builds only.
 
 App
 - **Savah's own leak watcher.** When a screen or a service is destroyed, Leak Watch keeps a weak note of it (it never keeps the object alive itself). After 5 seconds and a
@@ -88,7 +106,7 @@ Docs and tests
 
 ## 0.0.5-beta.1
 
-Step 1.5 (Phase 1): the action log and replay. Version code 8. Built, waiting for your check on the phone.
+Step 1.5 (Phase 1): the action log and replay. Version code 8. Done and confirmed by the owner.
 
 App
 - **Every action is saved.** Each call that goes through the tool runner (run from the Tools screen, or replayed) is written down: the call, how it ended
@@ -114,7 +132,7 @@ Docs and tests
 
 ## 0.0.4-beta.1
 
-Step 1.4 (Phase 1): the executor with retries and the verifier. Version code 7. Built, waiting for your check on the phone.
+Step 1.4 (Phase 1): the executor with retries and the verifier. Version code 7. Done and confirmed by the owner.
 
 App
 - **Every run now has a trace** shown under the result on the Tools screen and written to the Dev Console, for example
@@ -146,7 +164,7 @@ Docs and tests
 
 ## 0.0.3-beta.1
 
-Step 1.3 (Phase 1): the risk gate, plus four fixes found on the phone in 0.0.2-beta.2. Version code 6. Built, waiting for your check on the phone.
+Step 1.3 (Phase 1): the risk gate, plus four fixes found on the phone in 0.0.2-beta.2. Version code 6. Done and confirmed by the owner.
 
 App
 - **Confirmation dialog for high-risk tools.** In Developer > Tools, running a high-risk tool (for example `test_dangerous`) now opens a box:
@@ -172,7 +190,7 @@ Docs and tests
 
 ## 0.0.2-beta.2
 
-UI fixes on top of Step 1.2, plus a roadmap change. Version code 5. Built, waiting for your check on the phone. No tool logic changed.
+UI fixes on top of Step 1.2, plus a roadmap change. Version code 5. Done and confirmed by the owner. No tool logic changed.
 
 - **Old splash logo removed.** The old "A V" mark came from `drawable-night/splash_logo.xml`, which Android used on every phone in dark mode (and for the
   Leaks icon too). That file is deleted, so the splash always shows the Savah mark. A new repo check fails if the old mark or a night-only splash logo
@@ -190,7 +208,7 @@ UI fixes on top of Step 1.2, plus a roadmap change. Version code 5. Built, waiti
 
 ## 0.0.2-beta.1
 
-Step 1.2 (Phase 1): the first real tool, `open_app`. Version code 4. Built, waiting for your check on the phone.
+Step 1.2 (Phase 1): the first real tool, `open_app`. Version code 4. Done and confirmed by the owner.
 
 - **`open_app` tool**: opens an installed app by name or package ("Chrome", "google maps", "com.android.settings"). Case, accents and
   spaces do not matter. An unknown name fails with a clear message and "Did you mean ...?"; a name that fits two apps (two "Files")
@@ -205,7 +223,7 @@ Step 1.2 (Phase 1): the first real tool, `open_app`. Version code 4. Built, wait
 
 ## 0.0.1-beta.2
 
-Step 1.1 (Phase 1, the tool contract) and a Dev Console fix. Version code 3. Built, waiting for your check on the phone.
+Step 1.1 (Phase 1, the tool contract) and a Dev Console fix. Version code 3. Done and confirmed by the owner.
 
 - **Tool contract** (new package `savah.assistant.tools`, described in `docs/TOOLS.md`): a `Tool` has a spec with named, typed arguments,
   a risk level (low, medium, high), an expected outcome, a timeout, a retry count and an undo flag. A registry holds the tools, and one

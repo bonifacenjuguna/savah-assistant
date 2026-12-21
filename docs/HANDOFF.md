@@ -10,6 +10,9 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
+- **2026-12-21: 0.0.10-beta.1 built, waiting for the owner's check (Steps 2.4 + 2.5, versionCode 14).** Nothing was compiled here. Tools `create_event` (medium) and `list_events` (low) in `tools/CreateEventTool.kt` and `ListEventsTool.kt`; calendar code in `calendar/` (`CalendarModel.kt` types and `CalendarAccess`, `EventRules.kt` how events are written and which day they belong to, `DayPlanner.kt` the Today rules, `AndroidCalendarAccess.kt` the real provider); new page `ui/TodayScreen.kt` (`Dest.TODAY`, Menu > Plan > Today). New permissions READ_CALENDAR and WRITE_CALENDAR (manifest, `Permissions.calendar`, a Calendar line in Privilege Status; `setup_adb` grants them by itself because it grants every dangerous permission the app declares). `DataAccess` has a new `calendar` member (tests pass a pretend one). **Rules:** all-day events are stored as UTC midnights with the end on the next midnight (Android's rule, see `CalendarModel.kt`); an overlap is a warning, not a refusal; a task saved with a date only is due 23:59 and the Today page shows it as "Due today" without a time. Tests: `EventRulesTest`, `DayPlannerTest`, `CalendarToolsTest`. Check: `tools/tool-checks` (calendar entry). Phone taps C1 to C8 and D1 to D4 in `SMOKE_TEST.md` are still to do. **Next: Steps 3.1 + 3.2** once the owner confirms.
+- **Honest gaps (2.4):** the real calendar provider (insert, read, permission dialog) is only proven on the phone; calendar choice when several calendars exist is the rule in `CalendarPicker` (visible, primary, syncing, lowest id). Calendar events are not part of Backup & Restore (they live in the phone's calendar).
+- **2026-12-21: 0.0.9-beta.2 ✅. Step 2.3 done; all gates and phone taps (up to S5) confirmed by the owner.** This replaces any older "waiting" or "not reported" note below. Open: detekt, ktlint. **Next: Steps 2.4 + 2.5** (combined build plan in `ROADMAP.md`; 3.4 and 6.5 parked).
 - **0.0.9-beta.2: Reminders screen (`ui/RemindersScreen.kt`) built, waiting for the owner's check** (taps S4, S5). This finishes Step 2.3 once confirmed; then the next roadmap step.
 - **2026-12-21: 0.0.9-beta.1 gates ALL PASSED; the owner marked everything built ✅, including phone taps #56 to #78 and S1 to S3.** This replaces any older "not reported" or "waiting" note below. Open: Reminders screen, detekt, ktlint.
 - **0.0.9-beta.1: Step 2.3 core built, waiting for the owner's check.** `set_reminder`, `reminders/Reminders.kt`. Still to do: Reminders screen (list, delete), taps S1-S3 in SMOKE_TEST.md. The older lines below describe 0.0.8.
@@ -58,7 +61,7 @@ This file is the memory of the project. A new chat does not remember earlier cha
   read the `Keeper` lines in the Console (they say whether it was off at that moment). It deliberately does NOT re-enable on service disconnect, so it never fights a manual switch-off.
   The splash logo has no white disc (`splash_logo*` are mark-only; light splash = dark mark, dark/AMOLED = white mark; `splash_logo_color` deleted; repo check keeps it that way).
 - **Step 1.3 (risk gate):** `tools/RiskGate.kt`; high-risk tools run only after a clear yes. `ToolRunner.run(..., approver)` defaults to `Approver.DenyAll`.
-- **Next step: Step 2.3, Reminders and alarms (Days 10-11)**: exact alarms and notifications for reminders (the `reminders` table exists), a reminder for 1 minute from now fires a notification; reboot restores reminders; test with battery saver on. Reminders must go through the same repository/rules pattern and tools as tasks. See `ROADMAP.md`.
+- **Next step: Steps 3.1 + 3.2** (after the owner confirms 2.4 + 2.5). See the combined build plan in `ROADMAP.md`.
 - **Roadmap changed:** a new Step 1.6 "Leak Watch" (Day 7) was added, so every later day moved one day later (57 days in total). See `ROADMAP.md`.
 - **Version naming:** use the playbook rule (a roadmap step bumps the patch number, a fix to a tagged build is `beta.2`) unless the owner names a version.
 - Still open: detekt and ktlint (Step 0.2), phone taps #56 to #78 (Steps 2.1 and 2.2) in `SMOKE_TEST.md`, and the Phase 0 phone checks if not yet confirmed.
@@ -67,6 +70,7 @@ This file is the memory of the project. A new chat does not remember earlier cha
   `TimeoutException` while the PC is busy, run `.\gradlew.bat --stop` and repeat.
 
 ## Where things are in the app now
+- **Today** (Menu > Plan > Today, Steps 2.4 + 2.5): one day merged from calendar events, tasks and reminders, Previous / Today / Next, overlaps in red. `--es screen today` opens it.
 - **Notes** (Menu > Plan > Notes, Step 2.2): saved notes, newest first, search box (same rules as `search_notes`), tap to read, bin to delete. `--es screen notes` opens it.
 - **Tasks** (Menu > Plan > Tasks, Step 2.1): add, tick, delete and delete-finished tasks, saved in the database. `--es screen tasks` opens it.
 - **Developer** (Menu > More > Developer) has five tabs (Status now also has a **Leak Watch** section): **History** (Step 1.5, the saved actions with a Replay button; see below) and **Console** (the live app log, coloured by level, full height, chips for Add line / All levels /

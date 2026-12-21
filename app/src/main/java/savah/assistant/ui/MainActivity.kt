@@ -148,6 +148,7 @@ enum class Dest(val title: String, val icon: ImageVector, val tab: Boolean) {
 
     // reached from the menu (Step 2.1)
     REMINDERS("Reminders", Icons.Outlined.Alarm, false),
+    TODAY("Today", Icons.Outlined.Today, false),
     TASKS("Tasks", Icons.Outlined.TaskAlt, false),
     NOTES("Notes", Icons.Outlined.StickyNote2, false)
 }
@@ -352,6 +353,7 @@ fun SavahApp(vm: LibraryViewModel, requested: String?, consumed: () -> Unit) {
                     Dest.NOTIFICATIONS -> NotificationsScreen(requestPerm, back)
                     Dest.PRIVILEGE -> PrivilegeStatusScreen(back)
                     Dest.TOOLS -> ToolsScreen(back)
+                    Dest.TODAY -> TodayScreen(requestPerm, back)
                     Dest.TASKS -> TasksScreen(back)
                     Dest.NOTES -> NotesScreen(back)
                     Dest.REMINDERS -> RemindersScreen(back)

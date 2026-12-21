@@ -9,7 +9,7 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-**Current version: 0.0.9-beta.2** (Reminders screen built, waiting for your check). Previous: 0.0.9-beta.1 (Step 2.3 core ✅: all quality gates passed; reminder notification seen on the phone). Steps 2.1 and 2.2 ✅. Phone checks confirmed by the owner (2026-12-21). Still open: the Reminders screen (rest of 2.3), detekt and ktlint.
+**Current version: 0.0.10-beta.1** 🟢 Steps 2.4 + 2.5 built, waiting for the owner's check (gates and phone taps C1 to C8, D1 to D4 in `SMOKE_TEST.md`). Step 2.3 is ✅ done. Still open: detekt and ktlint (Step 0.2). Next after confirmation: **Steps 3.1 + 3.2**.
 
 | Step | Status | Notes |
 |---|---|---|
@@ -28,8 +28,36 @@ Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your ch
 | 1.6 Leak Watch | ✅ | Done and confirmed by the owner (quality gates and phone taps #50 to #55). Built in 0.0.6-beta.1 (Day 7). Debug builds only. A destroyed screen or service that is still in memory after 5 seconds is an amber line in Developer > Console and is counted in Developer > Status. LeakCanary untouched. Phone check: smoke test #50 to #55. |
 | 2.1 Database + migrations | ✅ | Built in 0.0.7-beta.1 (Day 8), done: all gates passed on the owner's PC. Phone checks confirmed by the owner (2026-12-21). Room database `savah.db` (tables tasks, notes, reminders, action_log), the old `action_log.jsonl` moved into it once, **Menu > Plan > Tasks**, `tools/db-checks`, `docs/DATABASE.md`. Honest gap: Room's real migration test is not in the gate (needs an emulator). |
 | 2.2 Task and note tools | ✅ | Built in 0.0.8-beta.1 (Day 9), done: all gates passed on the owner's PC Phone checks confirmed by the owner (2026-12-21).. Tools `create_task`, `update_task`, `create_note` (medium) and `search_notes` (low); a due time in the past, an empty title and a second open task with the same title are refused (`allow_duplicate` overrides the last one); new **Menu > Plan > Notes** screen with search. 84 new unit tests, a new tool check. Phone checks confirmed by the owner (2026-12-21). |
-| 2.3 Reminders and alarms | ⚠️ | Core ✅ built in 0.0.9-beta.1, confirmed by the owner. Reminders screen built in 0.0.9-beta.2, waiting for your check. |
-| 2.4 to 8.x | ⏳ | See the phases below. Every day after Day 6 moved one day later when Step 1.6 was added: the plan is now 57 days. |
+| 2.3 Reminders and alarms | ✅ | Built in 0.0.9-beta.1 and 0.0.9-beta.2: `set_reminder`, alarms, Menu > Plan > Reminders. Confirmed by the owner. |
+| 2.4 Calendar | 🔲 | Built in 0.0.10-beta.1, waiting for the owner's check. Tools `create_event` (medium) and `list_events` (low), Calendar permission, events read back after adding. |
+| 2.5 Daily plan view | 🔲 | Built in 0.0.10-beta.1, waiting for the owner's check. Menu > Plan > Today merges events, tasks and reminders; overlaps and busy days are marked; an empty day is handled. |
+| 3.1 to 8.x | ⏳ | See the combined build plan below. |
+
+### Combined build plan (decided 2026-12-21)
+
+The remaining steps are built in this order. This replaces the one-step-per-day numbering; the details of each step stay below.
+
+| Build | Steps | Status |
+|---|---|---|
+| 1 | 2.4 + 2.5 Calendar, daily plan | 🔲 Built in 0.0.10-beta.1, waiting for the owner's check |
+| 2 | 3.1 + 3.2 Privileges, screen reading | ⏳ **Next** |
+| 3 | 3.3 Shizuku | ⏳ |
+| 4 | 4.1 + 4.2 Screen tools, verify | ⏳ |
+| 5 | 4.3 + 4.4 Vision, scenarios | ⏳ |
+| 6 | 5.1 + 6.1 Command rules, brain | ⏳ |
+| 7 | 5.2 Speech-to-text | ⏳ |
+| 8 | 5.3 + 5.4 Voice in and out | ⏳ |
+| 9 | 6.2 Model benchmark | ⏳ |
+| 10 | 6.3 Local AI | ⏳ |
+| 11 | 6.4 Agent loop | ⏳ |
+| 12 | 7.1 + 7.2 Watchdog, safe mode | ⏳ |
+| 13 | 7.3 Undo, dry run | ⏳ |
+| 14 | 7.4 + 7.5 Context, backup | ⏳ |
+| 15 | 8.1 + 8.2 Measure, speed up | ⏳ |
+| 16 | 8.3 + 8.4 Battery, stress | ⏳ |
+
+Parked for later: 3.4 Device Owner, 6.5 second model.
+
 
 ### The quality system (the entry point for everything)
 
@@ -195,6 +223,7 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 - **Status**: ✅ done in 0.0.8-beta.1 (all gates passed on the owner's PC). Phone checks confirmed by the owner (2026-12-21). Decisions: a due time in the past is refused (a date alone means 23:59 that day, so today is fine); `create_task` refuses a second *open* task with the same title unless `allow_duplicate` is true (the Tasks screen still allows it); `create_task`, `update_task`, `create_note` are medium risk, `search_notes` low. See `docs/TOOLS.md`.
 
 ### Step 2.3: Reminders and alarms (Days 10-11)
+- **Status**: ✅ done in 0.0.9-beta.2, confirmed by the owner.
 - **Build**: exact alarms and notifications for reminders.
 - **See it**: create a reminder for 1 minute from now; notification fires.
 - **Catch errors**: reboot the phone and confirm reminders are restored; test with battery saver on.

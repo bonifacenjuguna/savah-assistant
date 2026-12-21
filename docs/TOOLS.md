@@ -27,6 +27,8 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | `create_note` | medium | Saves a note (`title`, optional `body`) to Menu > Plan > Notes (Step 2.2). |
 | `search_notes` | low | Finds notes that contain every word of `query` (capitals and accents ignored). Changes nothing (Step 2.2). |
 | `set_reminder` | medium | Shows a notification at `at` (`2026-12-31 18:30`) (Step 2.3). |
+| `create_event` | medium | Adds an event to the phone's calendar (Step 2.4). `start` `2026-12-31` is all-day, `2026-12-31 18:30` is timed. Refuses a past start, an end before the start and the same event twice (unless `allow_duplicate`). |
+| `list_events` | low | Lists calendar events from a date (default today) for 1 to 14 days. Changes nothing (Step 2.4). |
 | `open_app` | low | Opens an installed app by name or package (Step 1.2). Unknown or ambiguous names fail with a clear message and open nothing. |
 | `test_dangerous` | high | Pretends to be dangerous and does nothing. It exists so Step 1.3 has something to guard. |
 | `test_flaky` | low | Fails its first tries on purpose (`fail_first`, 0 to 5), then works. Changes nothing. It exists so the retries in Step 1.4 can be seen. |
@@ -48,6 +50,20 @@ All four work inside `withContext(Dispatchers.IO)` and the create and update too
 - **search_notes**: every word of the query must be in the title or the text; notes with a word in the title come first, then the newest; `limit` 1 to 20 (default 5). No match is a normal answer, not a failure.
 
 Try them: Developer > Tools > Check a call, for example `{"tool": "create_task", "args": {"title": "Buy milk", "due": "2027-01-05"}}`, then look at Menu > Plan > Tasks.
+
+## Calendar tools (Step 2.4) and the Today page (Step 2.5)
+Code: `tools/CreateEventTool.kt`, `tools/ListEventsTool.kt` (one tool per file), `calendar/EventRules.kt` (how events are written and which day they belong to),
+`calendar/AndroidCalendarAccess.kt` (the phone's real calendar through Android's calendar provider; the same calendar the Calendar app shows), `calendar/DayPlanner.kt` (the Today page rules).
+Tests use a pretend calendar. Both tools work inside `withContext(Dispatchers.IO)`; `create_event` reads the event back afterwards (`verified` in the trace).
+
+- **Permission.** Needs Calendar permission (READ and WRITE). Without it the tools fail with a sentence that says what to do: open **Menu > Plan > Today** and tap **Allow calendar** (or run `scripts\setup_adb.ps1`, which grants it). Nothing is saved and nothing crashes.
+- **No calendar on the phone.** If there is no calendar that accepts events, `create_event` says so and saves nothing (open the Calendar app once and add an account or a local calendar). The event goes into the visible primary calendar first.
+- **Start and end.** `start` is `2026-12-31` (an **all-day** event) or `2026-12-31 18:30` (timed). `end`: for a timed event a later date and time (default: 60 minutes after the start, at most 7 days); for an all-day event the **last day** as a date (default: one day, at most 30 days). Past starts, impossible dates, `none`, and mixing a date with a time are refused with a message.
+- **Duplicates and overlaps.** The same title (capitals and spaces ignored) at the same start is refused unless `allow_duplicate` is true. An event that overlaps another timed event is still added, and the message ends with `Overlaps: 'Name'.`. All-day events never overlap anything.
+- **list_events**: `date` (default today) and `days` 1 to 14 (default 1); at most 30 lines, then `... and N more.` No events is a normal answer.
+- **Today page** (Menu > Plan > Today, `--es screen today`): one scrolling page for a day with Previous / Today / Next. Sections: Overdue (open tasks due before today, today only), All day, Schedule (timed events, reminders and tasks with a time, in time order), Due today (tasks saved with a date only; finished ones last and crossed out). Overlapping events are marked in red with the names they overlap; a day with 8 hours or more of event time (overlaps counted once) says `busy day`. An empty day says `Nothing planned for this day.` Without the calendar permission the page still shows tasks and reminders and offers **Allow calendar**.
+
+Try them: Developer > Tools > Check a call, for example `{"tool": "create_event", "args": {"title": "Dentist", "start": "2026-12-28 09:30", "location": "Main street"}}`, then open the phone's Calendar app, and `{"tool": "list_events", "args": {"date": "2026-12-28"}}`.
 
 ## What the schema looks like
 `ToolSchema.toJson(spec)` gives the text shown on the Tools screen and later handed to a model:

@@ -28,22 +28,23 @@ object DueDate {
     private val SHOWN = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
     const val MAX_YEARS_AHEAD = 10
 
-    fun parse(text: String, nowMs: Long, zone: ZoneId): Parsed {
+    fun parse(text: String, nowMs: Long, zone: ZoneId, what: String = "due time"): Parsed {
+        val orNone = if (what == "due time") " (or none)" else ""
         val t = text.trim()
         if (t.equals("none", ignoreCase = true)) return Parsed.None
-        val m = SHAPE.matchEntire(t) ?: return Parsed.Bad("The due time '$t' is not understood. Write 2026-12-31 or 2026-12-31 18:30 (or none).")
+        val m = SHAPE.matchEntire(t) ?: return Parsed.Bad("The $what '$t' is not understood. Write 2026-12-31 or 2026-12-31 18:30$orNone.")
         val dateOnly = m.groupValues[4].isEmpty()
         val moment: LocalDateTime = try {
             val date = LocalDate.of(m.groupValues[1].toInt(), m.groupValues[2].toInt(), m.groupValues[3].toInt())
             if (dateOnly) LocalDateTime.of(date, LocalTime.of(23, 59))
             else LocalDateTime.of(date, LocalTime.of(m.groupValues[4].toInt(), m.groupValues[5].toInt(), m.groupValues[6].ifEmpty { "0" }.toInt()))
         } catch (e: DateTimeException) {
-            return Parsed.Bad("The due time '$t' is not a real date and time.")
+            return Parsed.Bad("The $what '$t' is not a real date and time.")
         }
         val ms = moment.atZone(zone).toInstant().toEpochMilli()
-        if (ms < nowMs) return Parsed.Bad("The due time ${show(ms, zone)} is in the past. Use now or a later time.")
+        if (ms < nowMs) return Parsed.Bad("The $what ${show(ms, zone)} is in the past. Use now or a later time.")
         val limit = java.time.Instant.ofEpochMilli(nowMs).atZone(zone).plusYears(MAX_YEARS_AHEAD.toLong()).toInstant().toEpochMilli()
-        if (ms > limit) return Parsed.Bad("The due time ${show(ms, zone)} is more than $MAX_YEARS_AHEAD years away. Is the year right?")
+        if (ms > limit) return Parsed.Bad("The $what ${show(ms, zone)} is more than $MAX_YEARS_AHEAD years away. Is the year right?")
         return Parsed.At(ms, dateOnly)
     }
 

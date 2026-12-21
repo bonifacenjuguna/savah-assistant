@@ -32,6 +32,10 @@ object Permissions {
 
     fun microphone(ctx: Context) = granted(ctx, Manifest.permission.RECORD_AUDIO)
 
+    /** Step 2.4: reading and adding events in the phone's calendar. */
+    fun calendarPermissions(): Array<String> = arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)
+    fun calendar(ctx: Context) = calendarPermissions().all { granted(ctx, it) }
+
     /** Permission needed to list files Savah saved before (after a reinstall) or that other apps changed. */
     fun mediaReadPermissions(): Array<String> = when {
         Build.VERSION.SDK_INT >= 33 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO)

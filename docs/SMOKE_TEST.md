@@ -86,6 +86,21 @@ Tests find logic mistakes. This list finds the things that only look or feel wro
 
 When a build adds a screen or a permission, add its taps here in the same commit.
 
+## Step 2.4 and 2.5 calendar and Today
+Use a date a few days ahead (replace 2026-12-28). Taps C1 to C8 and D1 to D4.
+- C1: Savah has no calendar permission yet. Developer > Tools > Check a call: `{"tool": "list_events", "args": {}}`, Run. Red message: Calendar permission is off ... Allow calendar. (Skip if you already allowed it.)
+- C2: Menu > Plan > Today, tap **Allow calendar**, allow it. The button and the red note go away.
+- C3: Run `{"tool": "create_event", "args": {"title": "Dentist", "start": "2026-12-28 09:30", "location": "Main street"}}`. Green "Added event #N: Dentist (2026-12-28 09:30 to 10:30)." and "Verified: Event #N is in the phone's calendar."
+- C4: Open the phone's Calendar app, go to that day: Dentist 09:30-10:30 at Main street is there.
+- C5: Run the same call again. Red: "An event named 'Dentist' already starts then". Nothing new in the Calendar app. Add `"allow_duplicate": true` to add it anyway.
+- C6: Run `{"tool": "create_event", "args": {"title": "Call", "start": "2026-12-28 10:00"}}`. Green, ending with "Overlaps: 'Dentist'."
+- C7: Run `{"tool": "create_event", "args": {"title": "Holiday", "start": "2026-12-30", "end": "2026-12-31"}}`. It shows in the Calendar app as an all-day event on both days.
+- C8: Run `{"tool": "create_event", "args": {"title": "Old", "start": "2020-01-01 10:00"}}`. Red, "in the past". Then `{"tool": "list_events", "args": {"date": "2026-12-28"}}` lists Dentist and Call.
+- D1: Menu > Plan > Today shows today with a one-line summary. Use Next until 2026-12-28: Dentist and Call under Schedule, both marked "Overlaps" in red.
+- D2: Add a task due on that date without time (`create_task` with `"due": "2026-12-28"`) and a reminder at 14:00 (`set_reminder`). Today for that day shows the task under Due today and the reminder in the Schedule in time order.
+- D3: Open a day with nothing: "Nothing planned for this day." The page scrolls as a whole; rotate the phone and the day stays.
+- D4: Phone Settings > Apps > Savah > Permissions > Calendar: Deny. Open Today again: tasks and reminders still show, with the Allow calendar button. Allow it again afterwards.
+
 ## Step 2.3 reminders
 - S1: run `set_reminder` 2 minutes ahead; a notification appears.
 - S2: set one 5 minutes ahead and restart the phone; it still appears.

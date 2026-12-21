@@ -243,6 +243,38 @@ def check_the_task_and_note_tools_are_safe_and_wired():
         if word not in docs: return f"docs/TOOLS.md no longer explains '{word}'"
 
 
+def check_the_calendar_tools_are_safe_and_wired():
+    # Step 2.4 and 2.5: create_event, list_events, the Today page.
+    by_name = {n: r for _, n, r in kotlin_tools()}
+    want = {"create_event": "MEDIUM", "list_events": "LOW"}
+    for name, risk in want.items():
+        if name not in by_name: return f"the tool {name} is missing"
+        if by_name[name] != risk: return f"{name} must be {risk} risk ({'it only reads the calendar' if risk == 'LOW' else 'it changes the phone calendar'}); the code says {by_name[name]}"
+    for f in ("CreateEventTool.kt", "ListEventsTool.kt"):
+        if "withContext(Dispatchers.IO)" not in read(TOOLS_DIR + "/" + f): return f"{f} must use the calendar inside withContext(Dispatchers.IO) (the main thread must never wait for the calendar provider)"
+    create = read(TOOLS_DIR + "/CreateEventTool.kt")
+    for word in ("EventRules.parse(", "allow_duplicate", "canWrite()", "override suspend fun verify"):
+        if word not in create: return f"CreateEventTool.kt lost '{word}' (past starts, duplicates, the permission check and the read-back)"
+    android = read("app/src/main/java/savah/assistant/calendar/AndroidCalendarAccess.kt")
+    for word in ("SecurityException", "READ_CALENDAR", "WRITE_CALENDAR", "CalResult.Denied", "CalResult.NoCalendar"):
+        if word not in android: return f"AndroidCalendarAccess.kt lost '{word}': a missing permission or calendar must be a normal answer, not a crash"
+    manifest = read("app/src/main/AndroidManifest.xml")
+    for perm in ("READ_CALENDAR", "WRITE_CALENDAR"):
+        if perm not in manifest: return f"the manifest no longer declares {perm}"
+    if "override val calendar" not in read(TOOLS_DIR + "/DataAccess.kt"): return "AndroidDataAccess must give the tools the real calendar"
+    if "Dest.TODAY" not in read("app/src/main/java/savah/assistant/ui/MainActivity.kt") or "Dest.TODAY" not in read("app/src/main/java/savah/assistant/ui/DrawerContent.kt"):
+        return "the Today page is not wired into MainActivity.kt and the menu (DrawerContent.kt)"
+    if "DayPlanner.build(" not in read("app/src/main/java/savah/assistant/ui/TodayScreen.kt"): return "TodayScreen must draw what DayPlanner.build returns (the rules are unit tested there)"
+    for rel, need in (("calendar/EventRulesTest.kt", 25), ("calendar/DayPlannerTest.kt", 18), ("tools/CalendarToolsTest.kt", 22)):
+        p = ROOT / "app/src/test/java/savah/assistant" / rel
+        if not p.exists(): return f"app/src/test/.../{rel} is missing: the proof for the calendar"
+        n = len(re.findall(r"@Test", p.read_text(encoding="utf-8")))
+        if n < need: return f"{rel} has only {n} tests (expected at least {need}): were some deleted?"
+    docs = read("docs/TOOLS.md")
+    for word in ("Calendar tools", "Overlaps", "all-day", "Allow calendar"):
+        if word not in docs: return f"docs/TOOLS.md no longer explains '{word}'"
+
+
 CHECKS = [
     ("tools: the tool classes are found", check_some_tools_found),
     ("tools: names are valid and unique", check_names_are_valid_and_unique),
@@ -266,6 +298,7 @@ CHECKS = [
     ("history: the action log stays small and private", check_the_action_log_stays_small_and_private),
     ("history: docs/TOOLS.md names every outcome and Replay", check_the_docs_name_every_outcome),
     ("history: the action log tests exist", check_the_action_log_tests_exist),
+    ("calendar: create_event and list_events have the right risk, ask for permission, read back, and Today is wired", check_the_calendar_tools_are_safe_and_wired),
     ("data tools: task and note tools have the right risk, refuse past dates and duplicates, use the database off the main thread", check_the_task_and_note_tools_are_safe_and_wired),
 ]
 
