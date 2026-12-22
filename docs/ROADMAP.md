@@ -12,7 +12,7 @@ Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your ch
 > ## ➡️ NEXT STEP: 5.1 + 6.1 (command rules, brain)
 > Done last: 4.3 + 4.4 ✅
 
-**Current version: 0.0.16-beta.3** 🔲 built, waiting for check (21 quick tools, calculator fixes). 0.0.16-beta.2 ✅ quality gates passed, S57 ✅ S59 ✅ S60 ✅.
+**Current version: 0.0.16-beta.4** 🔲 built, waiting for check (50+ offline tools, command box, routines, Home assistant). 0.0.16-beta.2 ✅ quality gates passed, S57 ✅ S59 ✅ S60 ✅.
 
 0.0.16-beta.1 ✅ quality gates passed (owner). Phone reported good; taps not reported one by one stay 🔲. 
 

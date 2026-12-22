@@ -11,6 +11,7 @@ This file is the memory of the project. A new chat does not remember earlier cha
 
 ## Where we are
 - **0.0.16-beta.3: 21 quick tools and calculator fixes built, waiting for check; not compiled.** The owner wants more upgrades before Steps 5.1 + 6.1.
+- **0.0.16-beta.4: 50+ offline tools, quick_command, action commands with confirm, routines (saved as notes), Home assistant panel, searchable Toolbox, search/history/unit/date/flow fixes. Waiting for check; NOT compiled.** Awaiting owner feedback. Do not start 5.1 + 6.1 until the owner says the upgrade is finished.
 - **➡️ NEXT: Steps 5.1 + 6.1.** 0.0.16-beta.2 ✅ gates passed and S60 ✅; 4.3 + 4.4 done. This replaces older "waiting" and "Next" notes below. Open: taps S41 to S54, S58, S61, N1 to N10; OCR accuracy; detekt, ktlint.
 - **0.0.16-beta.2: 4.4 completed (theme and notification scenarios with cleanup), waiting for check S60; not compiled. S57 ✅ S59 ✅ (owner).** Replaces older notes saying 4.4 is partly done. Open: OCR accuracy recording.
 - **0.0.16-beta.1 ✅ quality gates passed (owner).** This replaces the "waiting" and "nothing compiled" notes below about this build. The owner said the phone is good; S57 to S61 were not reported one by one and stay open. 4.3 ✅, 4.4 ⚠️ (toggle-setting and notification scenarios, OCR accuracy recording). **Next: finish 4.4.**

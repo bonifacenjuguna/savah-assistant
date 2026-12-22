@@ -7,8 +7,8 @@ import kotlinx.coroutines.withContext
 object ConvertUnitsTool : Tool {
     override val spec = ToolSpec(
         name = "convert_units",
-        description = "Converts between common units.",
-        args = listOf(ArgSpec("value", ArgType.STRING, "The number", maxLength = 30), ArgSpec("from", ArgType.STRING, "Unit", allowed = listOf("km", "mi", "m", "ft", "kg", "lb", "c", "f", "l", "gal")), ArgSpec("to", ArgType.STRING, "Unit", allowed = listOf("km", "mi", "m", "ft", "kg", "lb", "c", "f", "l", "gal"))),
+        description = "Converts length, weight, volume (US), speed and temperature units.",
+        args = listOf(ArgSpec("value", ArgType.STRING, "The number", maxLength = 30), ArgSpec("from", ArgType.STRING, "Unit", allowed = listOf("km", "mi", "m", "ft", "kg", "lb", "c", "f", "l", "gal", "mm", "cm", "in", "yd", "g", "oz", "ml", "cup", "tbsp", "tsp", "kmh", "mph")), ArgSpec("to", ArgType.STRING, "Unit", allowed = listOf("km", "mi", "m", "ft", "kg", "lb", "c", "f", "l", "gal", "mm", "cm", "in", "yd", "g", "oz", "ml", "cup", "tbsp", "tsp", "kmh", "mph"))),
         risk = RiskLevel.LOW,
         expect = "The converted number."
     )

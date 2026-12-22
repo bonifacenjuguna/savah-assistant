@@ -18,7 +18,13 @@ object ScreenMatch {
         val whole = Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(s) + "(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
         val word = nodes.indexOfFirst { it.visible && words(it).any { w -> whole.containsMatchIn(w) } }
         if (word >= 0) return word
-        return nodes.indexOfFirst { it.visible && words(it).any { w -> w.contains(s, true) } }
+        val part = nodes.indexOfFirst { it.visible && words(it).any { w -> w.contains(s, true) } }
+        if (part >= 0) return part
+        // last resort: ignore spaces and punctuation ("Wifi" finds "Wi-Fi"), only when exactly one element fits
+        fun plain(t: String) = t.lowercase().filter { it.isLetterOrDigit() }
+        val wanted = plain(s)
+        if (wanted.isEmpty()) return -1
+        return nodes.indices.singleOrNull { i -> nodes[i].visible && words(nodes[i]).any { w -> plain(w) == wanted } } ?: -1
     }
 
     fun has(nodes: List<UiNode>, text: String): Boolean =

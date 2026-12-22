@@ -17,7 +17,7 @@ object AgeTool : Tool {
     override suspend fun execute(args: Map<String, Any?>): ToolResult = withContext(Dispatchers.IO) {
         try {
             val a = args
-            val b = LocalDate.parse((a["birth_date"] as String).trim())
+            val b = Dates.read((a["birth_date"] as String).trim())
             require(!b.isAfter(LocalDate.now())) { "That date is in the future" }
             ToolResult.Success("${Period.between(b, LocalDate.now()).years} years old")
         } catch (e: Exception) {

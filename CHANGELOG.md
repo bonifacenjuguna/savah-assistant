@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.0.16-beta.4 (built, waiting for check)
+
+### App
+- 30 more offline tools: money, shapes, travel, dates and text.
+- Home has an assistant panel: today at a glance, the command box, quick asks and routines.
+- Routines: "save routine bed: torch off then alarm 7", then run it with one tap. Saved as notes.
+- The command box can add tasks, notes, reminders, timers and alarms, open apps and maps, and chain with "then". It asks before doing.
+- Toolbox opens with a plain-English command box (quick_command).
+- Flows: "#{name}" passes an earlier answer into a number field.
+- Date tools accept today, tomorrow and yesterday.
+- calculate understands sqrt(), abs(), round() and pi.
+- convert_units adds mm, cm, inch, yard, gram, ounce, ml, cup, spoons and speed.
+- History has a filter box; the Home shortcut describes the new Toolbox.
+- search_everything matches words in any order, ignores accents and puts title matches first.
+- Screen tools find labels that differ only by spaces or punctuation.
+- Toolbox lists every low-risk tool, with a search box and fields built from each tool.
+
+### Fixes
+- Crash on opening: triangle_side had one-letter argument names, which the tool rules reject.
+- Crash on opening: number_stats was registered twice.
+- Toolbox text boxes take several lines and up to 2000 characters.
+- find_replace can remove text (empty replacement).
+
 ## 0.0.16-beta.3 (built, waiting for check)
 
 ### App

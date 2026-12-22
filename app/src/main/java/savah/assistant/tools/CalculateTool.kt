@@ -7,7 +7,7 @@ import kotlinx.coroutines.withContext
 object CalculateTool : Tool {
     override val spec = ToolSpec(
         name = "calculate",
-        description = "Works out a sum with + - * / % ^ and brackets.",
+        description = "Works out a sum with + - * / % ^ brackets, sqrt(), abs(), round() and pi.",
         args = listOf(ArgSpec("sum", ArgType.STRING, "For example (12+3)*4/5", maxLength = 200)),
         risk = RiskLevel.LOW,
         expect = "The result is the number."

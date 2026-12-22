@@ -15,7 +15,7 @@ object DaysBetweenTool : Tool {
 
     override suspend fun execute(args: Map<String, Any?>): ToolResult = withContext(Dispatchers.IO) {
         try {
-            ToolResult.Success("${java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.parse(args["from"] as String), java.time.LocalDate.parse(args["to"] as String))} day(s)")
+            ToolResult.Success("${java.time.temporal.ChronoUnit.DAYS.between(Dates.read(args["from"] as String), Dates.read(args["to"] as String))} day(s)")
         } catch (e: Exception) {
             ToolResult.Failure("Could not do it: ${e.message ?: e.javaClass.simpleName}")
         }

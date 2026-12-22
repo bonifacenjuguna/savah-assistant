@@ -84,6 +84,12 @@ Tests find logic mistakes. This list finds the things that only look or feel wro
 | 77 | Developer > History. Tap Replay on the first `create_task` entry (the one that worked) | Red `Replay of #N: DIFFERENT`, `Result: was ok, now failed` (the task is already open now). Replay a `search_notes` entry: green `SAME` |
 | 78 | Close Savah completely, open Menu > Plan > Tasks and Notes. Rotate the phone | Everything you added is still there, in the same order. The lists scroll in their own box |
 | 79 | Toolbox > Roman numeral, type 2026, run | `MMXXVI` | |
+| 80 | Toolbox > type time in Search tools, tap Get time | The date and time | |
+| 81 | Flow with two Run tool steps: calculate 6*7 into a, then roman_numeral with #{a} | `XLII` | |
+| 82 | Toolbox > Type what you want: 20% off 500 | `400` | |
+| 83 | Toolbox box: torch on then timer 5 minutes, tap Work it out, then Do it | Torch turns on and a timer starts | |
+| 84 | Toolbox box: save routine bed: torch off then alarm 7, Do it; tap Routine: bed | The plan shows torch off and an alarm | |
+| 85 | Home: tap What next, then type torch on, Go, Do it | An answer, then the torch turns on | |
 
 When a build adds a screen or a permission, add its taps here in the same commit.
 

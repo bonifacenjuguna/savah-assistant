@@ -139,6 +139,12 @@ fun DevHistoryPanel(modifier: Modifier = Modifier) {
             }
         }
 
+        var filter by rememberSaveable { mutableStateOf("") }
+        val shown = entries.filter { it.callJson.contains(filter.trim(), ignoreCase = true) }
+        if (entries.isNotEmpty()) androidx.compose.material3.OutlinedTextField(
+            filter, { filter = it }, Modifier.fillMaxWidth().padding(bottom = 8.dp), label = { Text("Filter by tool or text") }, singleLine = true
+        )
+
         // The list takes the height that is left and scrolls inside its own box.
         Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer)) {
             if (entries.isEmpty()) {
@@ -148,7 +154,7 @@ fun DevHistoryPanel(modifier: Modifier = Modifier) {
                 )
             } else {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(entries) { e ->
+                    items(shown) { e ->
                         HistoryEntry(
                             e, mode, expanded = expandedId == e.id, busy = busy,
                             onToggle = { expandedId = if (expandedId == e.id) null else e.id },

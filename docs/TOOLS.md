@@ -243,7 +243,6 @@ Moving the action log into the database (Step 2.1). The Brain that proposes call
 - `percent_change`: Percent rise or fall between two numbers.
 - `compound_interest`: Value of savings with monthly compounding.
 - `savings_goal`: Months needed to reach a savings goal.
-- `number_stats`: Count, total, mean, median, range and spread of numbers.
 - `prime_factors`: Prime factors of a whole number.
 - `number_base`: Shows a whole number in binary, octal and hex.
 - `roman_numeral`: Writes 1 to 3999 as a Roman numeral.
@@ -260,3 +259,38 @@ Moving the action log into the database (Step 2.1). The Brain that proposes call
 - `password_strength`: Rates a made-up example password. Do not enter real ones.
 - `weekday_of`: Which day of the week a date is.
 - `workdays_between`: Monday to Friday days from start to end, both counted.
+
+In a Run tool step, "#{name}" turns the saved answer into a number (the first number in it).
+
+- `quick_command`: runs a low-risk tool from a plain sentence (offline rules).
+
+- `tax_add`: Price with tax added.
+- `tax_remove`: Price before tax was added.
+- `tip_amount`: Tip and total for a bill.
+- `profit_margin`: Profit and margin from cost and price.
+- `unit_price`: Price for each unit.
+- `simple_interest`: Simple interest over some years.
+- `hourly_to_salary`: Yearly pay from an hourly rate (52 weeks).
+- `rectangle`: Area and edge of a rectangle.
+- `circle`: Area and circumference of a circle.
+- `triangle_side`: Longest side of a right triangle.
+- `speed`: Speed from distance and time.
+- `travel_time`: Time a trip takes at a speed.
+- `download_time`: Time to download a file.
+- `electricity_cost`: Cost of running a device.
+- `days_until`: Days from today to a date.
+- `leap_year`: Whether a year is a leap year.
+- `week_number`: ISO week number of a date.
+- `month_end`: Last day of the month of a date.
+- `reverse_text`: Writes text backwards.
+- `title_case`: Capitalises Each Word.
+- `slugify`: Makes a web-friendly name.
+- `initials`: First letter of each word.
+- `word_frequency`: The most used words.
+- `number_lines`: Numbers each line.
+- `remove_blank_lines`: Drops empty lines.
+- `extract_phones`: Pulls phone numbers out of a text.
+- `extract_numbers`: Pulls numbers out of a text.
+- `palindrome`: Whether text reads the same backwards.
+- `dice_roll`: Rolls a die with any number of sides.
+- `coin_flip`: Heads or tails.

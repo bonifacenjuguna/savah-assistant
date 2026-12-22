@@ -12,6 +12,13 @@ object ToolStep {
 
     fun json(target: String): String = if (variable(target) == null) target.trim() else target.substringAfter('=').trim()
 
+    /** "#{name}" asks for a number: the first one in the filled text ("12 workdays" gives 12). Anything else stays text. */
+    fun value(template: String, filled: String): Any {
+        if (!template.startsWith("#{") || !template.endsWith("}") || template == filled) return filled
+        val found = Regex("-?\\d+(\\.\\d+)?").find(filled.drop(1).replace(Regex("(?<=\\d),(?=\\d{3})"), ""))?.value ?: return filled
+        return found.toLongOrNull() ?: found.toDouble()
+    }
+
     /** Why this step cannot work, or null. */
     fun problem(target: String): String? {
         val name = variable(target)

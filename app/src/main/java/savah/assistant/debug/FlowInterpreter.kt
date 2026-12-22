@@ -449,7 +449,7 @@ class FlowInterpreter(
                 val (call, error) = savah.assistant.tools.ToolCallParser.parse(savah.assistant.tools.ToolStep.json(s.target))
                 if (call == null) throw FlowStop("Run tool: $error", false, FailureKind.CONFIG)
                 // placeholders are filled in value by value, so a quote inside a variable cannot break the call
-                val filled = call.copy(args = call.args.mapValues { (_, v) -> if (v is String) x(w, v) else v })
+                val filled = call.copy(args = call.args.mapValues { (_, v) -> if (v is String) savah.assistant.tools.ToolStep.value(v, x(w, v)) else v })
                 val (ok, answer) = if (forced != null) forced to "" else device.runTool(filled)
                 // the answer can hold words from the screen or notes, so it is treated as private
                 ok && (name == null || put(name, answer, VarOrigin.SCREEN, tainted = true))

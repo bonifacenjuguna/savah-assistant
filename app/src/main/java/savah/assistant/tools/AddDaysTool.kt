@@ -16,7 +16,7 @@ object AddDaysTool : Tool {
     override suspend fun execute(args: Map<String, Any?>): ToolResult = withContext(Dispatchers.IO) {
         try {
             val a = args
-            val d = LocalDate.parse((a["date"] as String).trim()).plusDays((a["days"] as Number).toLong())
+            val d = Dates.read((a["date"] as String).trim()).plusDays((a["days"] as Number).toLong())
             ToolResult.Success("$d is a ${d.dayOfWeek.name.lowercase()}")
         } catch (e: Exception) {
             ToolResult.Failure(e.message ?: "Could not read the input.")

@@ -36,8 +36,8 @@ android {
         applicationId = "savah.assistant"
         minSdk = 26
         targetSdk = 34
-        versionCode = 25
-        versionName = "0.0.16-beta.3"
+        versionCode = 27
+        versionName = "0.0.16-beta.4"
     }
 
     signingConfigs {

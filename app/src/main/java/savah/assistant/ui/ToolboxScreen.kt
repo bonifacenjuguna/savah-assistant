@@ -21,10 +21,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import savah.assistant.tools.*
 
-private data class Field(val key: String, val label: String, val number: Boolean = true)
+private data class Field(val key: String, val label: String, val number: Boolean = true, val bool: Boolean = false)
 private data class Card(val title: String, val tool: String, val fields: List<Field> = emptyList())
 
 private val CARDS = listOf(
+    "Just ask" to listOf(Card("Type what you want", "quick_command", listOf(Field("text", "e.g. 20% off 500", false)))),
     "Right now" to listOf(Card("What should I do next?", "suggest_next_task"), Card("Daily briefing", "daily_briefing"), Card("Next reminder", "next_reminder"), Card("Overdue tasks", "overdue_tasks")),
     "Focus" to listOf(Card("Plan my focus time", "focus_plan", listOf(Field("minutes", "Minutes you have")))),
     "Money" to listOf(
@@ -38,7 +39,6 @@ private val CARDS = listOf(
         Card("Percent change", "percent_change", listOf(Field("from", "From"), Field("to", "To"))),
         Card("Compound interest", "compound_interest", listOf(Field("amount", "Amount"), Field("yearly_rate", "Yearly rate"), Field("months", "Months"))),
         Card("Savings goal", "savings_goal", listOf(Field("goal", "Goal"), Field("monthly", "Monthly"))),
-        Card("Number stats", "number_stats", listOf(Field("numbers", "Numbers", false))),
         Card("Prime factors", "prime_factors", listOf(Field("number", "Number"))),
         Card("Number base", "number_base", listOf(Field("number", "Number"))),
         Card("Roman numeral", "roman_numeral", listOf(Field("number", "Number")))
@@ -74,14 +74,61 @@ fun ToolboxScreen(onBack: () -> Unit) {
     val registry = remember { Tools.get(ctx) }
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
-    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    var open by rememberSaveable { mutableStateOf<String?>("quick_command") }
     var answer by rememberSaveable { mutableStateOf("") }
     var values by remember { mutableStateOf(mapOf<String, String>()) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val groups = remember {
+        val shown = CARDS.flatMap { it.second }.map { it.tool }.toSet()
+        CARDS + ("All other safe tools" to registry.specs().filter { it.risk == RiskLevel.LOW && it.name !in shown }.sortedBy { it.name }.map { spec ->
+            Card(spec.name.replace('_', ' ').replaceFirstChar { it.uppercase() }, spec.name, spec.args.map { a ->
+                val label = a.description + (a.allowed?.let { " (${it.joinToString(", ")})" } ?: "") + (if (a.required) "" else " - optional")
+                Field(a.name, label, a.type == ArgType.INTEGER || a.type == ArgType.NUMBER, a.type == ArgType.BOOLEAN)
+            })
+        })
+    }
+
+    var pending by remember { mutableStateOf(emptyList<ToolCall>()) }
+
+    var routines by remember { mutableStateOf(emptyMap<String, String>()) }
+    var saved by remember { mutableStateOf(0) }
+    LaunchedEffect(saved) {
+        routines = withContext(Dispatchers.IO) {
+            runCatching {
+                AndroidDataAccess(ctx.applicationContext).notes.list().filter { it.title.startsWith(ActionCommands.PREFIX) }.sortedBy { it.id }
+                    .associate { it.title.removePrefix(ActionCommands.PREFIX).lowercase() to it.body }
+            }.getOrDefault(emptyMap())
+        }
+    }
+
+    fun preview(calls: List<ToolCall>) {
+        pending = calls
+        answer = "Check this, then tap Do it:\n" + calls.joinToString("\n") { c -> c.tool.replace('_', ' ') + ": " + c.args.values.joinToString(", ") }
+    }
+
+    fun doPending() {
+        val calls = pending
+        pending = emptyList()
+        answer = "Working..."
+        scope.launch {
+            answer = withContext(Dispatchers.Default) { calls.map { ToolRunner.run(registry, it, recorder = ActionLogs.get(ctx)).text() }.joinToString("\n") }
+                .replace(Regex(" \\(\\d+ ms\\)"), "")
+            saved++
+        }
+    }
 
     fun run(card: Card) {
+        pending = emptyList()
+        if (card.tool == "quick_command") {
+            val plan = ActionCommands.plan(values[card.tool + "text"].orEmpty(), routines = routines)
+            if (plan != null) {
+                preview(plan)
+                return
+            }
+        }
         val args = card.fields.mapNotNull { f ->
             val text = values[card.tool + f.key]?.trim().orEmpty()
-            val value: Any = if (f.key == "date" || !(f.number || f.key == "days")) text
+            val value: Any = if (f.bool) (text.lowercase().toBooleanStrictOrNull() ?: text) else if (f.key == "date" || !(f.number || f.key == "days")) text
                 else text.toLongOrNull() ?: text.replace(',', '.').toDoubleOrNull() ?: text
             if (text.isEmpty()) null else f.key to value
         }.toMap()
@@ -95,7 +142,10 @@ fun ToolboxScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         AvTopBar("Toolbox", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            CARDS.forEach { (head, cards) ->
+            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("Search tools") }, singleLine = true)
+            groups.forEach { (head, all) ->
+                val cards = all.filter { it.title.contains(query.trim(), true) || it.tool.contains(query.trim(), true) }
+                if (cards.isEmpty()) return@forEach
                 SectionHeader(head, Modifier.padding(top = 12.dp, bottom = 4.dp))
                 Group {
                     cards.forEach { card ->
@@ -107,12 +157,16 @@ fun ToolboxScreen(onBack: () -> Unit) {
                         if (open == card.tool) Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                             card.fields.forEach { f ->
                                 OutlinedTextField(
-                                    values[card.tool + f.key].orEmpty(), { values = values + (card.tool + f.key to it.take(200)) },
-                                    Modifier.fillMaxWidth(), label = { Text(f.label) }, singleLine = true,
+                                    values[card.tool + f.key].orEmpty(), { values = values + (card.tool + f.key to it.take(2000)); pending = emptyList() },
+                                    Modifier.fillMaxWidth(), label = { Text(f.label) }, singleLine = f.number, maxLines = 6,
                                     keyboardOptions = KeyboardOptions(keyboardType = if (f.number) KeyboardType.Decimal else KeyboardType.Text)
                                 )
                             }
                             if (card.fields.isNotEmpty()) PrimaryButton("Work it out", Modifier.fillMaxWidth().padding(top = 8.dp)) { run(card) }
+                            if (card.tool == "quick_command") routines.forEach { (name, body) ->
+                                TextButton(onClick = { ActionCommands.steps(body)?.let { preview(it) } }) { Text("Routine: $name") }
+                            }
+                            if (card.tool == "quick_command" && pending.isNotEmpty()) PrimaryButton("Do it", Modifier.fillMaxWidth().padding(top = 8.dp)) { doPending() }
                             if (answer.isNotEmpty()) {
                                 Text(answer, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)
                                 TextButton(onClick = { clipboard.setText(AnnotatedString(answer)) }) { Text("Copy") }
