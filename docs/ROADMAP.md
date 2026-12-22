@@ -9,7 +9,7 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-**Current version: 0.0.15-beta.3** 🔲 tap fix built, waiting for your check (S55). 0.0.15-beta.2 ✅ quality gates passed; phone taps S48 to S54 still to do. 4.1 + 4.2 ✅ quality gates passed; phone taps S41 to S49 🔲 still to do. 0.0.14-beta.1 taps N1 to N10 still to do. Open: detekt and ktlint. Next: **Steps 4.3 + 4.4**.
+**Current version: 0.0.15-beta.4** 🔲 Tools page tidy-up built, waiting for your check (S56). 0.0.15-beta.3 tap fix ✅ confirmed on the phone (S55). 0.0.15-beta.2 ✅ quality gates passed; phone taps S48 to S54 still to do. 4.1 + 4.2 ✅ quality gates passed; phone taps S41 to S49 🔲 still to do. 0.0.14-beta.1 taps N1 to N10 still to do. Open: detekt and ktlint. Next: **Steps 4.3 + 4.4**.
 
 ### Integration phase (added 2026-12-22, before 4.1)
 

@@ -6,6 +6,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -51,6 +52,8 @@ fun ToolsScreen(onBack: () -> Unit) {
 
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     var callText by rememberSaveable { mutableStateOf(EXAMPLE_CALL) }
+    var showTools by rememberSaveable { mutableStateOf(false) }
+    var filter by rememberSaveable { mutableStateOf("") }
     var verdict by ToolRuns.verdict
     var verdictOk by ToolRuns.verdictOk
     val approval = rememberApprovalState()
@@ -92,37 +95,6 @@ fun ToolsScreen(onBack: () -> Unit) {
                 modifier = Modifier.padding(top = 8.dp)
             )
 
-            SectionHeader("Open an app (open_app)")
-            OutlinedTextField(
-                appName, { appName = it.take(100) }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text("App name or package") }, placeholder = { Text("Chrome") }
-            )
-            Spacer(Modifier.height(8.dp))
-            PrimaryButton("Run open_app", Modifier.fillMaxWidth(), Icons.Outlined.PlayArrow, enabled = appName.isNotBlank() && !busy) {
-                run(ToolCall("open_app", mapOf("name" to appName)), true)
-            }
-            runText?.let {
-                Spacer(Modifier.height(12.dp))
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = if (runOk) Semantic.ok(mode) else Semantic.danger(mode))
-            }
-
-            SectionHeader("Registered tools")
-            Group {
-                specs.forEachIndexed { i, spec ->
-                    if (i > 0) RowDivider()
-                    ListRow(
-                        spec.name, spec.description, null,
-                        trailing = { StatusChip(spec.risk.label, riskColor(spec.risk, mode)) },
-                        onClick = { open = if (open == spec.name) null else spec.name }
-                    )
-                    if (open == spec.name) SchemaBlock(spec)
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            SecondaryButton("Copy all schemas", Modifier.fillMaxWidth(), Icons.Outlined.ContentCopy) {
-                copyToClipboard(ctx, "Savah tool schemas", pretty(ToolSchema.allToJson(specs)), "Schemas copied")
-            }
-
             SectionHeader("Check a call")
             Text(
                 "Paste a call as JSON. Check only validates it. Run also runs it. A high-risk tool first asks you to confirm in a box; Cancel runs nothing.",
@@ -156,6 +128,58 @@ fun ToolsScreen(onBack: () -> Unit) {
                     color = if (verdictOk) Semantic.ok(mode) else Semantic.danger(mode)
                 )
             }
+
+            SectionHeader("Open an app (open_app)")
+            OutlinedTextField(
+                appName, { appName = it.take(100) }, Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text("App name or package") }, placeholder = { Text("Chrome") }
+            )
+            Spacer(Modifier.height(8.dp))
+            PrimaryButton("Run open_app", Modifier.fillMaxWidth(), Icons.Outlined.PlayArrow, enabled = appName.isNotBlank() && !busy) {
+                run(ToolCall("open_app", mapOf("name" to appName)), true)
+            }
+            runText?.let {
+                Spacer(Modifier.height(12.dp))
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = if (runOk) Semantic.ok(mode) else Semantic.danger(mode))
+            }
+
+            // The long list stays closed until asked for, and then scrolls inside its own box.
+            SectionHeader("Registered tools")
+            Group {
+                ListRow(
+                    if (showTools) "Hide the tools" else "Show all ${specs.size} tools", "Search, read a schema or copy it", Icons.Outlined.Build,
+                    trailing = { Icon(if (showTools) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null) },
+                    onClick = { showTools = !showTools }
+                )
+            }
+            if (showTools) {
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    filter, { filter = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true,
+                    placeholder = { Text("Search tools") }, leadingIcon = { Icon(Icons.Outlined.Search, null) }
+                )
+                Spacer(Modifier.height(8.dp))
+                val found = specs.filter { it.name.contains(filter.trim(), true) || it.description.contains(filter.trim(), true) }
+                if (found.isEmpty()) EmptyState(Icons.Outlined.Search, "No tool found", "Try another word.")
+                else Group {
+                    Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                        found.forEachIndexed { i, spec ->
+                            if (i > 0) RowDivider()
+                            ListRow(
+                                spec.name, spec.description, null,
+                                trailing = { StatusChip(spec.risk.label, riskColor(spec.risk, mode)) },
+                                onClick = { open = if (open == spec.name) null else spec.name }
+                            )
+                            if (open == spec.name) SchemaBlock(spec)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                SecondaryButton("Copy all schemas", Modifier.fillMaxWidth(), Icons.Outlined.ContentCopy) {
+                    copyToClipboard(ctx, "Savah tool schemas", pretty(ToolSchema.allToJson(specs)), "Schemas copied")
+                }
+            }
+
             Spacer(Modifier.height(24.dp))
         }
     }

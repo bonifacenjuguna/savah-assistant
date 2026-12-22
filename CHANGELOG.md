@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.15-beta.4
+
+Version code 22. Built, waiting for the owner's check.
+
+App
+- Tools: Check a call is at the top. The tool list is closed until you open it, has a search box and scrolls inside its own box.
+
+Docs and tests
+- Smoke tap S55 confirmed by the owner (tap on the theme names). New screen check, smoke tap S56.
+
 ## 0.0.15-beta.3
 
 Version code 21. Built, waiting for the owner's check.

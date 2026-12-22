@@ -15,5 +15,7 @@ ui = ROOT / "app/src/main/java/savah/assistant/ui"
 if "rememberSaveable(saver = listSaver" not in (ui / "MainActivity.kt").read_text(encoding="utf-8"): bad.append("the open page must survive a rebuilt screen")
 if "ToolRuns.scope" not in (ui / "ToolsScreen.kt").read_text(encoding="utf-8"): bad.append("tool runs must outlive the Tools screen")
 if "columnGap(" not in svc or "dispatchGesture(" not in svc: bad.append("words that are not pressable must still be tappable")
+scr = (ui / "ToolsScreen.kt").read_text(encoding="utf-8")
+if not 0 < scr.find('SectionHeader("Check a call")') < scr.find('SectionHeader("Registered tools")'): bad.append("Check a call must stay above the long tool list")
 print("FAIL screen: " + "; ".join(bad) if bad else "PASS screen: actions are verified, risky taps ask, passwords are refused")
 sys.exit(1 if bad else 0)
