@@ -29,6 +29,8 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | `set_reminder` | medium | Shows a notification at `at` (`2026-12-31 18:30`) (Step 2.3). |
 | `create_event` | medium | Adds an event to the phone's calendar (Step 2.4). `start` `2026-12-31` is all-day, `2026-12-31 18:30` is timed. Refuses a past start, an end before the start and the same event twice (unless `allow_duplicate`). |
 | `list_events` | low | Lists calendar events from a date (default today) for 1 to 14 days. Changes nothing (Step 2.4). |
+| `notification_center` | low | Counts notifications. |
+| `clear_notifications` | medium | Clears low-priority notifications. |
 | `clear_shown_reminders` | medium | Removes reminders already shown. |
 | `split_bill` | low | Splits a bill between people, with an optional tip. |
 | `discount_price` | low | Price after a percentage discount. |
@@ -262,7 +264,9 @@ Moving the action log into the database (Step 2.1). The Brain that proposes call
 
 In a Run tool step, "#{name}" turns the saved answer into a number (the first number in it).
 
-- `quick_command`: runs a low-risk tool from a plain sentence (offline rules).
+- `notification_center`: counts notifications. `clear_notifications` (medium): clears low-priority ones.
+- `brain_plan`: previews the calls for a sentence (brain: rule or fake). Runs nothing.
+- `quick_command` (medium): runs low and medium tools from a plain sentence (offline rules).
 
 - `tax_add`: Price with tax added.
 - `tax_remove`: Price before tax was added.

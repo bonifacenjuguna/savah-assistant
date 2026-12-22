@@ -101,6 +101,20 @@ class SavahNotificationListener : NotificationListenerService() {
 
         fun isConnected() = instance != null
 
+        /** Live notifications for the bell, or null without access. */
+        fun inbox(): List<Inbox.Item>? {
+            val s = instance ?: return null
+            return runCatching {
+                s.activeNotifications.filter { it.packageName != s.packageName && it.notification.flags and android.app.Notification.FLAG_GROUP_SUMMARY == 0 }.map { n ->
+                    val x = n.notification.extras
+                    val app = runCatching { s.packageManager.getApplicationLabel(s.packageManager.getApplicationInfo(n.packageName, 0)).toString() }.getOrDefault(n.packageName)
+                    Inbox.Item(n.key, app, x.getCharSequence("android.title")?.toString().orEmpty(), x.getCharSequence("android.text")?.toString().orEmpty(), n.postTime, n.isClearable, n.notification.category == android.app.Notification.CATEGORY_MESSAGE)
+                }
+            }.getOrNull()
+        }
+        fun snooze(key: String, ms: Long) { runCatching { instance?.snoozeNotification(key, ms) } }
+        fun open(key: String) { runCatching { instance?.activeNotifications?.firstOrNull { it.key == key }?.notification?.contentIntent?.send() } }
+
         /** Asks Android to dismiss one notification. Android decides; the result is not confirmed back. */
         fun dismiss(key: String): Boolean {
             val s = instance ?: return false

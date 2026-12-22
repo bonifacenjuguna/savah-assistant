@@ -35,7 +35,7 @@ class CreateTaskTool(private val data: DataAccess) : Tool {
         var dueAt: Long? = null
         val dueText = args["due"] as? String
         if (dueText != null) {
-            when (val d = DueDate.parse(dueText, data.nowMs(), data.zone)) {
+            when (val d = DueDate.parse(savah.assistant.brain.WhenParser.loose(dueText, data.nowMs(), data.zone), data.nowMs(), data.zone)) {
                 is DueDate.Parsed.Bad -> return@withContext ToolResult.Failure(d.reason)
                 is DueDate.Parsed.At -> dueAt = d.ms
                 is DueDate.Parsed.None -> dueAt = null

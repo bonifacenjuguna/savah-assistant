@@ -19,7 +19,7 @@ object TextTransformTool : Tool {
             ToolResult.Success(when (args["how"] as String) {
                 "upper" -> t.uppercase()
                 "lower" -> t.lowercase()
-                "title" -> t.split(" ").joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
+                "title" -> t.split(" ").joinToString(" ") { w -> w.lowercase().replaceFirstChar { it.uppercase() } }
                 "reverse" -> t.reversed()
                 "trim" -> t.trim()
                 else -> t.split(Regex("\\s+")).count { it.isNotEmpty() }.toString()

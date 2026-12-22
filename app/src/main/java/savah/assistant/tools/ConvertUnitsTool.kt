@@ -15,7 +15,7 @@ object ConvertUnitsTool : Tool {
 
     override suspend fun execute(args: Map<String, Any?>): ToolResult = withContext(Dispatchers.IO) {
         try {
-            val value = (args["value"] as String).toDouble()
+            val value = (args["value"] as String).replace(",", "").trim().toDouble()
             ToolResult.Success("${Sums.show(Sums.convert(value, args["from"] as String, args["to"] as String))} ${args["to"] as String}")
         } catch (e: Exception) {
             ToolResult.Failure("Could not do it: ${e.message ?: e.javaClass.simpleName}")

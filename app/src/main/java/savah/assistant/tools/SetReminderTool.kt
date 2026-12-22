@@ -21,7 +21,7 @@ class SetReminderTool(private val data: DataAccess) : Tool {
     override suspend fun execute(args: Map<String, Any?>): ToolResult = withContext(Dispatchers.IO) {
         val title = (args["title"] as? String).orEmpty().trim()
         val now = data.nowMs()
-        val at = DueDate.parse((args["at"] as? String).orEmpty(), now, data.zone)
+        val at = DueDate.parse(savah.assistant.brain.WhenParser.loose((args["at"] as? String).orEmpty(), now, data.zone), now, data.zone)
         when {
             title.isEmpty() -> ToolResult.Failure("The title is empty.")
             at !is DueDate.Parsed.At || at.dateOnly ->

@@ -31,13 +31,22 @@ class AndroidPhoneControl(private val context: Context) : PhoneControl {
     override fun battery(): String {
         val b = context.getSystemService(BatteryManager::class.java)
         val level = b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        return "Battery $level%" + if (b.isCharging) ", charging." else ", not charging."
+        // isCharging stays false on slow chargers and just after plugging in, so also ask what is plugged in.
+        val now = context.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+        val plugged = (now?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
+        val full = now?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) == BatteryManager.BATTERY_STATUS_FULL
+        return "Battery $level%" + when {
+            full && plugged -> ", full and plugged in."
+            b.isCharging -> ", charging."
+            plugged -> ", plugged in (charging slowly or paused)."
+            else -> ", not charging."
+        }
     }
 
     override fun storage(): String {
         val s = StatFs(Environment.getDataDirectory().path)
         val gb = 1_000_000_000L
-        return "${s.availableBytes / gb} GB free of ${s.totalBytes / gb} GB."
+        return String.format(java.util.Locale.ROOT, "%.1f GB free of %.1f GB.", s.availableBytes.toDouble() / gb, s.totalBytes.toDouble() / gb)
     }
 
     override fun network(): String {

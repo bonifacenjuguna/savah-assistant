@@ -1,5 +1,8 @@
 # Savah Roadmap: Build Visible, Catch Errors Early
 
+> ## Built, waiting for check: 5.1 + 6.1 (0.0.17-beta.1). Left: brain dropdown in the console.
+
+
 > Rule of this roadmap: **every step ends with something you can see or run**, and **every step has a check that catches errors before the next step begins**.
 > Durations are rough estimates for a solo developer. Adjust freely; the order matters more than the dates.
 
@@ -12,7 +15,7 @@ Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your ch
 > ## ➡️ NEXT STEP: 5.1 + 6.1 (command rules, brain)
 > Done last: 4.3 + 4.4 ✅
 
-**Current version: 0.0.16-beta.4** 🔲 built, waiting for check (50+ offline tools, command box, routines, Home assistant). 0.0.16-beta.2 ✅ quality gates passed, S57 ✅ S59 ✅ S60 ✅.
+**Current version: 0.0.16-beta.4** ✅ quality gates passed (owner), app opens and reported good (50+ offline tools, command box, routines, Home assistant). Phone taps 79 to 85 not reported one by one stay 🔲. **Next: Steps 5.1 + 6.1.** 0.0.16-beta.2 ✅ quality gates passed, S57 ✅ S59 ✅ S60 ✅.
 
 0.0.16-beta.1 ✅ quality gates passed (owner). Phone reported good; taps not reported one by one stay 🔲. 
 
@@ -68,7 +71,7 @@ The remaining steps are built in this order. This replaces the one-step-per-day 
 | 3 | 3.3 Shizuku | ✅ Done in 0.0.12-beta.1 |
 | 4 | 4.1 + 4.2 Screen tools, verify | ✅ Done in 0.0.15-beta.1 (phone taps still to do) |
 | 5 | 4.3 + 4.4 Vision, scenarios | ✅ done (S57 ✅ S60 ✅). OCR accuracy not recorded yet |
-| 6 | 5.1 + 6.1 Command rules, brain | ⏳ **➡️ NEXT** |
+| 6 | 5.1 + 6.1 Command rules, brain | 🔲 built, waiting for check |
 | 7 | 5.2 Speech-to-text | ⏳ |
 | 8 | 5.3 + 5.4 Voice in and out | ⏳ |
 | 9 | 6.2 Model benchmark | ⏳ |

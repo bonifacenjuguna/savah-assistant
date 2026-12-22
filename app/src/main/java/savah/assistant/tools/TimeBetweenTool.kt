@@ -17,7 +17,7 @@ object TimeBetweenTool : Tool {
     override suspend fun execute(args: Map<String, Any?>): ToolResult = withContext(Dispatchers.IO) {
         try {
             val a = args
-            var m = Duration.between(LocalTime.parse((a["start"] as String).trim()), LocalTime.parse((a["end"] as String).trim())).toMinutes()
+            var m = Duration.between(LocalTime.parse((a["start"] as String).trim().padStart(5, '0')), LocalTime.parse((a["end"] as String).trim().padStart(5, '0'))).toMinutes()
             if (m < 0) m += 1440
             ToolResult.Success("${m / 60} h ${m % 60} min")
         } catch (e: Exception) {

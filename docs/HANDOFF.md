@@ -1,5 +1,8 @@
 # Handoff: read this first in a new chat
 
+> ## Built, waiting for check: 5.1 + 6.1 (0.0.17-beta.1). Left: brain dropdown in the console.
+
+
 This file is the memory of the project. A new chat does not remember earlier chats, so everything it needs is here, in `ROADMAP.md`,
 `PROJECT_SPEC.md`, `CHANGELOG.md` and `BUILD_PLAYBOOK.md`. **Update this file with every build.**
 
@@ -10,9 +13,7 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
-- **0.0.16-beta.3: 21 quick tools and calculator fixes built, waiting for check; not compiled.** The owner wants more upgrades before Steps 5.1 + 6.1.
-- **0.0.16-beta.4: 50+ offline tools, quick_command, action commands with confirm, routines (saved as notes), Home assistant panel, searchable Toolbox, search/history/unit/date/flow fixes. Waiting for check; NOT compiled.** Awaiting owner feedback. Do not start 5.1 + 6.1 until the owner says the upgrade is finished.
-- **➡️ NEXT: Steps 5.1 + 6.1.** 0.0.16-beta.2 ✅ gates passed and S60 ✅; 4.3 + 4.4 done. This replaces older "waiting" and "Next" notes below. Open: taps S41 to S54, S58, S61, N1 to N10; OCR accuracy; detekt, ktlint.
+- **➡️ NEXT: Steps 5.1 + 6.1.** 0.0.16-beta.4 ✅ quality gates passed and the app is good (owner); the upgrade before 5.1 is finished. Phone taps 79 to 85 were not reported one by one. This replaces older "waiting" and "Next" notes below.
 - **0.0.16-beta.2: 4.4 completed (theme and notification scenarios with cleanup), waiting for check S60; not compiled. S57 ✅ S59 ✅ (owner).** Replaces older notes saying 4.4 is partly done. Open: OCR accuracy recording.
 - **0.0.16-beta.1 ✅ quality gates passed (owner).** This replaces the "waiting" and "nothing compiled" notes below about this build. The owner said the phone is good; S57 to S61 were not reported one by one and stay open. 4.3 ✅, 4.4 ⚠️ (toggle-setting and notification scenarios, OCR accuracy recording). **Next: finish 4.4.**
 - **0.0.16-beta.1: Step 4.3 built, waiting for check (S57; nothing compiled).** `read_screen` calls `ScreenReader.ocr()` (reuses `automation/OcrReader`) on a weak tree or with `use_ocr`. Words stay out of history. OCR accuracy recording is left for 4.4. Same build (not yet built by the owner): planner screens tidied, note writing on screen, `clear_shown_reminders` (no unit test yet), smoke tap S58. Also 11 more tools, Tasks search, whole-word matching in `ScreenMatch` (smoke tap S59). **4.4 built too** (`tools/Scenarios.kt`, `run_scenarios`, smoke tap S60; no toggle-setting or notification scenario yet). Also `ui/ToolboxScreen.kt` (`Dest.TOOLBOX`), `suggest_next_task`, `focus_plan` (no unit tests yet, smoke tap S61). **Next: confirm 4.3 and 4.4.**

@@ -11,7 +11,7 @@ object CommandParser {
         val regex = Regex(pattern, RegexOption.IGNORE_CASE)
     }
 
-    private val units = mapOf("miles" to "mi", "mile" to "mi", "kilometers" to "km", "kilometres" to "km", "meters" to "m", "metres" to "m", "feet" to "ft", "inches" to "in", "inch" to "in", "pounds" to "lb", "lbs" to "lb", "kilos" to "kg", "grams" to "g", "ounces" to "oz", "litres" to "l", "liters" to "l", "gallons" to "gal", "cups" to "cup", "celsius" to "c", "fahrenheit" to "f", "km/h" to "kmh")
+    private val units = mapOf("miles" to "mi", "foot" to "ft", "meter" to "m", "metre" to "m", "kilometer" to "km", "kilometre" to "km", "pound" to "lb", "kilo" to "kg", "kgs" to "kg", "gram" to "g", "ounce" to "oz", "litre" to "l", "liter" to "l", "gallon" to "gal", "mile" to "mi", "kilometers" to "km", "kilometres" to "km", "meters" to "m", "metres" to "m", "feet" to "ft", "inches" to "in", "inch" to "in", "pounds" to "lb", "lbs" to "lb", "kilos" to "kg", "grams" to "g", "ounces" to "oz", "litres" to "l", "liters" to "l", "gallons" to "gal", "cups" to "cup", "celsius" to "c", "fahrenheit" to "f", "km/h" to "kmh")
 
     private fun unit(u: String?): String? = u?.lowercase()?.let { units[it] ?: it }
 
@@ -53,24 +53,36 @@ object CommandParser {
     }
 }
 
-/** Runs what a sentence asks for. Only low-risk tools, so it never changes anything. */
+/** Runs what a sentence asks for. Low and medium risk only; high risk still needs your confirmation. */
 class QuickCommandTool(private val tools: () -> List<Tool>) : Tool {
     override val spec = ToolSpec(
         name = "quick_command",
         description = "Type what you want in plain words, for example: split 1200 between 4 with 10% tip.",
         args = listOf(ArgSpec("text", ArgType.STRING, "What you want", maxLength = 200)),
-        risk = RiskLevel.LOW,
+        risk = RiskLevel.MEDIUM,
         expect = "The answer from the matching tool."
     )
 
     override suspend fun execute(args: Map<String, Any?>): ToolResult {
-        val (name, raw) = CommandParser.parse(args["text"] as String)
-            ?: return ToolResult.Failure("I did not understand. Try: 20% off 500, 5 miles to km, what next, search milk.")
-        val tool = tools().firstOrNull { it.spec.name == name && it.spec.risk == RiskLevel.LOW }
-            ?: return ToolResult.Failure("That is not available here.")
-        return when (val checked = ToolValidator.check(tool.spec, raw)) {
-            is Validation.Valid -> tool.execute(checked.args)
-            is Validation.Invalid -> ToolResult.Failure(checked.errors.first().message)
+        val plan = savah.assistant.brain.RuleBrain().think(args["text"] as String)
+        plan.question?.let { return ToolResult.Failure(it) }
+        // Check every step before running any, so a chain never stops half way for a reason known up front.
+        val ready = plan.steps.map { step ->
+            val tool = tools().firstOrNull { it.spec.name == step.tool && !it.spec.risk.needsConfirmation }
+                ?: return ToolResult.Failure("I will not run ${step.tool} from here. Preview it with brain_plan, then run it from Tools.")
+            when (val checked = ToolValidator.check(tool.spec, step.args)) {
+                is Validation.Valid -> tool to checked.args
+                is Validation.Invalid -> return ToolResult.Failure(checked.errors.first().message)
+            }
         }
+        // Run through ToolRunner, the only door, so the risk gate, checks and timeouts apply.
+        val registry = ToolRegistry().also { r -> ready.forEach { (tool, _) -> if (r.get(tool.spec.name) == null) r.register(tool) } }
+        val out = mutableListOf<String>()
+        for ((tool, checked) in ready) {
+            val report = ToolRunner.run(registry, ToolCall(tool.spec.name, checked))
+            if (report !is RunReport.Done || !report.ok) return ToolResult.Failure(report.text())
+            out += report.text().replace(Regex(" \\(\\d+ ms\\)"), "")
+        }
+        return ToolResult.Success(out.joinToString("\n"))
     }
 }

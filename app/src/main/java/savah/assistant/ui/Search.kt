@@ -122,7 +122,8 @@ fun SearchRow(query: String, onQuery: (String) -> Unit, onFocus: (Boolean) -> Un
             )
         }
         if (query.isNotEmpty()) IconButton(onClick = { onQuery("") }, modifier = Modifier.size(48.dp)) { Icon(Icons.Outlined.Close, "Clear search", modifier = Modifier.size(20.dp)) }
-        else Icon(Icons.Outlined.Search, null, tint = cs.onSurfaceVariant, modifier = Modifier.padding(end = 14.dp).size(22.dp))
+        else if (!searching) NotificationBell()
+        if (query.isEmpty()) Icon(Icons.Outlined.Search, null, tint = cs.onSurfaceVariant, modifier = Modifier.padding(end = 14.dp).size(22.dp))
     }
 }
 

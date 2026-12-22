@@ -3,7 +3,7 @@ package savah.assistant.tools
 /** Plain arithmetic and unit conversion for the calculator tools. */
 object Sums {
     fun evaluate(text: String): Double {
-        val s = text.filterNot { it.isWhitespace() }.replace('×', '*').replace('÷', '/').replace('−', '-').replace(Regex("(?<=\\d),(?=\\d{3}(\\D|$))"), "")
+        val s = text.filterNot { it.isWhitespace() }.replace('×', '*').replace('÷', '/').replace('−', '-').replace(Regex("(?<=[\\d)])[xX](?=[\\d(])"), "*").replace(Regex("(?<=\\d),(?=\\d)"), "")
         var i = 0
         fun eat(c: Char): Boolean = if (i < s.length && s[i] == c) { i++; true } else false
         fun sum(): Double {
@@ -36,7 +36,7 @@ object Sums {
                 while (true) v = when {
                     eat('*') -> v * factor()
                     eat('/') -> v / factor()
-                    eat('%') -> v % factor()
+                    eat('%') -> if (i < s.length && (s[i].isDigit() || s[i] == '(')) v % factor() else v / 100
                     else -> return v
                 }
             }

@@ -1,6 +1,19 @@
 # Changelog
 
-## 0.0.16-beta.4 (built, waiting for check)
+## 0.0.17-beta.1 (built, waiting for check)
+
+### App
+- Live answers: battery, network, tasks and more update by themselves while the app is open.
+- Battery now says when the charger is connected.
+- Reminders and tasks accept spoken times; links without https work; clearer storage and due lists.
+- Accuracy: sums (commas, x, percent), dates and times written loosely, unit names, extract tools, rounding.
+- Fixed: scroll with no target now finds the list; chains with "timer ten"; quick_command runs medium tools such as the torch.
+- Notification bell on Home: count badge, priority filters, copy codes, snooze, make task, sweep.
+- Home command box uses the new brain and accepts follow-up answers.
+- Steps 5.1 + 6.1: Brain interface, RuleBrain, FakeBrain, brain_plan preview tool.
+- quick_command now repairs typos, reads times and spoken numbers, and chains low-risk commands.
+
+## 0.0.16-beta.4 (quality gates passed)
 
 ### App
 - 30 more offline tools: money, shapes, travel, dates and text.

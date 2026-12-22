@@ -15,7 +15,9 @@ class OpenLinkTool(private val phone: PhoneControl) : Tool {
 
     override suspend fun execute(args: Map<String, Any?>): ToolResult = withContext(Dispatchers.IO) {
         try {
-            val url = (args["url"] as String).trim()
+            val typed = (args["url"] as String).trim()
+            // "example.com/page" gets https; anything with another scheme is still refused.
+            val url = if (Regex("[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}(/\\S*)?").matches(typed)) "https://$typed" else typed
             if (!url.startsWith("https://") && !url.startsWith("http://")) ToolResult.Failure("The link must start with http:// or https://")
             else ToolResult.Success(phone.link(url))
         } catch (e: Exception) {

@@ -15,7 +15,7 @@ object RandomPickTool : Tool {
 
     override suspend fun execute(args: Map<String, Any?>): ToolResult = withContext(Dispatchers.IO) {
         try {
-            val list = (args["options"] as String).split(",").map { it.trim() }.filter { it.isNotEmpty() }
+            val list = (args["options"] as String).let { if (',' in it) it.split(",") else it.split(" or ") }.map { it.trim() }.filter { it.isNotEmpty() }
             if (list.isEmpty()) ToolResult.Failure("No choices given.") else ToolResult.Success(list.random())
         } catch (e: Exception) {
             ToolResult.Failure("Could not do it: ${e.message ?: e.javaClass.simpleName}")

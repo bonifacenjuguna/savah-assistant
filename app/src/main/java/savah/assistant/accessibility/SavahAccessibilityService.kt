@@ -224,10 +224,26 @@ class SavahAccessibilityService : AccessibilityService() {
     }
 
     fun scrollNode(selector: String, forward: Boolean): Boolean {
-        var n: AccessibilityNodeInfo? = if (selector.isBlank()) rootInActiveWindow else findNode(selector)
-        while (n != null && !n.isScrollable) n = n.parent
         val action = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
-        return n?.performAction(action) ?: false
+        if (selector.isNotBlank()) {
+            var n: AccessibilityNodeInfo? = findNode(selector)
+            while (n != null && !n.isScrollable) n = n.parent
+            return n?.performAction(action) ?: false
+        }
+        // No target: the list is somewhere inside the window, so search downwards and try the biggest first.
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        rootInActiveWindow?.let { queue.add(it) }
+        val found = mutableListOf<Pair<Long, AccessibilityNodeInfo>>()
+        var seen = 0
+        while (queue.isNotEmpty() && seen++ < 1500) {
+            val n = queue.removeFirst()
+            if (n.isScrollable && n.isVisibleToUser) {
+                val r = android.graphics.Rect().also { n.getBoundsInScreen(it) }
+                found.add(r.width().toLong() * r.height() to n)
+            }
+            for (i in 0 until n.childCount) n.getChild(i)?.let { queue.add(it) }
+        }
+        return found.sortedByDescending { it.first }.any { it.second.performAction(action) }
     }
 
     /** Types into the field named by [selector], or into the focused one when it is blank. Password fields are never touched. */

@@ -183,3 +183,8 @@ Use Developer > Tools > Check a call with `{"tool": "shizuku_command", "args": {
 - S59 ✅: Tools: run `{"tool": "split_bill", "args": {"total": 100, "people": 4, "tip_percent": 10}}`: each pays 27.50. In Tasks, type in Search tasks: the list narrows.
 - S60 ✅: Home > Tools > Run all scenarios: Settings opens, then Savah shows a table with 10 PASS or FAIL rows. The theme ends as it started.
 - S61: Home > Toolbox: tap "What should I do next?", then Split a bill with 100, 4, 10 (each pays 27.50) and tap Copy.
+
+- [ ] Tools > brain_plan, text "opne chrome and then timer ten minutes": two numbered steps, nothing runs.
+- [ ] Tools > quick_command, "torch on and then battery": torch lights, battery shown.
+- [ ] Home bell: badge count matches the shade; try Snooze, Make task, Sweep.
+- [ ] Home box: "remind me to call mom", then reply "at 5pm": one reminder is offered.

@@ -89,6 +89,7 @@ fun ToolboxScreen(onBack: () -> Unit) {
     }
 
     var pending by remember { mutableStateOf(emptyList<ToolCall>()) }
+    var live by remember { mutableStateOf<ToolCall?>(null) }
 
     var routines by remember { mutableStateOf(emptyMap<String, String>()) }
     var saved by remember { mutableStateOf(0) }
@@ -102,6 +103,7 @@ fun ToolboxScreen(onBack: () -> Unit) {
     }
 
     fun preview(calls: List<ToolCall>) {
+        live = null
         pending = calls
         answer = "Check this, then tap Do it:\n" + calls.joinToString("\n") { c -> c.tool.replace('_', ' ') + ": " + c.args.values.joinToString(", ") }
     }
@@ -117,8 +119,17 @@ fun ToolboxScreen(onBack: () -> Unit) {
         }
     }
 
+    LiveRefresh(live, 3000) {
+        val call = live
+        if (call != null && pending.isEmpty()) {
+            val fresh = withContext(Dispatchers.Default) { ToolRunner.run(registry, call).text() }.replace(Regex(" \\(\\d+ ms\\)"), "")
+            if (live === call) answer = fresh
+        }
+    }
+
     fun run(card: Card) {
         pending = emptyList()
+        live = null
         if (card.tool == "quick_command") {
             val plan = ActionCommands.plan(values[card.tool + "text"].orEmpty(), routines = routines)
             if (plan != null) {
@@ -134,8 +145,10 @@ fun ToolboxScreen(onBack: () -> Unit) {
         }.toMap()
         answer = "Working..."
         scope.launch {
-            answer = withContext(Dispatchers.Default) { ToolRunner.run(registry, ToolCall(card.tool, args), recorder = ActionLogs.get(ctx)).text() }
+            val call = ToolCall(card.tool, args)
+            answer = withContext(Dispatchers.Default) { ToolRunner.run(registry, call, recorder = ActionLogs.get(ctx)).text() }
                 .replace(Regex(" \\(\\d+ ms\\)"), "")
+            if (card.tool in LIVE_TOOLS) live = call
         }
     }
 

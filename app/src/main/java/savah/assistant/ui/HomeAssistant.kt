@@ -24,6 +24,8 @@ fun HomeAssistant() {
     var routines by remember { mutableStateOf(emptyMap<String, String>()) }
     var changes by remember { mutableStateOf(0) }
     var busy by remember { mutableStateOf(false) }
+    var asked by remember { mutableStateOf("") }
+    var live by remember { mutableStateOf(emptyList<ToolCall>()) }
 
     suspend fun call(c: ToolCall, record: Boolean = true): String = withContext(Dispatchers.Default) {
         val report = if (record) ToolRunner.run(registry, c, recorder = ActionLogs.get(ctx)) else ToolRunner.run(registry, c)
@@ -41,6 +43,7 @@ fun HomeAssistant() {
     }
 
     fun preview(calls: List<ToolCall>) {
+        live = emptyList()
         pending = calls
         answer = "Check this, then tap Do it:\n" + calls.joinToString("\n") { c -> c.tool.replace('_', ' ') + ": " + c.args.values.joinToString(", ") }
     }
@@ -49,10 +52,12 @@ fun HomeAssistant() {
         if (busy) return
         busy = true
         pending = emptyList()
+        live = emptyList()
         answer = "Working..."
         scope.launch {
             try {
                 answer = calls.map { call(it) }.joinToString("\n")
+                if (calls.all { it.tool in LIVE_TOOLS }) live = calls
                 changes++
             } finally {
                 busy = false
@@ -63,16 +68,35 @@ fun HomeAssistant() {
     fun submit(input: String) {
         if (input.isBlank()) return
         pending = emptyList()
-        val plan = ActionCommands.plan(input, routines = routines)
-        if (plan != null) preview(plan) else execute(listOf(ToolCall("quick_command", mapOf("text" to input.trim()))))
+        live = emptyList()
+        val chained = savah.assistant.brain.RuleBrain().think(input).steps.size > 1
+        val plan = ActionCommands.plan(input, routines = routines)?.takeUnless { it.size < 2 && chained }
+        if (plan != null) { asked = ""; preview(plan); return }
+        // A reply such as "at 5pm" completes the question asked just before.
+        val brain = savah.assistant.brain.RuleBrain()
+        var thought = brain.think(input)
+        if (thought.question != null && asked.isNotEmpty()) brain.think("$asked $input").let { if (it.question == null) thought = it }
+        thought.question?.let { asked = input; answer = it; return }
+        asked = ""
+        val calls = thought.steps.map { ToolCall(it.tool, it.args) }
+        if (calls.all { c -> registry.get(c.tool)?.spec?.risk == RiskLevel.LOW }) execute(calls) else preview(calls)
     }
+
+    LiveRefresh(live, 3000) {
+        if (live.isNotEmpty() && !busy) {
+            val calls = live
+            val fresh = calls.map { call(it, record = false) }.joinToString("\n")
+            if (live === calls) answer = fresh
+        }
+    }
+    LiveRefresh(Unit, 30_000) { today = call(ToolCall("daily_briefing", emptyMap()), record = false) }
 
     SectionHeader("Assistant")
     Group {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             if (today.isNotEmpty()) Text(today, style = MaterialTheme.typography.bodyMedium, maxLines = 6)
             OutlinedTextField(
-                text, { text = it.take(200); pending = emptyList() }, Modifier.fillMaxWidth().padding(top = 8.dp),
+                text, { text = it.take(200); pending = emptyList(); live = emptyList(); answer = "" }, Modifier.fillMaxWidth().padding(top = 8.dp),
                 label = { Text("Ask or tell me something") }, maxLines = 3
             )
             PrimaryButton("Go", Modifier.fillMaxWidth().padding(top = 8.dp)) { submit(text) }

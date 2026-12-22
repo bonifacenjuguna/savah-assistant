@@ -17,7 +17,7 @@ class DueSoonTool(private val data: DataAccess) : Tool {
             val a = args
             val end = data.nowMs() + (a["days"] as Number).toLong() * 86_400_000
             val l = data.tasks.list().filter { !it.done && it.dueAt != null && it.dueAt in data.nowMs()..end }.sortedBy { it.dueAt }
-            ToolResult.Success(run { if (l.isEmpty()) "Nothing is due" else l.joinToString("\n") { "#${it.id} ${it.title}" } })
+            ToolResult.Success(run { if (l.isEmpty()) "Nothing is due" else l.joinToString("\n") { "#${it.id} ${it.title}" + (it.dueAt?.let { d -> ", due " + savah.assistant.data.DueDate.show(d, data.zone) } ?: "") } })
         } catch (e: Exception) {
             ToolResult.Failure(e.message ?: "Could not read the input.")
         }
