@@ -141,3 +141,15 @@ Use Developer > Tools > Check a call with `{"tool": "shizuku_command", "args": {
 ## Step 4.0d One backup
 - B1: Backup & Restore > create a backup with Tasks, notes and reminders on. Delete one task, restore that file: the task is back, nothing is doubled.
 - B2: Restore the same file again: nothing is doubled.
+
+## Step 4.0e More tools (Home > Tools > Check a call, then Run)
+- N1: `{"tool": "battery_status"}`, `{"tool": "storage_status"}`, `{"tool": "network_status"}` match the phone.
+- N2: `{"tool": "flashlight", "args": {"state": "on"}}` then `off`; `{"tool": "vibrate", "args": {"ms": 500}}`.
+- N3: Play music: `{"tool": "set_volume", "args": {"percent": 30}}`, `{"tool": "media_control", "args": {"action": "play_pause"}}`.
+- N4: `{"tool": "copy_text", "args": {"text": "hello"}}` then paste; `{"tool": "open_settings_page", "args": {"page": "wifi"}}`; `{"tool": "open_link", "args": {"url": "https://example.com"}}`.
+- N5: `{"tool": "list_tasks"}`, `{"tool": "list_reminders"}`, `{"tool": "daily_briefing"}`; `cancel_reminder` with a listed id.
+- N6: `{"tool": "delete_task", "args": {"id": 1}}` asks first; in a flow it is refused. Same for delete_note.
+- N7: `{"tool": "calculate", "args": {"sum": "(12+3)*4"}}` gives 60; try convert_units, days_between, random_pick, generate_password, hash_text, text_transform.
+- N8: search_everything, complete_task, snooze_reminder, week_agenda, find_free_time (`{"minutes": 60}`), productivity_stats, clear_done_tasks (asks first).
+- N9: show_notification, share_text, dial_number, compose_sms, compose_email, open_map, web_search (nothing is sent by itself).
+- N10: set_alarm, set_timer, list_apps, memory_status, screen_state, device_info, ringer_status.

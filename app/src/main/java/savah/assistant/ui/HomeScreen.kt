@@ -157,6 +157,7 @@ fun HomeScreen(vm: LibraryViewModel, go: (Dest) -> Unit, onMenu: () -> Unit, ope
                 Shortcut(Icons.Outlined.Search, "Inspect an app", "See an app's interface elements") { go(Dest.INSPECTOR) },
                 Shortcut(Icons.Outlined.Schedule, "Schedule", "Run flows at set times") { go(Dest.SCHEDULES) },
                 Shortcut(Icons.Outlined.History, "Activity & history", "Events, runs and captures") { go(Dest.ACTIVITY) },
+                Shortcut(Dest.TOOLS.icon, "Tools", "Everything Savah can do") { go(Dest.TOOLS) },
                 Shortcut(Icons.Outlined.Lightbulb, "Help", "Getting started and tips") { go(Dest.HELP) }
             )
         )

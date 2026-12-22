@@ -32,6 +32,50 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | `read_screen` | low | Lists the elements on a supported app's screen as a tree (Step 3.2). Changes nothing. |
 | `shizuku_command` | medium | Runs one fixed command with adb rights through Shizuku (Step 3.3). Keys fall back to Accessibility. |
 | `open_app` | low | Opens an installed app by name or package (Step 1.2). Unknown or ambiguous names fail with a clear message and open nothing. |
+| `battery_status` | low | Battery level and charging. |
+| `storage_status` | low | Free and total storage. |
+| `network_status` | low | Wi-Fi, mobile data or offline. |
+| `flashlight` | medium | Torch on or off. |
+| `set_volume` | medium | Media volume in percent. |
+| `media_control` | medium | Play or pause, next, previous. |
+| `vibrate` | low | A short buzz, handy as a flow signal. |
+| `copy_text` | medium | Copies text to the clipboard. |
+| `open_settings_page` | medium | Opens a settings page. |
+| `open_link` | medium | Opens a web link. |
+| `list_tasks` | low | Open tasks with numbers. |
+| `list_reminders` | low | Waiting reminders. |
+| `cancel_reminder` | medium | Removes a reminder. |
+| `delete_task` | high | Deletes a task, after your yes. |
+| `delete_note` | high | Deletes a note, after your yes. |
+| `daily_briefing` | low | Today in one message. |
+| `calculate` | low | Calculator. |
+| `convert_units` | low | Unit converter. |
+| `days_between` | low | Days between two dates. |
+| `random_pick` | low | Random choice. |
+| `generate_password` | low | Strong password, kept out of history. |
+| `hash_text` | low | SHA-256 of a text. |
+| `text_transform` | low | Upper, lower, title, reverse, trim, word count. |
+| `search_everything` | low | Search tasks, notes and reminders at once. |
+| `complete_task` | medium | Tick a task. |
+| `snooze_reminder` | medium | Snooze a reminder. |
+| `week_agenda` | low | Seven-day overview. |
+| `find_free_time` | low | Free time finder. |
+| `productivity_stats` | low | Task and note statistics. |
+| `clear_done_tasks` | high | Delete finished tasks, after your yes. |
+| `show_notification` | medium | Notification, good for flows. |
+| `share_text` | medium | Share sheet. |
+| `dial_number` | medium | Dialler, you press call. |
+| `compose_sms` | medium | Text draft, you press send. |
+| `compose_email` | medium | Email draft, you press send. |
+| `open_map` | medium | Open a place on the map. |
+| `web_search` | medium | Browser search. |
+| `set_alarm` | medium | Clock alarm. |
+| `set_timer` | medium | Countdown timer. |
+| `list_apps` | low | Installed apps. |
+| `memory_status` | low | Free memory. |
+| `screen_state` | low | Screen on or locked, for conditions. |
+| `device_info` | low | Phone model and uptime. |
+| `ringer_status` | low | Silent, vibrate or normal. |
 | `test_dangerous` | high | Pretends to be dangerous and does nothing. It exists so Step 1.3 has something to guard. |
 | `test_flaky` | low | Fails its first tries on purpose (`fail_first`, 0 to 5), then works. Changes nothing. It exists so the retries in Step 1.4 can be seen. |
 

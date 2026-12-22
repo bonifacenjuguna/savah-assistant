@@ -9,20 +9,20 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-**Current version: 0.0.13-beta.1** 🔲 Steps 4.0a to 4.0d built, waiting for your check.
+**Current version: 0.0.14-beta.1** 🔲 4.0e built. 0.0.13-beta.1 ✅ Steps 4.0a to 4.0d done: all gates and phone checks confirmed by the owner (2026-12-22). Still open: detekt and ktlint. Next: **Steps 4.1 + 4.2**.
 
 ### Integration phase (added 2026-12-22, before 4.1)
 
 | Step | What | Status |
 |---|---|---|
-| 4.0a | Plan pages on Home | 🔲 built, waiting for your check |
-| 4.0b | One engine: "Run tool" flow step, answers into variables, high risk refused | 🔲 built, waiting for your check |
-| 4.0c | One look: shared UI parts, search finds tasks and notes, tool actions in Activity | 🔲 built, waiting for your check |
-| 4.0d | One backup: tasks, notes, reminders | 🔲 built, waiting for your check |
+| 4.0a | Plan pages on Home | ✅ |
+| 4.0b | One engine: "Run tool" flow step, answers into variables, high risk refused | ✅ |
+| 4.0c | One look: shared UI parts, search finds tasks and notes, tool actions in Activity | ✅ |
+| 4.0d | One backup: tasks, notes, reminders | ✅ |
+| 4.0e | 44 more tools (phone, planner, maths, text) | 🔲 built, waiting for your check |
 
-**Next after your check: 4.1 + 4.2.** 4.1 must reuse the flow engine's click and scroll, not add a second way.
+4.1 + 4.2 are postponed by the owner. 4.1 must reuse the flow engine's click and scroll, not add a second way.
 
-Previous: **0.0.12-beta.1** ✅ Step 3.3 done. The owner confirmed (2026-12-21) that everything passes, including the phone taps for Steps 2.4 to 3.3. Still open: detekt and ktlint (Step 0.2). Next: **Steps 4.1 + 4.2**.
 
 | Step | Status | Notes |
 |---|---|---|

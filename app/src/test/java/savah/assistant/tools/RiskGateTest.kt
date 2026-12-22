@@ -159,7 +159,7 @@ class RiskGateTest {
         val high = registry.specs().filter { it.risk == RiskLevel.HIGH }
         assertTrue("there should be a high-risk tool to guard", high.isNotEmpty())
         for (spec in high) for ((why, approver) in refusers) {
-            val call = ToolCall(spec.name, spec.args.filter { it.required }.associate { it.name to "x" })
+            val call = ToolCall(spec.name, spec.args.filter { it.required }.associate { it.name to if (it.type == ArgType.INTEGER) 1L else "x" })
             val r = runBlocking {
                 if (approver == null) ToolRunner.run(registry, call) else ToolRunner.run(registry, call, approver, 100)
             }

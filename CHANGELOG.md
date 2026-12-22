@@ -1,8 +1,18 @@
 # Changelog
 
+## 0.0.14-beta.1
+
+Step 4.0e: more tools. Version code 18. Built, waiting for the owner's check.
+
+- 16 new tools: `battery_status`, `storage_status`, `network_status`, `flashlight`, `set_volume`, `media_control`, `vibrate`, `copy_text`, `open_settings_page`, `open_link`, `list_tasks`, `list_reminders`, `cancel_reminder`, `delete_task`, `delete_note`, `daily_briefing`.
+- All work in the Run tool flow step. Deleting is high risk. Home has a Tools shortcut.
+- 28 further tools: `calculate`, `convert_units`, `days_between`, `random_pick`, `generate_password`, `hash_text`, `text_transform`, `search_everything`, `complete_task`, `snooze_reminder`, `week_agenda`, `find_free_time`, `productivity_stats`, `clear_done_tasks`, `show_notification`, `share_text`, `dial_number`, `compose_sms`, `compose_email`, `open_map`, `web_search`, `set_alarm`, `set_timer`, `list_apps`, `memory_status`, `screen_state`, `device_info`, `ringer_status`.
+- New permission SET_ALARM (for alarms and timers).
+- New `SumsTest`, `PhoneToolsTest`. Smoke taps N1 to N6.
+
 ## 0.0.13-beta.1
 
-Steps 4.0a to 4.0d: deep integration. Version code 17. Built, waiting for the owner's check.
+Steps 4.0a to 4.0d: deep integration. Version code 17. Done: all quality gates and phone checks confirmed by the owner.
 
 App
 - Home has a Plan section; search finds tasks and notes; Activity and History has a Tools tab.

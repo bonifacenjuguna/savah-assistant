@@ -18,6 +18,7 @@ interface DataAccess {
     val calendar: savah.assistant.calendar.CalendarAccess get() = throw IllegalStateException("The calendar is not available in this registry.")
     /** Sets the alarm. True when it is exact to the minute. */
     fun schedule(id: Long, atMs: Long): Boolean = false
+    fun cancelReminder(id: Long) { reminders.delete(id) }
     fun nowMs(): Long = System.currentTimeMillis()
     val zone: ZoneId get() = ZoneId.systemDefault()
 
@@ -35,5 +36,6 @@ class AndroidDataAccess(private val context: android.content.Context) : DataAcce
     override val notes: NoteRepository get() = Databases.notes(context)
     override val calendar get() = savah.assistant.calendar.AndroidCalendarAccess(context)
     override val reminders get() = savah.assistant.reminders.Reminders.dao(context)
+    override fun cancelReminder(id: Long) = savah.assistant.reminders.Reminders.delete(context, id)
     override fun schedule(id: Long, atMs: Long) = savah.assistant.reminders.Reminders.schedule(context, id, atMs)
 }

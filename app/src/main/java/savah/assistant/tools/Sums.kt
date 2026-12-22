@@ -1,0 +1,60 @@
+package savah.assistant.tools
+
+/** Plain arithmetic and unit conversion for the calculator tools. */
+object Sums {
+    fun evaluate(text: String): Double {
+        val s = text.filterNot { it.isWhitespace() }
+        var i = 0
+        fun eat(c: Char): Boolean = if (i < s.length && s[i] == c) { i++; true } else false
+        fun sum(): Double {
+            fun factor(): Double {
+                if (eat('-')) return -factor()
+                val base = if (eat('(')) {
+                    val v = sum()
+                    require(eat(')')) { "a bracket is not closed" }
+                    v
+                } else {
+                    val start = i
+                    while (i < s.length && (s[i].isDigit() || s[i] == '.')) i++
+                    require(i > start) { "a number is missing" }
+                    s.substring(start, i).toDouble()
+                }
+                return if (eat('^')) Math.pow(base, factor()) else base
+            }
+            fun term(): Double {
+                var v = factor()
+                while (true) v = when {
+                    eat('*') -> v * factor()
+                    eat('/') -> v / factor()
+                    eat('%') -> v % factor()
+                    else -> return v
+                }
+            }
+            var v = term()
+            while (true) v = when {
+                eat('+') -> v + term()
+                eat('-') -> v - term()
+                else -> return v
+            }
+        }
+        val result = sum()
+        require(i == s.length) { "there is something left over in the sum" }
+        require(!result.isNaN() && !result.isInfinite()) { "that cannot be worked out" }
+        return result
+    }
+
+    fun show(v: Double): String = java.math.BigDecimal.valueOf(v).setScale(6, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+
+    private val scale = mapOf("m" to ("length" to 1.0), "km" to ("length" to 1000.0), "ft" to ("length" to 0.3048), "mi" to ("length" to 1609.344),
+        "kg" to ("mass" to 1.0), "lb" to ("mass" to 0.45359237), "l" to ("volume" to 1.0), "gal" to ("volume" to 3.785411784))
+
+    fun convert(v: Double, from: String, to: String): Double {
+        if (from == to) return v
+        if (from == "c" && to == "f") return v * 9 / 5 + 32
+        if (from == "f" && to == "c") return (v - 32) * 5 / 9
+        val a = scale[from]
+        val b = scale[to]
+        require(a != null && b != null && a.first == b.first) { "cannot turn $from into $to" }
+        return v * a.second / b.second
+    }
+}
