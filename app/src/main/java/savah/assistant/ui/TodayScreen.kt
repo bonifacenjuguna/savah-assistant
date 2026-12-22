@@ -1,5 +1,7 @@
 package savah.assistant.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -66,20 +68,20 @@ fun TodayScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onBack:
         val data = loaded
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { dayText = day.minusDays(1).toString() }) { Text("Previous") }
-                    Text(
-                        day.format(DateTimeFormatter.ofPattern("EEE d MMM yyyy")),
-                        Modifier.weight(1f), style = MaterialTheme.typography.titleMedium
-                    )
-                    TextButton(onClick = { dayText = LocalDate.now(zone).toString() }) { Text("Today") }
-                    TextButton(onClick = { dayText = day.plusDays(1).toString() }) { Text("Next") }
+                Text(day.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy")), Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.titleLarge)
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SecondaryButton("Previous", Modifier.weight(1f)) { dayText = day.minusDays(1).toString() }
+                    SecondaryButton("Today", Modifier.weight(1f), enabled = day != LocalDate.now(zone)) { dayText = LocalDate.now(zone).toString() }
+                    SecondaryButton("Next", Modifier.weight(1f)) { dayText = day.plusDays(1).toString() }
                 }
             }
             if (data == null) {
                 item { Text("Loading...", Modifier.padding(16.dp)) }
             } else {
-                item { Text(data.plan.summary(), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.bodyLarge) }
+                val p = data.plan
+                if (p.overdue.isEmpty() && p.allDay.isEmpty() && p.timed.isEmpty() && p.dueToday.isEmpty()) item {
+                    EmptyState(Icons.Outlined.TaskAlt, "A free day", "Events, tasks and reminders for this day show here.")
+                } else item { Text(data.plan.summary(), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.bodyLarge) }
                 if (data.calendarNote != null) item {
                     Column(Modifier.padding(16.dp)) {
                         Text(data.calendarNote, style = MaterialTheme.typography.bodySmall)

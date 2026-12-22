@@ -8,6 +8,7 @@ import kotlinx.coroutines.SupervisorJob
 /** What the Tools screen is running and last showed. Lives as long as the app, so leaving or rebuilding the screen loses nothing. */
 object ToolRuns {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    val scenarios = mutableStateOf(emptyList<savah.assistant.tools.ScenarioResult>())
     val busy = mutableStateOf(false)
     val runText = mutableStateOf<String?>(null)
     val runOk = mutableStateOf(true)

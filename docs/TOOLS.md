@@ -19,7 +19,7 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 
 | Tool | Risk | What it does |
 |---|---|---|
-| `echo` | low | Repeats a text (1 to 5 times, optionally in capitals). Changes nothing. |
+| `echo` | low | Repeats a text (1 to 5 times, optionally in capitals). Changes nothing. A weak tree, or `use_ocr: true`, adds the words read by OCR (Android 11+, 500 characters). |
 | `get_time` | low | Tells the date and time (`iso`, `time` or `date`). Changes nothing. |
 | `log_note` | medium | Writes a note into Savah's own log. The only side effect. |
 | `create_task` | medium | Adds a task to Menu > Plan > Tasks (Step 2.2). Refuses an empty title, a due time in the past and a second open task with the same title (unless `allow_duplicate` is true). |
@@ -29,6 +29,21 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | `set_reminder` | medium | Shows a notification at `at` (`2026-12-31 18:30`) (Step 2.3). |
 | `create_event` | medium | Adds an event to the phone's calendar (Step 2.4). `start` `2026-12-31` is all-day, `2026-12-31 18:30` is timed. Refuses a past start, an end before the start and the same event twice (unless `allow_duplicate`). |
 | `list_events` | low | Lists calendar events from a date (default today) for 1 to 14 days. Changes nothing (Step 2.4). |
+| `clear_shown_reminders` | medium | Removes reminders already shown. |
+| `split_bill` | low | Splits a bill between people, with an optional tip. |
+| `discount_price` | low | Price after a percentage discount. |
+| `loan_payment` | low | Monthly payment of a loan. |
+| `fuel_cost` | low | Fuel cost of a trip. |
+| `add_days` | low | The date some days after (or before) a date. |
+| `age_from_date` | low | Age in full years from a birth date. |
+| `time_between` | low | Hours and minutes from one clock time to another. |
+| `number_stats` | low | Count, sum, average, lowest and highest of a list of numbers. |
+| `overdue_tasks` | low | Open tasks whose due time has passed. |
+| `tasks_due_soon` | low | Open tasks due within some days. |
+| `next_reminder` | low | The next reminder that is waiting. |
+| `run_scenarios` | medium | Runs the 10 golden scenarios (Step 4.4). Also a button on the Tools page. |
+| `suggest_next_task` | low | Picks the open task to do next. |
+| `focus_plan` | low | Plans 25 minute focus blocks for open tasks. |
 | `read_screen` | low | Lists the elements on a supported app's screen as a tree (Step 3.2). Changes nothing. |
 | `shizuku_command` | medium | Runs one fixed command with adb rights through Shizuku (Step 3.3). Keys fall back to Accessibility. |
 | `open_app` | low | Opens an installed app by name or package (Step 1.2). Unknown or ambiguous names fail with a clear message and open nothing. |

@@ -1,5 +1,8 @@
 package savah.assistant.ui
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import savah.assistant.data.NoteAddResult
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -49,8 +52,37 @@ fun NotesScreen(onBack: () -> Unit) {
     val all by produceState(emptyList<NoteEntity>(), bump) { value = withContext(Dispatchers.IO) { repo.list() } }
     val shown = if (searching) NoteSearch.search(all, query, 200) else all
 
+    var adding by rememberSaveable { mutableStateOf(false) }
+    var title by rememberSaveable { mutableStateOf("") }
+    var body by rememberSaveable { mutableStateOf("") }
+    var problem by remember { mutableStateOf<String?>(null) }
+    if (adding) AlertDialog(
+        onDismissRequest = { adding = false },
+        title = { Text("New note") },
+        text = {
+            Column {
+                OutlinedTextField(title, { title = it; problem = null }, label = { Text("Title") }, singleLine = true)
+                OutlinedTextField(body, { body = it; problem = null }, label = { Text("Note") }, minLines = 3, maxLines = 8)
+                problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                scope.launch {
+                    when (val r = withContext(Dispatchers.IO) { repo.add(title, body) }) {
+                        is NoteAddResult.Added -> { adding = false; title = ""; body = ""; bump++ }
+                        is NoteAddResult.Invalid -> problem = r.reason
+                        is NoteAddResult.Failed -> problem = r.reason
+                    }
+                }
+            }) { Text("Save") }
+        },
+        dismissButton = { TextButton(onClick = { adding = false }) { Text("Cancel") } }
+    )
+
     Column(Modifier.fillMaxSize()) {
         AvTopBar("Notes", onBack)
+        PrimaryButton("New note", Modifier.fillMaxWidth().padding(horizontal = 16.dp), Icons.Outlined.Add) { adding = true }
         OutlinedTextField(
             query, { query = it.take(100) }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), singleLine = true,
             label = { Text("Search notes") }, placeholder = { Text("milk eggs") }
@@ -61,7 +93,7 @@ fun NotesScreen(onBack: () -> Unit) {
         )
         if (shown.isEmpty()) Box(Modifier.weight(1f)) {
             EmptyState(Icons.Outlined.Description, if (all.isEmpty()) "No notes yet" else "No match",
-                if (all.isEmpty()) "Save one with the create_note tool, in Developer > Tools or a Run tool flow step." else "No note has all of those words.")
+                if (all.isEmpty()) "Tap New note to write your first one." else "No note has all of those words.")
         } else Group(Modifier.weight(1f).padding(horizontal = 16.dp)) {
             LazyColumn {
                 items(shown, key = { it.id }) { n ->

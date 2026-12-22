@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 
 import kotlinx.coroutines.delay
 import savah.assistant.accessibility.SavahAccessibilityService
+import savah.assistant.automation.OcrReader
 import savah.assistant.core.AppLog
 import savah.assistant.core.Core
 import savah.assistant.core.Engine
@@ -25,6 +26,8 @@ enum class TypeOutcome { TYPED, NO_FIELD, PASSWORD, REFUSED }
 interface ScreenReader {
     fun read(): ScreenRead
     suspend fun pause(ms: Long) { delay(ms) }
+    /** The words recognised in a picture of the screen, or null when no picture could be read. */
+    suspend fun ocr(): String? = null
     /** Shows the tree in Developer > Console. */
     fun show(text: String) {}
 
@@ -56,6 +59,11 @@ class AndroidScreenReader(private val ownPackage: String) : ScreenReader {
             pkg !in Core.store.selectedApps -> ScreenRead.NotSupported(pkg)
             else -> ScreenRead.Ok(pkg, service.snapshotTree())
         }
+    }
+
+    override suspend fun ocr(): String? {
+        val service = SavahAccessibilityService.instance ?: return null
+        return OcrReader.read(service, service.activePackage(), 2000)
     }
 
     override fun show(text: String) = AppLog.i("Screen", text)

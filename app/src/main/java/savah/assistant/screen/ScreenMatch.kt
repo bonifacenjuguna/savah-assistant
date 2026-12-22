@@ -15,6 +15,9 @@ object ScreenMatch {
         if (s.isEmpty()) return -1
         val exact = nodes.indexOfFirst { it.visible && (it.viewId == s || id(it) == s || words(it).any { w -> w.equals(s, true) }) }
         if (exact >= 0) return exact
+        val whole = Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(s) + "(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+        val word = nodes.indexOfFirst { it.visible && words(it).any { w -> whole.containsMatchIn(w) } }
+        if (word >= 0) return word
         return nodes.indexOfFirst { it.visible && words(it).any { w -> w.contains(s, true) } }
     }
 

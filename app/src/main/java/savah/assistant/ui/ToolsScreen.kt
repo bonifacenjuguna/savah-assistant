@@ -129,6 +129,29 @@ fun ToolsScreen(onBack: () -> Unit) {
                 )
             }
 
+            SectionHeader("Scenarios")
+            Text("Runs 10 fixed checks. Settings opens for some of them. Turn Accessibility on first.", style = MaterialTheme.typography.bodySmall)
+            PrimaryButton(if (busy) "Running..." else "Run all scenarios", Modifier.fillMaxWidth().padding(vertical = 8.dp), enabled = !busy) {
+                busy = true
+                ToolRuns.scope.launch {
+                    try {
+                        ToolRuns.scenarios.value = withContext(Dispatchers.Default) { savah.assistant.tools.Scenarios.run(registry, recorder = ActionLogs.get(ctx)) }
+                        // Come back to Savah so the table is in front.
+                        withContext(Dispatchers.Default) { savah.assistant.tools.ToolCallParser.parse("{\"tool\": \"open_app\", \"args\": {\"name\": \"Savah\"}}").first?.let { ToolRunner.run(registry, it) } }
+                    } finally { busy = false }
+                }
+            }
+            val results = ToolRuns.scenarios.value
+            if (results.isNotEmpty()) {
+                Text(savah.assistant.tools.Scenarios.summary(results), style = MaterialTheme.typography.titleMedium)
+                Group {
+                    results.forEach {
+                        ListRow("${if (it.passed) "PASS" else "FAIL"}  ${it.name}", "${it.millis} ms. ${it.detail}")
+                        RowDivider()
+                    }
+                }
+            }
+
             SectionHeader("Open an app (open_app)")
             OutlinedTextField(
                 appName, { appName = it.take(100) }, Modifier.fillMaxWidth(), singleLine = true,

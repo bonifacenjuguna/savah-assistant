@@ -1,5 +1,6 @@
 package savah.assistant.ui
 
+import androidx.compose.material.icons.outlined.Calculate
 import android.Manifest
 import android.app.Activity
 import android.graphics.Color as AColor
@@ -158,7 +159,8 @@ enum class Dest(val title: String, val icon: ImageVector, val tab: Boolean) {
     REMINDERS("Reminders", Icons.Outlined.Alarm, false),
     TODAY("Today", Icons.Outlined.Today, false),
     TASKS("Tasks", Icons.Outlined.TaskAlt, false),
-    NOTES("Notes", Icons.Outlined.StickyNote2, false)
+    NOTES("Notes", Icons.Outlined.StickyNote2, false),
+    TOOLBOX("Toolbox", Icons.Outlined.Calculate, false)
 }
 
 /** Returns a function that asks for runtime permissions and reports whether all were granted. */
@@ -368,6 +370,7 @@ fun SavahApp(vm: LibraryViewModel, requested: String?, consumed: () -> Unit) {
                     Dest.NOTIFICATIONS -> NotificationsScreen(requestPerm, back)
                     Dest.PRIVILEGE -> PrivilegeStatusScreen(back)
                     Dest.TOOLS -> ToolsScreen(back)
+                    Dest.TOOLBOX -> ToolboxScreen(back)
                     Dest.TODAY -> TodayScreen(requestPerm, back)
                     Dest.TASKS -> TasksScreen(back)
                     Dest.NOTES -> NotesScreen(back)

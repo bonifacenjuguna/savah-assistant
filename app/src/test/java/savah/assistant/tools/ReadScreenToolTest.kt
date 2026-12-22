@@ -16,12 +16,29 @@ class ReadScreenToolTest {
         var waited = -1L
         var shown = ""
         override fun read() = next
+        var words: String? = null
+        var looks = 0
+        override suspend fun ocr(): String? { looks++; return words }
         override suspend fun pause(ms: Long) { waited = ms }
         override fun show(text: String) { shown = text }
     }
 
     private fun run(fake: Fake, args: Map<String, Any?> = emptyMap()) = runBlocking { ReadScreenTool(fake).execute(args) }
 
+    @Test fun aWeakTreeFallsBackToOcrAndKeepsTheWordsOutOfTheHistory() {
+        val fake = Fake(ScreenRead.Ok("com.example", listOf(node(0))))
+        fake.words = "hidden words"
+        val r = run(fake) as ToolResult.Success
+        assertTrue(r.toString().contains("hidden words"))
+        assertTrue(!r.historyMessage.orEmpty().contains("hidden words"))
+    }
+    @Test fun aGoodTreeDoesNotTakeAPictureUnlessAsked() {
+        val fake = Fake(ScreenRead.Ok("com.example", List(10) { node(0, "n$it") }))
+        run(fake)
+        assertEquals(0, fake.looks)
+        run(fake, mapOf("use_ocr" to true))
+        assertEquals(1, fake.looks)
+    }
     @Test fun treeSkipsEmptyAndHiddenNodesAndIndentsByKeptParents() {
         val t = ScreenTree.build(listOf(node(0), node(1, "Title"), node(2), node(3, "Send", clickable = true), node(1, "Secret", visible = false)))
         assertEquals(listOf("View \"Title\"", "  View \"Send\" [tap]"), t.lines)

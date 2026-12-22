@@ -53,6 +53,7 @@ fun TasksScreen(onBack: () -> Unit) {
     var bump by remember { mutableIntStateOf(0) }
     var title by rememberSaveable { mutableStateOf("") }
     var problem by remember { mutableStateOf<String?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
     var confirmClear by remember { mutableStateOf(false) }
 
     // The database is read off the main thread. The list is at most a few thousand short rows.
@@ -118,12 +119,20 @@ fun TasksScreen(onBack: () -> Unit) {
             }
         }
 
+        if (tasks.isNotEmpty()) OutlinedTextField(
+            query, { query = it.take(100) }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), singleLine = true,
+            label = { Text("Search tasks") }
+        )
         // The list takes the height that is left and scrolls inside its own box.
         if (tasks.isEmpty()) Box(Modifier.weight(1f)) {
             EmptyState(Icons.Outlined.TaskAlt, "Nothing here yet", "Type a task above and tap Add task.")
         } else Group(Modifier.weight(1f).padding(horizontal = 16.dp)) {
             LazyColumn {
-                items(tasks, key = { it.id }) { t -> TaskRow(t, { toggle(t) }, { remove(t) }); RowDivider() }
+                val (done, open) = tasks.filter { it.title.contains(query.trim(), true) }.partition { it.done }
+                listOf("To do" to open, "Done" to done).forEach { (head, list) ->
+                    if (list.isNotEmpty()) item(key = head) { SectionHeader(head, Modifier.padding(16.dp, 12.dp, 16.dp, 0.dp)) }
+                    items(list, key = { it.id }) { t -> TaskRow(t, { toggle(t) }, { remove(t) }); RowDivider() }
+                }
             }
         }
         if (footer.isNotBlank()) {
@@ -140,7 +149,7 @@ fun TasksScreen(onBack: () -> Unit) {
 private fun TaskRow(t: TaskEntity, onToggle: () -> Unit, onDelete: () -> Unit) {
     val due = t.dueAt?.let { "Due " + SimpleDateFormat("EEE d MMM, HH:mm", Locale.getDefault()).format(Date(it)) }
     ListRow(
-        t.title, listOfNotNull(if (t.done) "Done" else null, due).joinToString(", ").ifEmpty { null },
+        t.title, listOfNotNull(if (t.done) "Done" else if (t.dueAt != null && t.dueAt < System.currentTimeMillis()) "Overdue" else null, due).joinToString(", ").ifEmpty { null },
         leading = { Checkbox(checked = t.done, onCheckedChange = { onToggle() }) },
         trailing = { IconButton(onClick = onDelete) { Icon(Icons.Outlined.Delete, contentDescription = "Delete task") } }
     )

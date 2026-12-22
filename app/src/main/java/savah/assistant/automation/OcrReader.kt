@@ -28,10 +28,10 @@ object OcrReader {
     fun isSupported(): Boolean = Build.VERSION.SDK_INT >= 30
 
     /** The recognised text, or null when the screen could not be read (wrong app on screen, old Android, throttled by the system). */
-    suspend fun read(service: AccessibilityService, activePackage: String): String? {
+    suspend fun read(service: AccessibilityService, activePackage: String, max: Int = MAX_CHARS): String? {
         if (!isSupported() || activePackage !in Core.store.selectedApps) return null
         val bmp = screenshot(service) ?: return null
-        return try { recognise(bmp)?.take(MAX_CHARS) } finally { bmp.recycle() }
+        return try { recognise(bmp)?.take(max) } finally { bmp.recycle() }
     }
 
     private suspend fun screenshot(service: AccessibilityService): Bitmap? {

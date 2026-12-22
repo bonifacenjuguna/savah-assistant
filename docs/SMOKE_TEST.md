@@ -171,3 +171,8 @@ Use Developer > Tools > Check a call with `{"tool": "shizuku_command", "args": {
 - S54: With a flow that starts when an app is opened: typing with the keyboard or pulling down the notification shade does not start it again.
 - S55: With Light theme selected, run `{"tool": "tap", "args": {"target": "Dark theme", "delay_seconds": 5}}` and switch to Settings > Display & Brightness: it turns dark and says Verified. Then the same with "Light theme".
 - S56: Home > Tools: Check a call is at the top. Tap Show all tools, search `theme` or `tap`, scroll inside the box, open a schema, then Hide the tools.
+- S57: Run `{"tool": "read_screen", "args": {"delay_seconds": 5, "use_ocr": true}}`, switch to Settings: the result ends with the words seen by OCR.
+- S58: Open Tasks, Notes (save one with New note), Reminders (tap Clear shown) and Today: headings and buttons are readable.
+- S59: Tools: run `{"tool": "split_bill", "args": {"total": 100, "people": 4, "tip_percent": 10}}`: each pays 27.50. In Tasks, type in Search tasks: the list narrows.
+- S60: Home > Tools > Run all scenarios: Settings opens, then Savah shows a table with 10 PASS or FAIL rows.
+- S61: Home > Toolbox: tap "What should I do next?", then Split a bill with 100, 4, 10 (each pays 27.50) and tap Copy.

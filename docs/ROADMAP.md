@@ -9,7 +9,9 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-**Current version: 0.0.15-beta.4** 🔲 Tools page tidy-up built, waiting for your check (S56). 0.0.15-beta.3 tap fix ✅ confirmed on the phone (S55). 0.0.15-beta.2 ✅ quality gates passed; phone taps S48 to S54 still to do. 4.1 + 4.2 ✅ quality gates passed; phone taps S41 to S49 🔲 still to do. 0.0.14-beta.1 taps N1 to N10 still to do. Open: detekt and ktlint. Next: **Steps 4.3 + 4.4**.
+**Current version: 0.0.16-beta.1** 🟢 Step 4.3 built, waiting for check (S57). Step 4.4 also built, check S60.
+
+0.0.15-beta.4 ✅ quality gates passed and Tools page confirmed on the phone (S56); tap fix confirmed (S55). Older phone taps not reported one by one stay 🔲. 4.1 + 4.2 ✅ quality gates passed; phone taps S41 to S49 🔲 still to do. 0.0.14-beta.1 taps N1 to N10 still to do. Open: detekt and ktlint. 
 
 ### Integration phase (added 2026-12-22, before 4.1)
 
@@ -60,7 +62,7 @@ The remaining steps are built in this order. This replaces the one-step-per-day 
 | 2 | 3.1 + 3.2 Privileges, screen reading | ✅ Done in 0.0.11-beta.1 |
 | 3 | 3.3 Shizuku | ✅ Done in 0.0.12-beta.1 |
 | 4 | 4.1 + 4.2 Screen tools, verify | ✅ Done in 0.0.15-beta.1 (phone taps still to do) |
-| 5 | 4.3 + 4.4 Vision, scenarios | ⏳ **Next** |
+| 5 | 4.3 + 4.4 Vision, scenarios | 4.3 🟢 built, check S57 · 4.4 🟢 built, check S60 |
 | 6 | 5.1 + 6.1 Command rules, brain | ⏳ |
 | 7 | 5.2 Speech-to-text | ⏳ |
 | 8 | 5.3 + 5.4 Voice in and out | ⏳ |
@@ -304,11 +306,13 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 - **Catch errors**: break the expected state on purpose; the loop must detect it and stop, not continue blindly.
 
 ### Step 4.3: Fallback vision (Days 24-25)
+- **Status**: built in 0.0.16-beta.1, waiting for check (S57). Accuracy is not recorded yet.
 - **Build**: screenshot + on-device OCR when the accessibility tree is empty.
 - **See it**: read text from an app that hides its tree.
 - **Catch errors**: compare OCR result against known text; record accuracy.
 
 ### Step 4.4: Scripted scenarios (Day 26)
+- **Status**: built in 0.0.16-beta.1, waiting for check (S60). Toggle-setting and notification scenarios still to add.
 - **Build**: 10 "golden scenarios" (e.g., open app, search, toggle setting, read notification) as automated tests.
 - **See it**: one button runs all scenarios and shows a pass/fail table.
 - **Catch errors**: this table becomes your regression suite for the rest of the project.

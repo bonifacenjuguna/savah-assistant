@@ -1,8 +1,24 @@
 # Changelog
 
+## 0.0.16-beta.1
+
+Version code 23. Built, waiting for the owner's check.
+
+App
+- Tasks, Notes, Reminders and Today screens tidied; notes can be written on screen.
+- New tool `clear_shown_reminders`. OCR in `read_screen` keeps up to 2000 characters.
+- 11 new tools (money, dates, numbers, tasks, reminders). Tasks has a search box. Screen tools prefer a whole word over part of a word.
+- Step 4.4: 10 golden scenarios with a pass/fail table (Tools page and `run_scenarios`).
+- New Toolbox screen (Home > Plan): input boxes and answers for planner, focus, money and date tools. New `suggest_next_task` and `focus_plan`.
+- Fixed a crash on opening the tools: the `run_scenarios` time limit was too long. New check `tools/limit-checks`.
+- `read_screen` reads the words with on-device OCR when an app tells Accessibility very little, or when `use_ocr` is true (Step 4.3).
+
+Docs and tests
+- Two unit tests, smoke tap S57.
+
 ## 0.0.15-beta.4
 
-Version code 22. Built, waiting for the owner's check.
+Version code 22. ✅ Confirmed by the owner.
 
 App
 - Tools: Check a call is at the top. The tool list is closed until you open it, has a search box and scrolls inside its own box.
@@ -12,7 +28,7 @@ Docs and tests
 
 ## 0.0.15-beta.3
 
-Version code 21. Built, waiting for the owner's check.
+Version code 21. ✅ Confirmed by the owner.
 
 Fixes
 - `tap` (and the flow click step) now works on words that are not pressable themselves, such as "Dark theme": it presses the round button or box that belongs to them, or touches the words.
@@ -22,7 +38,7 @@ Docs and tests
 
 ## 0.0.15-beta.2
 
-Fixes from the owner's phone, and every app in Supported Apps. Version code 20. Built, waiting for the owner's check.
+Fixes from the owner's phone, and every app in Supported Apps. Version code 20. ✅ Confirmed by the owner.
 
 App
 - Every app is on by default, system apps included; newly installed apps are turned on too. Turn off any you like.

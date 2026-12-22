@@ -141,6 +141,7 @@ fun HomeScreen(vm: LibraryViewModel, go: (Dest) -> Unit, onMenu: () -> Unit, ope
         SectionHeader("Plan")
         ShortcutList(
             listOf(
+                Shortcut(Dest.TOOLBOX.icon, "Toolbox", "What next, focus, bills, dates") { go(Dest.TOOLBOX) },
                 Shortcut(Dest.TODAY.icon, "Today", "Events, tasks and reminders") { go(Dest.TODAY) },
                 Shortcut(Dest.TASKS.icon, "Tasks", "Add and tick off") { go(Dest.TASKS) },
                 Shortcut(Dest.NOTES.icon, "Notes", "Read and search") { go(Dest.NOTES) },

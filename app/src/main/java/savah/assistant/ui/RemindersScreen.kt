@@ -1,5 +1,6 @@
 package savah.assistant.ui
 
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -37,8 +38,11 @@ fun RemindersScreen(onBack: () -> Unit) {
         AvTopBar("Reminders", onBack)
         if (all.isEmpty()) EmptyState(Icons.Outlined.NotificationsActive, "No reminders", "Add one with the set_reminder tool, in Developer > Tools or a Run tool flow step.")
         else Group(Modifier.weight(1f).padding(horizontal = 16.dp)) {
+            val (shown, waiting) = all.partition { it.done }
             LazyColumn {
-                items(all, key = { it.id }) { r ->
+                listOf("Upcoming" to waiting, "Already shown" to shown.reversed()).forEach { (head, list) ->
+                    if (list.isNotEmpty()) item(key = head) { SectionHeader(head, Modifier.padding(16.dp, 12.dp, 16.dp, 0.dp)) }
+                    items(list, key = { it.id }) { r ->
                     ListRow(
                         "#${r.id}  ${r.title}", DueDate.show(r.remindAt, ZoneId.systemDefault()) + if (r.done) " (shown)" else " (waiting)",
                         trailing = {
@@ -48,6 +52,12 @@ fun RemindersScreen(onBack: () -> Unit) {
                         }
                     )
                     RowDivider()
+                    }
+                }
+                if (shown.isNotEmpty()) item(key = "clear") {
+                    TextButton(onClick = {
+                        scope.launch { withContext(Dispatchers.IO) { shown.forEach { Reminders.delete(ctx, it.id) } }; bump++ }
+                    }) { Text("Clear shown") }
                 }
             }
         }
