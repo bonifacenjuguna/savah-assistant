@@ -99,7 +99,7 @@ object PrivilegeStatus {
         return listOf(
             // Tier 0: the person grants these in normal dialogs.
             item(0, "Notifications", Permissions.notifications(ctx), "Savah can show notifications", "Notifications are off or not allowed", pmGrant("POST_NOTIFICATIONS")),
-            item(0, "Microphone", Permissions.microphone(ctx), "Allowed", "Not allowed (needed for voice, Step 5.2)", pmGrant("RECORD_AUDIO")),
+            item(0, "Microphone", Permissions.microphone(ctx), "Allowed", "Not allowed (needed for voice, Menu > Plan > Voice)", pmGrant("RECORD_AUDIO")),
             item(0, "Calendar", Permissions.calendar(ctx), "Savah can read and add calendar events", "Not allowed (needed for create_event and Today, Step 2.4)", pmGrant("READ_CALENDAR") + " ; " + pmGrant("WRITE_CALENDAR")),
             item(0, "Photos and videos", Permissions.mediaRead(ctx), "Allowed", "Not allowed", pmGrant("READ_MEDIA_IMAGES")),
 

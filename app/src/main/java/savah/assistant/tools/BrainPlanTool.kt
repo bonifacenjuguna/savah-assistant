@@ -1,8 +1,7 @@
 package savah.assistant.tools
 
 import savah.assistant.brain.Brain
-import savah.assistant.brain.FakeBrain
-import savah.assistant.brain.RuleBrain
+import savah.assistant.brain.Brains
 
 /** Shows what a brain would do with a sentence. Runs nothing. */
 class BrainPlanTool(private val tools: () -> List<Tool>) : Tool {
@@ -18,7 +17,7 @@ class BrainPlanTool(private val tools: () -> List<Tool>) : Tool {
     )
 
     override suspend fun execute(args: Map<String, Any?>): ToolResult {
-        val brain: Brain = if (args["brain"] == "fake") FakeBrain() else RuleBrain()
+        val brain: Brain = Brains.make(args["brain"] as? String ?: Brains.activeId)
         val plan = brain.think(args["text"] as String)
         plan.question?.let { return ToolResult.Success(it) }
         val all = tools()

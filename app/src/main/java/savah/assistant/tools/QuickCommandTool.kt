@@ -64,7 +64,7 @@ class QuickCommandTool(private val tools: () -> List<Tool>) : Tool {
     )
 
     override suspend fun execute(args: Map<String, Any?>): ToolResult {
-        val plan = savah.assistant.brain.RuleBrain().think(args["text"] as String)
+        val plan = savah.assistant.brain.Brains.active().think(args["text"] as String)
         plan.question?.let { return ToolResult.Failure(it) }
         // Check every step before running any, so a chain never stops half way for a reason known up front.
         val ready = plan.steps.map { step ->

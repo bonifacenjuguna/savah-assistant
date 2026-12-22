@@ -1,6 +1,19 @@
 # Changelog
 
-## 0.0.17-beta.1 (built, waiting for check)
+## 0.0.18-beta.1 (built, waiting for check)
+
+### App
+- Step 5.2: offline speech to text (Vosk). New page Menu > Plan > Voice: import a model, try the microphone, run a quiet/noisy accuracy test.
+- Home has a Speak button. It only fills the command box; nothing runs until you tap Go.
+- New tools: listen, speech_status, speech_accuracy, speech_report. listen works in a Run tool flow step while Savah is on screen.
+- Spoken numbers and times become digits ("six fifteen a m" gives 6:15 am, "twelve hundred" gives 1200).
+- Developer > Console: a Brain dropdown (Rules or Fake), which finishes Step 6.1.
+
+### Docs and tests
+- New unit tests for listening, the model zip, number rules, accuracy and the voice tools.
+- New check tools/speech-checks. NOTICES lists Vosk and JNA.
+
+## 0.0.17-beta.1 (quality gates passed)
 
 ### App
 - Live answers: battery, network, tasks and more update by themselves while the app is open.

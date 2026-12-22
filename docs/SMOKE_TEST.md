@@ -188,3 +188,14 @@ Use Developer > Tools > Check a call with `{"tool": "shizuku_command", "args": {
 - [ ] Tools > quick_command, "torch on and then battery": torch lights, battery shown.
 - [ ] Home bell: badge count matches the shade; try Snooze, Make task, Sweep.
 - [ ] Home box: "remind me to call mom", then reply "at 5pm": one reminder is offered.
+
+## Step 5.2 Voice (Menu > Plan > Voice)
+First, once: in the phone browser open alphacephei.com/vosk/models and download `vosk-model-small-en-us-0.15.zip`. Do not unzip it.
+- S62: Tap Microphone and allow it. Tap Import model zip, pick the file: "Model ready: vosk-model-small-en-us-0.15".
+- S63: Tap Speak, say "set a timer for ten minutes": the text shows `set a timer for 10 minutes` and "Would do: set timer 600". No timer starts.
+- S64: Home > Speak, say "open chrome": the box fills. Chrome opens only after Go and Do it.
+- S65: Accuracy test: record each sentence in a quiet room, then with noise (radio or TV). The two averages appear below.
+- S66: Turn on aeroplane mode and repeat S63: it still works.
+- S67: Home > Tools, run `{"tool": "listen"}` and speak. In Developer > History the entry says "Heard N word(s)", not your words.
+- S68: Developer > Console > Brain > Fake. On Home type `battery status please now`: it says FakeBrain has no script. Set Brain back to Rules.
+

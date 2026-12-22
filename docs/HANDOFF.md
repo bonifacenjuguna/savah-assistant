@@ -1,6 +1,6 @@
 # Handoff: read this first in a new chat
 
-> ## Built, waiting for check: 5.1 + 6.1 (0.0.17-beta.1). Left: brain dropdown in the console.
+> ## 🔲 0.0.18-beta.1: Step 5.2 (speech-to-text) and the console brain dropdown are built, waiting for your check (S62 to S68). Next: Steps 5.3 + 5.4.
 
 
 This file is the memory of the project. A new chat does not remember earlier chats, so everything it needs is here, in `ROADMAP.md`,
@@ -13,7 +13,8 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
-- **➡️ NEXT: Steps 5.1 + 6.1.** 0.0.16-beta.4 ✅ quality gates passed and the app is good (owner); the upgrade before 5.1 is finished. Phone taps 79 to 85 were not reported one by one. This replaces older "waiting" and "Next" notes below.
+- **0.0.18-beta.1: Step 5.2 built, waiting for check (S62 to S68; nothing compiled).** Code in `speech/`: `SpeechSession` (stop rules, plain Kotlin), `SpokenText` (number and time rules; its Python twin and shared lines are in `tools/speech-checks` and `test/resources/speech`, change all together), `WordAccuracy`, `AccuracyLog` (one note, "Speech test log"), `SpeechModel` (safe zip import into filesDir, not in backups), `AndroidSpeech` (Vosk + AudioRecord). Screen `ui/VoiceScreen.kt`. Console brain dropdown: `brain/Brains.kt` (memory only). New dependencies: `vosk-android:0.3.47`, `jna:5.13.0` (first build needs internet for Gradle). Not possible: listening while Savah is off screen (Android sends silence), no wake word. **Next: 5.3 + 5.4.**
+- **➡️ NEXT: Step 5.2.** 0.0.17-beta.1 ✅ quality gates and phone checks passed (owner). Still open: console brain dropdown.
 - **0.0.16-beta.2: 4.4 completed (theme and notification scenarios with cleanup), waiting for check S60; not compiled. S57 ✅ S59 ✅ (owner).** Replaces older notes saying 4.4 is partly done. Open: OCR accuracy recording.
 - **0.0.16-beta.1 ✅ quality gates passed (owner).** This replaces the "waiting" and "nothing compiled" notes below about this build. The owner said the phone is good; S57 to S61 were not reported one by one and stay open. 4.3 ✅, 4.4 ⚠️ (toggle-setting and notification scenarios, OCR accuracy recording). **Next: finish 4.4.**
 - **0.0.16-beta.1: Step 4.3 built, waiting for check (S57; nothing compiled).** `read_screen` calls `ScreenReader.ocr()` (reuses `automation/OcrReader`) on a weak tree or with `use_ocr`. Words stay out of history. OCR accuracy recording is left for 4.4. Same build (not yet built by the owner): planner screens tidied, note writing on screen, `clear_shown_reminders` (no unit test yet), smoke tap S58. Also 11 more tools, Tasks search, whole-word matching in `ScreenMatch` (smoke tap S59). **4.4 built too** (`tools/Scenarios.kt`, `run_scenarios`, smoke tap S60; no toggle-setting or notification scenario yet). Also `ui/ToolboxScreen.kt` (`Dest.TOOLBOX`), `suggest_next_task`, `focus_plan` (no unit tests yet, smoke tap S61). **Next: confirm 4.3 and 4.4.**

@@ -36,8 +36,8 @@ android {
         applicationId = "savah.assistant"
         minSdk = 26
         targetSdk = 34
-        versionCode = 28
-        versionName = "0.0.17-beta.1"
+        versionCode = 29
+        versionName = "0.0.18-beta.1"
     }
 
     signingConfigs {
@@ -110,6 +110,9 @@ dependencies {
     val shizuku = "13.1.5"
     implementation("dev.rikka.shizuku:api:$shizuku")
     implementation("dev.rikka.shizuku:provider:$shizuku")
+    // Step 5.2: offline speech to text (Vosk, Apache 2.0) and the JNA bridge it needs. No internet: the person imports the model.
+    implementation("com.alphacephei:vosk-android:0.3.47@aar")
+    implementation("net.java.dev.jna:jna:5.13.0@aar")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
     debugImplementation("androidx.compose.ui:ui-tooling")

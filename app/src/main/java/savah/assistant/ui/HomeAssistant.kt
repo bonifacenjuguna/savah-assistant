@@ -13,7 +13,7 @@ import savah.assistant.tools.*
 
 /** The assistant on Home: today at a glance, one box for anything, and saved routines. */
 @Composable
-fun HomeAssistant() {
+fun HomeAssistant(go: (Dest) -> Unit) {
     val ctx = LocalContext.current
     val registry = remember { Tools.get(ctx) }
     val scope = rememberCoroutineScope()
@@ -69,17 +69,28 @@ fun HomeAssistant() {
         if (input.isBlank()) return
         pending = emptyList()
         live = emptyList()
-        val chained = savah.assistant.brain.RuleBrain().think(input).steps.size > 1
+        val brain = savah.assistant.brain.Brains.active()
+        val chained = brain.think(input).steps.size > 1
         val plan = ActionCommands.plan(input, routines = routines)?.takeUnless { it.size < 2 && chained }
         if (plan != null) { asked = ""; preview(plan); return }
         // A reply such as "at 5pm" completes the question asked just before.
-        val brain = savah.assistant.brain.RuleBrain()
         var thought = brain.think(input)
         if (thought.question != null && asked.isNotEmpty()) brain.think("$asked $input").let { if (it.question == null) thought = it }
         thought.question?.let { asked = input; answer = it; return }
         asked = ""
         val calls = thought.steps.map { ToolCall(it.tool, it.args) }
         if (calls.all { c -> registry.get(c.tool)?.spec?.risk == RiskLevel.LOW }) execute(calls) else preview(calls)
+    }
+
+    // Speaking only fills the box. Nothing runs until Go is tapped and, for changes, Do it.
+    val speech = remember { savah.assistant.speech.AndroidSpeech.get(ctx) }
+    val listening by speech.live.collectAsState()
+    fun speak() {
+        pending = emptyList(); live = emptyList(); answer = ""
+        scope.launch {
+            val spoken = listenOnce(ctx)
+            if (spoken.ok) { text = spoken.text.take(200); answer = "Check the words, then tap Go." } else answer = spoken.text
+        }
     }
 
     LiveRefresh(live, 3000) {
@@ -99,6 +110,15 @@ fun HomeAssistant() {
                 text, { text = it.take(200); pending = emptyList(); live = emptyList(); answer = "" }, Modifier.fillMaxWidth().padding(top = 8.dp),
                 label = { Text("Ask or tell me something") }, maxLines = 3
             )
+            if (listening.active) {
+                Text(listening.partial.ifEmpty { "Listening..." }, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge)
+                SecondaryButton("Stop", Modifier.fillMaxWidth().padding(top = 8.dp)) { speech.stop() }
+            } else SecondaryButton("Speak", Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                scope.launch {
+                    val state = withContext(Dispatchers.IO) { speech.status() }
+                    if (state.model == null || !state.microphone) go(Dest.VOICE) else speak()
+                }
+            }
             PrimaryButton("Go", Modifier.fillMaxWidth().padding(top = 8.dp)) { submit(text) }
             if (pending.isNotEmpty()) PrimaryButton("Do it", Modifier.fillMaxWidth().padding(top = 8.dp)) { execute(pending) }
             if (answer.isNotEmpty()) Text(answer, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)

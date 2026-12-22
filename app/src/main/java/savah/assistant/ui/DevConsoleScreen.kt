@@ -12,6 +12,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +41,7 @@ import savah.assistant.tools.ToolCall
 import savah.assistant.tools.ToolRunner
 import savah.assistant.tools.Tools
 import kotlinx.coroutines.withContext
+import savah.assistant.brain.Brains
 import savah.assistant.core.AppLog
 import savah.assistant.core.CrashLog
 import savah.assistant.core.LogLevel
@@ -58,6 +61,8 @@ fun DevConsolePanel(onOpenTools: () -> Unit, modifier: Modifier = Modifier) {
     var bump by remember { mutableIntStateOf(0) }
     var follow by rememberSaveable { mutableStateOf(true) }
     var confirmCrash by remember { mutableStateOf(false) }
+    var brain by remember { mutableStateOf(Brains.activeId) }
+    var pickBrain by remember { mutableStateOf(false) }
     val scroll = rememberScrollState()
 
     // Read the file off the main thread. The log only ever holds the last ~400 KB, so this stays quick.
@@ -108,6 +113,17 @@ fun DevConsolePanel(onOpenTools: () -> Unit, modifier: Modifier = Modifier) {
                     val report = ToolRunner.run(Tools.get(ctx), ToolCall("shizuku_command", mapOf("command" to "whoami")), recorder = ActionLogs.get(ctx))
                     if (!report.ok) AppLog.w("Shizuku", report.text())
                     bump++
+                }
+            }
+            Box {
+                ToolChip("Brain: ${Brains.label(brain)}", Icons.Outlined.Psychology) { pickBrain = true }
+                DropdownMenu(expanded = pickBrain, onDismissRequest = { pickBrain = false }) {
+                    Brains.ids.forEach { id ->
+                        DropdownMenuItem(text = { Text(Brains.label(id)) }, onClick = {
+                            Brains.activeId = id; brain = id; pickBrain = false
+                            AppLog.i("Brain", "Active brain: ${Brains.label(id)}"); bump++
+                        })
+                    }
                 }
             }
             ToolChip("Tools", Icons.Outlined.Build, onOpenTools)

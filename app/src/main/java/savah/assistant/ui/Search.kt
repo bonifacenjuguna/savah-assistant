@@ -29,6 +29,7 @@ class Hit(val group: String, val title: String, val subtitle: String?, val icon:
 private class PageEntry(val dest: Dest, val title: String, val subtitle: String, val keywords: String)
 
 private val pages = listOf(
+    PageEntry(Dest.VOICE, "Voice", "Speak commands, speech model, accuracy test", "voice speech speak talk mic microphone listen dictate vosk model offline transcript accuracy"),
     PageEntry(Dest.OVERLAY, "Overlay Studio", "Orb, quick actions, window, appearance", "overlay floating orb handle window opacity corner radius icon size lock side snap tools theme gestures drag resize"),
     PageEntry(Dest.AUTOMATION, "Automation Studio", "Flows, triggers, conditions, actions, canvas", "automation automate flow flows workflow trigger condition action node canvas tag folder run stop emergency"),
     PageEntry(Dest.CAPTURE, "Capture", "Screenshots, recording, quality, library", "capture screenshot record recording quality fps bitrate scale microphone audio save location library files gallery photos videos"),

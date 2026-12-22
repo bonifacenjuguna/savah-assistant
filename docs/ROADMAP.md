@@ -1,6 +1,6 @@
 # Savah Roadmap: Build Visible, Catch Errors Early
 
-> ## Built, waiting for check: 5.1 + 6.1 (0.0.17-beta.1). Left: brain dropdown in the console.
+> ## 🔲 0.0.18-beta.1: Step 5.2 (speech-to-text) and the console brain dropdown are built, waiting for your check (S62 to S68). Next: Steps 5.3 + 5.4.
 
 
 > Rule of this roadmap: **every step ends with something you can see or run**, and **every step has a check that catches errors before the next step begins**.
@@ -12,10 +12,10 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-> ## ➡️ NEXT STEP: 5.1 + 6.1 (command rules, brain)
+> ## ➡️ NEXT STEP: 5.3 + 5.4 (voice to action, spoken feedback), after 5.2 is confirmed
 > Done last: 4.3 + 4.4 ✅
 
-**Current version: 0.0.16-beta.4** ✅ quality gates passed (owner), app opens and reported good (50+ offline tools, command box, routines, Home assistant). Phone taps 79 to 85 not reported one by one stay 🔲. **Next: Steps 5.1 + 6.1.** 0.0.16-beta.2 ✅ quality gates passed, S57 ✅ S59 ✅ S60 ✅.
+**Current version: 0.0.18-beta.1** 🔲 built, waiting for your check (S62 to S68). Before it: 0.0.17-beta.1 ✅ (5.1 + 6.1).
 
 0.0.16-beta.1 ✅ quality gates passed (owner). Phone reported good; taps not reported one by one stay 🔲. 
 
@@ -71,8 +71,8 @@ The remaining steps are built in this order. This replaces the one-step-per-day 
 | 3 | 3.3 Shizuku | ✅ Done in 0.0.12-beta.1 |
 | 4 | 4.1 + 4.2 Screen tools, verify | ✅ Done in 0.0.15-beta.1 (phone taps still to do) |
 | 5 | 4.3 + 4.4 Vision, scenarios | ✅ done (S57 ✅ S60 ✅). OCR accuracy not recorded yet |
-| 6 | 5.1 + 6.1 Command rules, brain | 🔲 built, waiting for check |
-| 7 | 5.2 Speech-to-text | ⏳ |
+| 6 | 5.1 + 6.1 Command rules, brain | ✅ |
+| 7 | 5.2 Speech-to-text | 🔲 built in 0.0.18-beta.1, waiting for check |
 | 8 | 5.3 + 5.4 Voice in and out | ⏳ |
 | 9 | 6.2 Model benchmark | ⏳ |
 | 10 | 6.3 Local AI | ⏳ |
@@ -339,6 +339,7 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 - **Catch errors**: test table of 50 phrases (including typos and variations); track match accuracy.
 
 ### Step 5.2: Speech-to-text (Days 29-30)
+- **Status**: 🔲 built in 0.0.18-beta.1, not compiled yet. Word accuracy and delay are recorded on the Voice page (taps S62 to S68).
 - **Build**: offline speech with Vosk first (switch to Whisper later if accuracy is not enough).
 - **See it**: press mic, speak, see the transcript.
 - **Catch errors**: test in quiet and noisy rooms; record word accuracy and latency.

@@ -78,7 +78,7 @@ fun HomeScreen(vm: LibraryViewModel, go: (Dest) -> Unit, onMenu: () -> Unit, ope
 
         val workflowName = workflows.firstOrNull { it.id == active }?.name
         val idle = !recording && workflowName == null && !observing
-        HomeAssistant()
+        HomeAssistant(go)
         SectionHeader("Running now")
         if (idle) {
             // Nothing to show, so nothing is boxed: one calm line.
@@ -142,6 +142,7 @@ fun HomeScreen(vm: LibraryViewModel, go: (Dest) -> Unit, onMenu: () -> Unit, ope
         SectionHeader("Plan")
         ShortcutList(
             listOf(
+                Shortcut(Dest.VOICE.icon, "Voice", "Speak a command, offline") { go(Dest.VOICE) },
                 Shortcut(Dest.TOOLBOX.icon, "Toolbox", "Search tools, maths, text, dates") { go(Dest.TOOLBOX) },
                 Shortcut(Dest.TODAY.icon, "Today", "Events, tasks and reminders") { go(Dest.TODAY) },
                 Shortcut(Dest.TASKS.icon, "Tasks", "Add and tick off") { go(Dest.TASKS) },

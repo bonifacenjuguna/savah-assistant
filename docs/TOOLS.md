@@ -20,6 +20,10 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | Tool | Risk | What it does |
 |---|---|---|
 | `echo` | low | Repeats a text (1 to 5 times, optionally in capitals). Changes nothing. A weak tree, or `use_ocr: true`, adds the words read by OCR (Android 11+, 500 characters). |
+| `listen` | medium | Listens to one spoken sentence, offline, and gives the words (`seconds` 3 to 20, `tidy` writes digits). The history keeps only the word count. |
+| `speech_status` | low | Is voice ready: model and microphone. |
+| `speech_accuracy` | medium | Scores `heard` against `expected`; with `condition` (quiet or noisy) the result is saved in a note. |
+| `speech_report` | low | Average accuracy and delay of the saved speech tests. |
 | `get_time` | low | Tells the date and time (`iso`, `time` or `date`). Changes nothing. |
 | `log_note` | medium | Writes a note into Savah's own log. The only side effect. |
 | `create_task` | medium | Adds a task to Menu > Plan > Tasks (Step 2.2). Refuses an empty title, a due time in the past and a second open task with the same title (unless `allow_duplicate` is true). |
@@ -235,6 +239,9 @@ changed: the result, the message, the check and the steps. The time of the run a
 Some differences are expected: `get_time` always says a new time.
 
 Try it: run `{"tool": "echo", "args": {"text": "hello", "times": 2}}` in Developer > Tools, open Developer > History and tap Replay.
+
+## Voice (Step 5.2)
+`listen` works while Savah is on screen; Android gives a background app silence, and the tool says so. In a flow: `words={"tool": "listen"}` keeps the sentence in `words` (treated as private).
 
 ## Not built yet
 Moving the action log into the database (Step 2.1). The Brain that proposes calls (Phase 5).
