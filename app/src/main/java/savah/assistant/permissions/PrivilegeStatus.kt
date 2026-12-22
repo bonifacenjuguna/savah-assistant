@@ -33,7 +33,9 @@ data class PrivilegeItem(
     val label: String,
     val detail: String,
     val state: PrivState,
-    val fix: String? = null
+    val fix: String? = null,
+    /** Tapping the row asks for this permission on the phone. */
+    val askShizuku: Boolean = false
 )
 
 /** Pure text and counting helpers, kept free of Android classes so they can be unit tested. */
@@ -116,12 +118,12 @@ object PrivilegeStatus {
             item(2, "Accessibility Service", Permissions.accessibility(ctx), "Running: Savah can read and operate the screen", "Not running", "scripts/setup_adb -EnableAccessibility  (or --enable-accessibility)"),
 
             // Tier 3 and 4 are planned in the roadmap. They are never red.
-            PrivilegeItem(3, "Shizuku", "Not built yet (roadmap Step 3.3)", PrivState.PLANNED),
+            shizuku(ctx),
             deviceOwner(ctx)
         )
     }
 
-    /** Step 3.1: what is granted or running right now. Shizuku is never in the set until Step 3.3 builds it. */
+    /** Step 3.1: what is granted or running right now.  */
     fun grants(ctx: Context): Set<Grant> = buildSet {
         if (Permissions.calendar(ctx)) add(Grant.CALENDAR)
         if (Permissions.notificationListener(ctx)) add(Grant.NOTIFICATION_ACCESS)
@@ -129,7 +131,15 @@ object PrivilegeStatus {
         if (granted(ctx, Manifest.permission.WRITE_SECURE_SETTINGS)) add(Grant.SECURE_SETTINGS)
         // The running service, not just the switch in Android's settings.
         if (savah.assistant.accessibility.SavahAccessibilityService.instance != null) add(Grant.ACCESSIBILITY)
+        if (shizuku(ctx).state == PrivState.GRANTED) add(Grant.SHIZUKU)
         if (deviceOwner(ctx).state == PrivState.GRANTED) add(Grant.DEVICE_OWNER)
+    }
+
+    /** Optional: without it, Accessibility takes over. So it is never red. */
+    private fun shizuku(ctx: Context): PrivilegeItem {
+        val state = savah.assistant.shizuku.AndroidShell.stateOf(ctx)
+        return if (state == savah.assistant.shizuku.ShizukuState.READY) PrivilegeItem(3, "Shizuku", "Savah can run its fixed commands", PrivState.GRANTED)
+        else PrivilegeItem(3, "Shizuku", state.help, PrivState.OPTIONAL, askShizuku = state == savah.assistant.shizuku.ShizukuState.NO_PERMISSION)
     }
 
     private fun deviceOwner(ctx: Context): PrivilegeItem {

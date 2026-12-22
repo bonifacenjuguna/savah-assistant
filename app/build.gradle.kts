@@ -36,8 +36,8 @@ android {
         applicationId = "savah.assistant"
         minSdk = 26
         targetSdk = 34
-        versionCode = 15
-        versionName = "0.0.11-beta.1"
+        versionCode = 16
+        versionName = "0.0.12-beta.1"
     }
 
     signingConfigs {
@@ -72,7 +72,7 @@ android {
         htmlReport = true
         textReport = true
     }
-    buildFeatures { compose = true; buildConfig = true }
+    buildFeatures { compose = true; buildConfig = true; aidl = true }
 }
 
 // Step 2.1: Room writes a copy of the table layout of every database version into app/schemas. Commit those files:
@@ -106,6 +106,10 @@ dependencies {
     val room = "2.6.1"
     implementation("androidx.room:room-runtime:$room")
     ksp("androidx.room:room-compiler:$room")
+    // Step 3.3: Shizuku (runs a few fixed commands with adb rights). It talks to the Shizuku app on the phone only; no internet.
+    val shizuku = "13.1.5"
+    implementation("dev.rikka.shizuku:api:$shizuku")
+    implementation("dev.rikka.shizuku:provider:$shizuku")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
     debugImplementation("androidx.compose.ui:ui-tooling")

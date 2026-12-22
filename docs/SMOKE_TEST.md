@@ -115,3 +115,12 @@ Use a date a few days ahead (replace 2026-12-28). Taps C1 to C8 and D1 to D4.
 - P4: Repeat for Chrome and Calculator. Note any that says "Weak tree".
 - P5: Run the chip again and stay in Savah: amber line "Savah itself is in front". Developer > History: the good runs show only a summary line.
 - P6: On the PC run `adb shell am force-stop savah.assistant`, open Savah, wait 5 seconds, repeat P3. It works again (needs the Secure settings grant and "Keep Accessibility on").
+
+## Step 3.3 Shizuku
+Use Developer > Tools > Check a call with `{"tool": "shizuku_command", "args": {...}}`.
+- Z1: Before starting Shizuku: `{"command": "key", "key": "home"}` goes home "through Accessibility instead".
+- Z2: Same state, `{"command": "whoami"}`: red, says why.
+- Z3: Install and start Shizuku. Privilege Status > Shizuku > tap, allow. The row turns green.
+- Z4: Developer > Console > Shizuku test: shows `uid=2000(shell)`.
+- Z5: `{"command": "get_setting", "setting": "screen_off_timeout"}` shows a number; `{"command": "open_settings"}` opens Settings.
+- Z6: Stop Shizuku, repeat Z1: it falls back again, no crash.

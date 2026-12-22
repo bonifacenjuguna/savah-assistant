@@ -10,8 +10,8 @@ import java.time.format.DateTimeFormatter
  */
 object BuiltInTools {
 
-    fun all(launcher: AppLauncher, data: DataAccess = DataAccess.Unavailable, screen: savah.assistant.screen.ScreenReader = savah.assistant.screen.ScreenReader.Unavailable): List<Tool> =
-        listOf(Echo, GetTime, LogNote, TestDangerous, TestFlaky(), OpenAppTool(launcher), CreateTaskTool(data), UpdateTaskTool(data), CreateNoteTool(data), SearchNotesTool(data), SetReminderTool(data), CreateEventTool(data), ListEventsTool(data), ReadScreenTool(screen))
+    fun all(launcher: AppLauncher, data: DataAccess = DataAccess.Unavailable, screen: savah.assistant.screen.ScreenReader = savah.assistant.screen.ScreenReader.Unavailable, shell: savah.assistant.shizuku.Shell = savah.assistant.shizuku.Shell.Unavailable): List<Tool> =
+        listOf(Echo, GetTime, LogNote, TestDangerous, TestFlaky(), OpenAppTool(launcher), CreateTaskTool(data), UpdateTaskTool(data), CreateNoteTool(data), SearchNotesTool(data), SetReminderTool(data), CreateEventTool(data), ListEventsTool(data), ReadScreenTool(screen), ShizukuCommandTool(shell))
 
     /** LOW: repeats a text. Changes nothing. */
     object Echo : Tool {

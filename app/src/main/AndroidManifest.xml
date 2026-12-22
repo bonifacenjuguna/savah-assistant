@@ -39,6 +39,7 @@
     <uses-permission android:name="android.permission.DUMP" tools:ignore="ProtectedPermissions" />
 
     <queries>
+        <package android:name="moe.shizuku.privileged.api" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -139,6 +140,15 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/flow_widget_info" />
         </receiver>
+
+        <!-- Step 3.3: how the Shizuku app hands Savah its connection. Only Shizuku (shell or root) can call it. -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

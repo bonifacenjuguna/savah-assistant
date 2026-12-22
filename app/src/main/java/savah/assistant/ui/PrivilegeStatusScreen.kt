@@ -108,6 +108,7 @@ private fun PrivilegeRow(item: PrivilegeItem, mode: savah.assistant.core.ThemeMo
     ListRow(
         item.label, item.detail, null,
         trailing = { StatusChip(text, color) },
-        onClick = item.fix?.takeIf { item.state == PrivState.MISSING }?.let { fix -> { copyToClipboard(ctx, "ADB command", fix, "ADB command copied") } }
+        onClick = if (item.askShizuku) { { savah.assistant.shizuku.AndroidShell.askPermission() } }
+            else item.fix?.takeIf { item.state == PrivState.MISSING }?.let { fix -> { copyToClipboard(ctx, "ADB command", fix, "ADB command copied") } }
     )
 }

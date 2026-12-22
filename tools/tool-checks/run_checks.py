@@ -285,7 +285,19 @@ def check_read_screen_is_private():
     if "isPassword" not in read("app/src/main/java/savah/assistant/accessibility/SavahAccessibilityService.kt"): return "password fields must stay hidden"
 
 
+def check_shizuku_runs_only_fixed_commands():
+    # Step 3.3.
+    if {n: r for _, n, r in kotlin_tools()}.get("shizuku_command") != "MEDIUM": return "shizuku_command must exist and be MEDIUM risk"
+    tool = read(TOOLS_DIR + "/ShizukuCommandTool.kt")
+    for word in ("allowed = ShellCommands.COMMANDS", "allowed = ShellCommands.KEYS", "allowed = ShellCommands.SETTINGS", "ShellCommands.argv("):
+        if word not in tool: return f"ShizukuCommandTool.kt lost '{word}': no free text may reach the shell"
+    cmds = read("app/src/main/java/savah/assistant/shizuku/ShellCommands.kt")
+    if re.search(r'"(sh|su)"', cmds) or '"-c"' in cmds: return "ShellCommands must never start a shell interpreter"
+    if "ShizukuProvider" not in read("app/src/main/AndroidManifest.xml"): return "the manifest lost ShizukuProvider"
+
+
 CHECKS = [
+    ("shizuku: only fixed commands, no shell interpreter, provider declared", check_shizuku_runs_only_fixed_commands),
     ("screen: read_screen is low risk, limited to supported apps and keeps screen text out of the history", check_read_screen_is_private),
     ("tools: the tool classes are found", check_some_tools_found),
     ("tools: names are valid and unique", check_names_are_valid_and_unique),

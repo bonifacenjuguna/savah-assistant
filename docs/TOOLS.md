@@ -30,6 +30,7 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | `create_event` | medium | Adds an event to the phone's calendar (Step 2.4). `start` `2026-12-31` is all-day, `2026-12-31 18:30` is timed. Refuses a past start, an end before the start and the same event twice (unless `allow_duplicate`). |
 | `list_events` | low | Lists calendar events from a date (default today) for 1 to 14 days. Changes nothing (Step 2.4). |
 | `read_screen` | low | Lists the elements on a supported app's screen as a tree (Step 3.2). Changes nothing. |
+| `shizuku_command` | medium | Runs one fixed command with adb rights through Shizuku (Step 3.3). Keys fall back to Accessibility. |
 | `open_app` | low | Opens an installed app by name or package (Step 1.2). Unknown or ambiguous names fail with a clear message and open nothing. |
 | `test_dangerous` | high | Pretends to be dangerous and does nothing. It exists so Step 1.3 has something to guard. |
 | `test_flaky` | low | Fails its first tries on purpose (`fail_first`, 0 to 5), then works. Changes nothing. It exists so the retries in Step 1.4 can be seen. |
@@ -70,6 +71,11 @@ Try them: Developer > Tools > Check a call, for example `{"tool": "create_event"
 `{"tool": "read_screen", "args": {"delay_seconds": 5}}`, then switch to the app within 5 seconds (or Developer > Console > **Read screen in 5 s**).
 The app must be in Supported Apps, with Accessibility and the Accessibility engine on. Password fields are hidden. At most 120 lines. Fewer than 3 useful elements is reported as a **weak tree**.
 The history keeps only the summary line; the full tree goes to the app log (so Console > Share includes it).
+
+## Shizuku (Step 3.3)
+Optional. Install the Shizuku app, start it (its own screen explains wireless debugging or gives the adb command), then Privilege Status > Shizuku > tap to allow. It must be started again after every phone restart.
+Calls: `{"tool": "shizuku_command", "args": {"command": "whoami"}}`, `{"command": "get_setting", "setting": "screen_off_timeout"}`, `{"command": "key", "key": "home"}`, `{"command": "open_settings"}`.
+The list lives in `shizuku/ShellCommands.kt`. No typed text reaches the shell.
 
 ## What the schema looks like
 `ToolSchema.toJson(spec)` gives the text shown on the Tools screen and later handed to a model:

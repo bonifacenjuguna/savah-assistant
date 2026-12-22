@@ -19,6 +19,7 @@ Keep this list in step with `app/build.gradle.kts`: add or remove a row whenever
 | kotlinx.coroutines (Android) | 1.8.1 | Apache 2.0 |
 | Kotlin standard library | with the Kotlin compiler | Apache 2.0 |
 | Google ML Kit Text Recognition (bundled on-device model, Latin script) | 16.0.1 | Google ML Kit terms of service (not open source) |
+| Shizuku API and provider (dev.rikka.shizuku) | 13.1.5 | MIT |
 | Mozilla Rhino, the JavaScript engine that runs scripts | 1.7.15 | Mozilla Public License 2.0 |
 | Poppins Medium, the lettering of screen titles | Poppins Project Authors | SIL Open Font License 1.1 |
 

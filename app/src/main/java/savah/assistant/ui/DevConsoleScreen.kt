@@ -103,6 +103,13 @@ fun DevConsolePanel(onOpenTools: () -> Unit, modifier: Modifier = Modifier) {
                     bump++
                 }
             }
+            ToolChip("Shizuku test", Icons.Outlined.Terminal) {
+                scope.launch {
+                    val report = ToolRunner.run(Tools.get(ctx), ToolCall("shizuku_command", mapOf("command" to "whoami")), recorder = ActionLogs.get(ctx))
+                    if (!report.ok) AppLog.w("Shizuku", report.text())
+                    bump++
+                }
+            }
             ToolChip("Tools", Icons.Outlined.Build, onOpenTools)
             ToolChip("Copy", Icons.Outlined.ContentCopy) { copyToClipboard(ctx, "Savah log", log.ifBlank { "(empty)" }, "Log copied") }
             ToolChip("Share", Icons.Outlined.Share) {

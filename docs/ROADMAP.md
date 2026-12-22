@@ -9,7 +9,7 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-**Current version: 0.0.11-beta.1** 🟢 Steps 3.1 + 3.2 built, waiting for your check (quality gates, taps P1 to P6). Steps 2.4 + 2.5 ✅; taps C1, C4, C5, C7, C8, D2 (task part), D3, D4 still to do. Still open: detekt and ktlint (Step 0.2). Next: **Step 3.3**.
+**Current version: 0.0.12-beta.1** 🟢 Step 3.3 built, waiting for your check (quality gates, taps Z1 to Z6). Steps 3.1 + 3.2 ✅. Phone taps still to do: P1, P3 to P6, C1, C4, C5, C7, C8, D2 (task part), D3, D4. Still open: detekt and ktlint (Step 0.2). Next: **Steps 4.1 + 4.2**.
 
 | Step | Status | Notes |
 |---|---|---|
@@ -31,9 +31,10 @@ Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your ch
 | 2.3 Reminders and alarms | ✅ | Built in 0.0.9-beta.1 and 0.0.9-beta.2: `set_reminder`, alarms, Menu > Plan > Reminders. Confirmed by the owner. |
 | 2.4 Calendar | ✅ | Built in 0.0.10-beta.1, all gates passed; create_event verified on the phone (C3, C6). Tools `create_event` (medium) and `list_events` (low), Calendar permission, events read back after adding. |
 | 2.5 Daily plan view | ✅ | Built in 0.0.10-beta.1, all gates passed; Today page confirmed on the phone (D1). Menu > Plan > Today merges events, tasks and reminders; overlaps and busy days are marked; an empty day is handled. |
-| 3.1 Privilege manager | 🔲 | Built in 0.0.11-beta.1, waiting for your check. |
-| 3.2 Screen reading | 🔲 | Built in 0.0.11-beta.1, `read_screen`, waiting for your check. |
-| 3.3 to 8.x | ⏳ | See the combined build plan below. |
+| 3.1 Privilege manager | ✅ | Built in 0.0.11-beta.1, gates passed; phone taps still to report. |
+| 3.2 Screen reading | ✅ | Built in 0.0.11-beta.1, `read_screen`, gates passed; phone taps still to report. |
+| 3.3 Shizuku | 🔲 | Built in 0.0.12-beta.1, waiting for your check. |
+| 4.1 to 8.x | ⏳ | See the combined build plan below. |
 
 ### Combined build plan (decided 2026-12-21)
 
@@ -42,8 +43,8 @@ The remaining steps are built in this order. This replaces the one-step-per-day 
 | Build | Steps | Status |
 |---|---|---|
 | 1 | 2.4 + 2.5 Calendar, daily plan | ✅ Done in 0.0.10-beta.1 |
-| 2 | 3.1 + 3.2 Privileges, screen reading | 🔲 Built in 0.0.11-beta.1, waiting for your check |
-| 3 | 3.3 Shizuku | ⏳ |
+| 2 | 3.1 + 3.2 Privileges, screen reading | ✅ Done in 0.0.11-beta.1 |
+| 3 | 3.3 Shizuku | 🔲 Built in 0.0.12-beta.1, waiting for your check |
 | 4 | 4.1 + 4.2 Screen tools, verify | ⏳ |
 | 5 | 4.3 + 4.4 Vision, scenarios | ⏳ |
 | 6 | 5.1 + 6.1 Command rules, brain | ⏳ |

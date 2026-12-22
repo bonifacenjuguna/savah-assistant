@@ -1,8 +1,23 @@
 # Changelog
 
+## 0.0.12-beta.1
+
+Step 3.3: Shizuku. Version code 16. Built, waiting for the owner's check.
+
+App
+- New tool `shizuku_command` (medium): `whoami`, `get_setting`, `key` (home, back, recents) and `open_settings`. Only these; no typed text reaches the shell.
+- Back, Home and Recents fall back to Accessibility when Shizuku is not ready.
+- Privilege Status shows the Shizuku state; tap the row to allow Savah. It is optional, so never red.
+- Developer > Console has a **Shizuku test** chip.
+- New libraries: Shizuku API and provider 13.1.5. The app stays offline.
+
+Docs and tests
+- New `ShizukuCommandToolTest` (8); `BuiltInToolsTest` expects fifteen tools. New check in `tools/tool-checks`. Smoke taps Z1 to Z6.
+- Not tested here: the Android build (first build downloads the Shizuku libraries), the unit tests, and anything with a real Shizuku.
+
 ## 0.0.11-beta.1
 
-Steps 3.1 and 3.2: privilege manager and screen reading. Version code 15. Built, waiting for the owner's check.
+Steps 3.1 and 3.2: privilege manager and screen reading. Version code 15. Done: all quality gates passed on the owner's PC; read_screen seen working on the phone. Some phone taps still to report.
 
 App
 - Privilege Status has a new list, **What Savah can do now**: each job, the way it is done and what takes over if that is missing. Copy report includes it.
@@ -12,7 +27,7 @@ App
 
 Docs and tests
 - New unit tests `PrivilegeManagerTest` (6), `ReadScreenToolTest` (5); `BuiltInToolsTest` expects fourteen tools. New check in `tools/tool-checks`. Smoke taps P1 to P6.
-- Not tested here: the Android build and the unit tests.
+- Android build, unit tests and Lint passed on the owner's PC.
 
 ## 0.0.10-beta.1
 
