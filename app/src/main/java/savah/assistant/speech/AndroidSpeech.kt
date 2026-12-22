@@ -96,6 +96,10 @@ class AndroidSpeech private constructor(private val context: Context) : Speech {
         hint = null
         try {
             live.value = Listening(active = true, partial = "Getting ready...")
+            // Never record Savah's own voice: stop it, and give the sound a moment to die.
+            val speaker = AndroidSpeaker.get(context)
+            speaker.stop()
+            if (speaker.stoppedJustNow()) kotlinx.coroutines.delay(AndroidSpeaker.SETTLE_MS)
             val loaded = model ?: Model(SpeechModel.folder(context.filesDir).absolutePath).also { model = it }
             val size = maxOf(AudioRecord.getMinBufferSize(SpeechSession.RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), SpeechSession.RATE)
             val record = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, SpeechSession.RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size)
@@ -117,6 +121,7 @@ class AndroidSpeech private constructor(private val context: Context) : Speech {
                 val mic = BoostedSource(plain, settings.boost)
                 VoskRecognizer(Recognizer(loaded, SpeechSession.RATE.toFloat()).apply { setWords(true); if (settings.secondGuess) setMaxAlternatives(4) }).use { recognizer ->
                     live.value = Listening(active = true)
+                    savah.assistant.core.Haptics.play(context, savah.assistant.core.Haptic.TICK)   // "speak now"
                     val job = coroutineContext
                     val brain = savah.assistant.brain.RuleBrain()
                     val session = SpeechSession(endSilenceMs = settings.pauseMs.toLong(), manual = options.manual) { guesses ->

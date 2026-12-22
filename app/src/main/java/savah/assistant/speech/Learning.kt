@@ -59,8 +59,9 @@ class LearnStore(private val dir: File, private val clock: () -> Long = System::
             val pairs = Corrector.teach(clean, normal(spoken))
             val touched = pairs.sumOf { it.heard.split(' ').size }
             if (touched * 2 <= normal(spoken).split(' ').size) pairs.forEach { p ->
-                // Changing back removes the earlier lesson.
-                changes = changes.filter { !(it.heard == p.meant.lowercase() && it.meant == p.heard) }
+                // Changing back only removes the earlier lesson; it never teaches the reverse.
+                val rest = changes.filter { !(it.heard == p.meant.lowercase() && it.meant == p.heard) }
+                if (rest.size != changes.size) { changes = rest; return@forEach }
                 val before = changes.firstOrNull { it.heard == p.heard && it.meant == p.meant }?.count ?: 0
                 changes = listOf(Change(p.heard, p.meant, before + 1)) + changes.filter { it.heard != p.heard }
             }

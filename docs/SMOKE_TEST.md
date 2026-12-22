@@ -217,3 +217,13 @@ First, once: in the phone browser open alphacephei.com/vosk/models and download 
 - S80: Speak "open chrome scratch that open settings": only "open settings".
 - S81: Whisper a command with Boost on, then off; note which is heard better.
 - S82: Learning > Export, Forget everything, Import: the list returns.
+
+## Step 5.3 + 5.4 Voice in and out (Home > Tools)
+- S83: `{"tool": "voice_out_status"}` names a voice. `{"tool": "speak", "args": {"text": "Hello Boniface"}}`: you hear it.
+- S84: `{"tool": "voice_turn", "args": {"text": "20% off 500"}}`: you hear the answer.
+- S85: `{"tool": "voice_turn"}`, say "open chrome": Chrome opens. It never records its own voice.
+- S86: `{"tool": "voice_turn"}`, say "add task buy milk". It asks; say "yes": the task appears in Tasks.
+- S87: `{"tool": "ask_aloud", "args": {"question": "Shall I continue?", "expect": "yes_no"}}`: say "ndio" or "no": the result shows it.
+- S88: `{"tool": "set_voice_replies", "args": {"headphones_only": true}}`, then speak without headphones: silent, with the reason. Set it back to false.
+- S89: In aeroplane mode repeat S83: it still speaks.
+- S90: Home box: `say good night` is offered and spoken after Do it; `be quiet` stops it.

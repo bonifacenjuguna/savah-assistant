@@ -33,6 +33,13 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | `speech_status` | low | Is voice ready: model and microphone. |
 | `speech_accuracy` | medium | Scores `heard` against `expected`; with `condition` (quiet or noisy) the result is saved in a note. |
 | `speech_report` | low | Average accuracy and delay of the saved speech tests. |
+| `speak` | medium | Says a text aloud with an offline voice. The history keeps only the letter count. |
+| `stop_speaking` | low | Stops Savah talking. |
+| `voice_out_status` | low | Is there a voice to speak with, and why it would stay quiet. |
+| `set_voice_replies` | medium | Replies `off`, `short` or `full`, `speed` 0.5 to 2, `headphones_only`, `follow_up`. |
+| `voice_stats` | low | How many spoken commands ran, failed or needed a tap, and how long they took. |
+| `ask_aloud` | medium | Asks a question aloud and listens (`expect` words or yes_no, `seconds` 3 to 20). |
+| `voice_turn` | medium | One whole spoken command: listen, check, do, answer. `text` tries it without the microphone. |
 | `get_time` | low | Tells the date and time (`iso`, `time` or `date`). Changes nothing. |
 | `log_note` | medium | Writes a note into Savah's own log. The only side effect. |
 | `create_task` | medium | Adds a task to Menu > Plan > Tasks (Step 2.2). Refuses an empty title, a due time in the past and a second open task with the same title (unless `allow_duplicate` is true). |
@@ -251,6 +258,17 @@ Try it: run `{"tool": "echo", "args": {"text": "hello", "times": 2}}` in Develop
 
 ## Voice (Step 5.2)
 `listen` works while Savah is on screen; Android gives a background app silence, and the tool says so. In a flow: `words={"tool": "listen"}` keeps the sentence in `words` (treated as private).
+
+## Voice in and out (Step 5.3 + 5.4)
+`voice_turn` takes what was heard through the same rules as the Home box, then `VoicePolicy` decides:
+
+- **Runs at once:** reading things, and easy-to-undo changes (torch, volume, timer, alarm, opening a draft or a page).
+- **Asks "yes or no":** other changes, anything that removes, screen taps and typing, and whatever was not heard clearly.
+- **Never by voice:** high-risk tools. They need the confirmation dialog (from a tool run there is none, so they are refused).
+
+A question waits two minutes. Say "stop" to end, "repeat" to hear the last reply, "help" for examples. Yes and no also work in Swahili.
+Speaking uses offline English voices only, one sentence at a time, and never while the microphone is open.
+Limits: it works while Savah is on screen, there is no wake word, and there is no settings page yet (use `set_voice_replies`).
 
 ## Not built yet
 Moving the action log into the database (Step 2.1). The Brain that proposes calls (Phase 5).

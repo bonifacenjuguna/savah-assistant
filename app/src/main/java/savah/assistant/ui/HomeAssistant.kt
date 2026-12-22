@@ -69,29 +69,26 @@ fun HomeAssistant(go: (Dest) -> Unit) {
         if (input.isBlank()) return
         pending = emptyList()
         live = emptyList()
-        val brain = savah.assistant.brain.Brains.active()
-        val chained = brain.think(input).steps.size > 1
-        val plan = ActionCommands.plan(input, routines = routines)?.takeUnless { it.size < 2 && chained }
-        if (plan != null) { asked = ""; preview(plan); return }
-        // A reply such as "at 5pm" completes the question asked just before.
-        var thought = brain.think(input)
-        if (thought.question != null && asked.isNotEmpty()) brain.think("$asked $input").let { if (it.question == null) thought = it }
-        thought.question?.let { asked = input; answer = it; return }
-        asked = ""
-        val calls = thought.steps.map { ToolCall(it.tool, it.args) }
-        if (calls.all { c -> registry.get(c.tool)?.spec?.risk == RiskLevel.LOW }) execute(calls) else preview(calls)
+        val read = Understand.read(input, savah.assistant.brain.Brains.active(), routines, asked)
+        asked = read.asked
+        read.question?.let { answer = it; return }
+        val calls = read.calls
+        if (!read.command && calls.all { c -> registry.get(c.tool)?.spec?.risk == RiskLevel.LOW }) execute(calls) else preview(calls)
     }
 
     // Speaking only fills the box. Nothing runs until Go is tapped and, for changes, Do it.
     val speech = remember { savah.assistant.speech.AndroidSpeech.get(ctx) }
     val listening by speech.live.collectAsState()
     var last by remember { mutableStateOf<Spoken?>(null) }
+    // What was heard, kept while the person edits the box, so Go can learn from the edit.
+    var original by remember { mutableStateOf<Spoken?>(null) }
     fun speak() {
         pending = emptyList(); live = emptyList(); answer = ""
         scope.launch {
             val spoken = listenOnce(ctx)
             last = spoken.takeIf { it.ok }
-            if (spoken.ok) { text = spoken.text.take(200); answer = "Check the words, then tap Go." } else answer = spoken.text
+            if (spoken.ok) original = spoken
+            if (spoken.ok) { text = spoken.text.take(200); answer = "Check the words, then tap Go." } else if (spoken.text != "Cancelled.") answer = spoken.text else answer = ""
         }
     }
 
@@ -109,13 +106,13 @@ fun HomeAssistant(go: (Dest) -> Unit) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             if (today.isNotEmpty()) Text(today, style = MaterialTheme.typography.bodyMedium, maxLines = 6)
             OutlinedTextField(
-                text, { text = it.take(200); last = null; pending = emptyList(); live = emptyList(); answer = "" }, Modifier.fillMaxWidth().padding(top = 8.dp),
+                text, { text = it.take(200); last = null; if (it.isBlank()) original = null; pending = emptyList(); live = emptyList(); answer = "" }, Modifier.fillMaxWidth().padding(top = 8.dp),
                 label = { Text("Ask or tell me something") }, maxLines = 3
             )
             last?.let { s -> HeardFixes(text, s) { text = it.take(200); pending = emptyList(); answer = "Check the words, then tap Go." } }
-            if (!listening.active && pending.isEmpty() && last == null) Predictions(text) { text = it }
+            if (!listening.active && pending.isEmpty() && last == null) Predictions(text) { text = it; original = null }
             if (listening.active) {
-                VoicePanel(speech) { text = it; last = null }
+                VoicePanel(speech) { text = it; last = null; original = null }
             } else SecondaryButton("Speak", Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 scope.launch {
                     val state = withContext(Dispatchers.IO) { speech.status() }
@@ -124,7 +121,9 @@ fun HomeAssistant(go: (Dest) -> Unit) {
             }
             PrimaryButton("Go", Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 val sent = text
-                val heard = last?.text
+                // Going back to the unfixed words is an undo, not a lesson.
+                val heard = original?.takeIf { sent != it.raw }?.text
+                original = null
                 scope.launch(Dispatchers.IO) { savah.assistant.speech.AndroidWords.get(ctx).learning.sent(sent, heard, java.time.LocalTime.now().hour) }
                 submit(sent)
             }

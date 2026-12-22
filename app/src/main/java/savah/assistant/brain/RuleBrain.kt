@@ -17,6 +17,8 @@ class RuleBrain : Brain {
     private val rules = listOf(
         Rule("""(?:show |check |my )?notifications""") { _, _ -> one("notification_center") },
         Rule("""(?:clear|sweep|clean)(?: up)?(?: my| the)? notifications""") { _, _ -> one("clear_notifications") },
+        Rule("""(?:say|speak) (.+)""") { g, _ -> one("speak", "text" to g[1].take(300)) },
+        Rule("""(?:stop talking|stop speaking|be quiet|shut up)""") { _, _ -> one("stop_speaking") },
         Rule("""mute(?: the)?(?: volume| phone)?""") { _, _ -> one("set_volume", "percent" to 0L) },
         Rule("""remind me ((?:at|in) [\d:. ]+(?:am|pm|minutes?|hours?)?) to (.+)""") { g, now ->
             WhenParser.parse(g[1], now)?.let { one("set_reminder", "title" to g[2], "at" to it) }
@@ -120,6 +122,8 @@ class RuleBrain : Brain {
     private val closed = setOf("open_app", "flashlight", "set_volume", "set_timer", "set_alarm", "notification_center", "clear_notifications")
 
     override fun think(text: String, now: LocalDateTime): Plan {
+        // Everything after "say" is the sentence to speak, never more commands.
+        clean(text).let { s -> if (s.startsWith("say ", ignoreCase = true)) single(s, now)?.let { return it } }
         // A chain counts only when every part is a command: "add task buy milk and eggs" stays one task.
         val explicit = Regex(""",? and then |,? then |; """, RegexOption.IGNORE_CASE)
         for (splitter in listOf(explicit, Regex(" and ", RegexOption.IGNORE_CASE))) {

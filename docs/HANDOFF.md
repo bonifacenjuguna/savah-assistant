@@ -1,6 +1,6 @@
 # Handoff: read this first in a new chat
 
-> ## 0.0.19-beta.1 (5.2b) ✅ gates passed. 0.0.20-beta.1: Step 5.2c (learning and recording) built, waiting for your check. Taps S76 to S82.
+> ## 🟢 0.0.21-beta.1 (5.3 + 5.4, batch 1 of 2: voice engine) built, waiting for check (S83 to S90). ➡️ Next: batch 2, the Voice Control Center.
 
 
 This file is the memory of the project. A new chat does not remember earlier chats, so everything it needs is here, in `ROADMAP.md`,
@@ -13,6 +13,10 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
+- **➡️ NEXT: 5.3 + 5.4 batch 2, only after the owner says go.** This replaces older "Next" notes below.
+- **0.0.21-beta.1: 5.3 + 5.4 batch 1 built, waiting for check (S83 to S90).** Plain Kotlin and all the unit tests were compiled and run in the chat with stand-ins for Android; the Android code (`speech/AndroidSpeaker.kt`, the change in `AndroidSpeech.kt`, wiring, backup, Home, manifest) was **not** compiled. Code: `speech/Talker.kt`, `TalkSettings.kt`, `Replies.kt`, `Speakable.kt`; `tools/VoiceAgent.kt` (the conversation), `VoicePolicy.kt` (what runs, asks or needs a tap), `Understand.kt` (now also used by the Home box), one file per new tool. Settings are in `filesDir/words/talk.txt`, in backups. Check: `tools/voice-checks`.
+- **Batch 2 (not built):** Voice Control Center page, Home button, drawer and search entry, launcher shortcut, Quick Settings tile, spoken reminders (off by default), trust level choice (today it stays Balanced), respect "I tap Send" in that page.
+- **➡️ NEXT: Step 5.3 + 5.4** (voice to action, spoken replies). 0.0.20-beta.1 ✅ all checks passed (owner). 0.0.20-beta.2 (learning from edits fixed) waits for one gate run. This replaces older "waiting" notes about 5.2b and 5.2c. Still to report: phone taps S64 to S82, accuracy scores. Reuse `Words.correct`, `VoicePanel`, `LearnStore`; speaking back must not be heard by the microphone.
 - **0.0.20-beta.1: Step 5.2c built, waiting for check (S76 to S82; nothing compiled).** `speech/Learning.kt` (`LearnStore`: phrases by hour, corrections seen twice, voice options, export; in `filesDir/words/learned.tsv`, in backups), `Tuning.kt` (quiet-voice boost, sentence repairs, guess picking), Send mode, pause and cancel (`ui/VoicePanel.kt`), `ui/LearningScreen.kt`. Learning happens when Go is tapped on Home. 0.0.19-beta.1 ✅ gates passed (owner); S64 to S75 and accuracy scores still open. Not built: noise suppression, engine command mode. **Next: 5.3 + 5.4.**
 - **0.0.19-beta.1: Step 5.2b built, waiting for check (S69 to S75; nothing compiled).** `speech/Corrector.kt` (entries, then command and app repairs, teach), `Words.kt` (your dictionary in `filesDir/words`, fixed lexicon, import), `Sounds.kt`, `AndroidWords.kt`, `assets/words_*.txt` (English from SCOWL, hand-written Swahili/Sheng starter), `ui/DictionaryScreen.kt`. Independent of Vosk. Real words are never changed unless the dictionary says so. Glued commands split in `RuleBrain.glued`. Not built: second guesses and command mode (engine extras), "Did you mean" between two command readings, noise hint and pause setting, dictionary entries in global search. 5.2 S64 to S68 and baseline scores still open. **Next: 5.3 + 5.4.**
 - **➡️ NEXT: Step 5.2b (speech accuracy, see `ROADMAP.md`).** 0.0.18-beta.1 ✅ gates passed; S62, S63 seen in screenshots; S64 to S68 and accuracy scores still to do. Keep the corrections independent of the model. Replaces the "waiting" note below.

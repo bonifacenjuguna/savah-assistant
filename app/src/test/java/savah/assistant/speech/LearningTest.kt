@@ -18,6 +18,13 @@ class LearningTest {
         assertEquals(listOf(WordBook.Entry("crome", "chrome")), s.ready())
     }
 
+    @Test fun changingBackForgetsAndTeachesNothing() {
+        val s = store()
+        s.sent("open chrome", "open crome", 9)
+        s.sent("open crome", "open chrome", 9)
+        assertTrue(s.state().changes.isEmpty())
+    }
+
     @Test fun itFinishesWhatYouUsuallySay() {
         val s = store()
         s.sent("call my mom", null, 18)

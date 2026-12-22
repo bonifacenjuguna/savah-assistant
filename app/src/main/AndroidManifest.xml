@@ -44,6 +44,10 @@
 
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
+        <!-- Step 5.4: without this Android 11 and newer hide the voice engine, and Savah cannot speak. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

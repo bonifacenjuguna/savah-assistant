@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.0.21-beta.1 (built, waiting for check)
+
+### App
+- Step 5.3 + 5.4, part 1: say a command, Savah does it and answers aloud (offline voice).
+- It asks "yes or no" when unsure or before changes; high-risk actions are never done by voice.
+- Yes and no in English or Swahili; "stop", "repeat", "help"; follow-up answers such as "at 5 pm".
+- Tools: voice_turn, ask_aloud, speak, stop_speaking, voice_out_status, set_voice_replies, voice_stats.
+- "say ..." and "be quiet" work in the Home box. Voice settings are included in backups.
+
+### Fixes
+- Listening now stops Savah's own speech first, with a small buzz when recording starts.
+
+### Docs and tests
+- New TalkTest, VoiceAgentTest, TalkToolsTest and tools/voice-checks. Smoke taps S83 to S90.
+
+## 0.0.20-beta.2 (built, waiting for check)
+
+### Fixes
+- Editing heard words on Home now teaches Savah; before, the edit was not compared.
+- "Undo fixes" or changing a word back no longer teaches the reverse.
+
+### Docs and tests
+- One new LearningTest. 0.0.20-beta.1 marked as passed.
+
 ## 0.0.20-beta.1 (built, waiting for check)
 
 ### App

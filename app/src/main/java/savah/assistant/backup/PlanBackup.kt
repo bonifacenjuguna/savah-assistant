@@ -10,6 +10,8 @@ import savah.assistant.data.TaskEntity
 import savah.assistant.reminders.Reminders
 import savah.assistant.speech.AndroidWords
 import savah.assistant.speech.LearnStore
+import savah.assistant.speech.TalkSettings
+import savah.assistant.speech.TalkStore
 import savah.assistant.speech.WordBook
 
 /** Tasks, notes, reminders and your dictionary inside a backup. Restoring only adds what is missing. Call off the main thread. */
@@ -17,8 +19,8 @@ object PlanBackup {
     const val KEY = "plan_data"
     const val MAX_CHARS = 4_000_000
 
-    class Data(val tasks: List<TaskEntity>, val notes: List<NoteEntity>, val reminders: List<ReminderEntity>, val words: List<WordBook.Entry> = emptyList(), val learned: String = "") {
-        val size get() = tasks.size + notes.size + reminders.size + words.size + if (learned.isEmpty()) 0 else 1
+    class Data(val tasks: List<TaskEntity>, val notes: List<NoteEntity>, val reminders: List<ReminderEntity>, val words: List<WordBook.Entry> = emptyList(), val learned: String = "", val talk: String = "") {
+        val size get() = tasks.size + notes.size + reminders.size + words.size + (if (learned.isEmpty()) 0 else 1) + (if (talk.isEmpty()) 0 else 1)
     }
 
     fun encode(d: Data): String = JSONObject()
@@ -33,6 +35,7 @@ object PlanBackup {
             JSONObject().put("title", it.title).put("at", it.remindAt).put("done", it.done).put("created", it.createdAt)
         }))
         .put("learned", d.learned)
+        .put("talk", d.talk)
         .put("words", JSONArray(d.words.map { JSONObject().put("heard", it.heard).put("meant", it.meant) }))
         .toString()
 
@@ -47,7 +50,8 @@ object PlanBackup {
             list("notes").map { NoteEntity(title = it.getString("title"), body = it.optString("body"), createdAt = it.getLong("created"), updatedAt = it.getLong("updated")) },
             list("reminders").map { ReminderEntity(title = it.getString("title"), remindAt = it.getLong("at"), done = it.optBoolean("done"), createdAt = it.getLong("created")) },
             list("words").map { WordBook.Entry(it.getString("heard"), it.getString("meant")) },
-            o.optString("learned")
+            o.optString("learned"),
+            o.optString("talk")
         )
     }
 
@@ -55,7 +59,8 @@ object PlanBackup {
     fun export(context: Context): String? {
         val db = Databases.get(context)
         val d = Data(db.tasks().all(), db.notes().all(), db.reminders().all(), WordBook(AndroidWords.folder(context)).entries(),
-            LearnStore(AndroidWords.folder(context)).let { s -> s.state().let { if (it.phrases.isEmpty() && it.changes.isEmpty()) "" else s.export() } })
+            LearnStore(AndroidWords.folder(context)).let { s -> s.state().let { if (it.phrases.isEmpty() && it.changes.isEmpty()) "" else s.export() } },
+            TalkStore(AndroidWords.folder(context)).settings().let { if (it == TalkSettings()) "" else it.encode() })
         return if (d.size == 0) null else encode(d)
     }
 
@@ -78,6 +83,9 @@ object PlanBackup {
         val mine = book.entries().map { it.heard }.toSet()
         d.words.filter { WordBook.normal(it.heard) !in mine }.forEach { if (book.add(it.heard, it.meant) == null) added++ }
         if (d.learned.isNotEmpty()) added += LearnStore(AndroidWords.folder(context)).merge(d.learned)
+        // Restoring only adds: your own voice settings are kept if you have changed any.
+        val talk = TalkStore(AndroidWords.folder(context))
+        if (d.talk.isNotEmpty() && talk.settings() == TalkSettings()) { talk.save(TalkSettings.decode(d.talk)); added++ }
         return added
     }
 }
