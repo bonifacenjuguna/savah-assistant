@@ -38,6 +38,16 @@ object ScreenMatch {
         return nodes.subList(top, end)
     }
 
+    /**
+     * How far a button is above or below words in the same column (0 when they share a line), or null when it is in
+     * another column or too far away (more than three times the height of the words) to belong to them.
+     */
+    fun columnGap(labelLeft: Int, labelTop: Int, labelRight: Int, labelBottom: Int, left: Int, top: Int, right: Int, bottom: Int): Int? {
+        if (right <= labelLeft || left >= labelRight) return null
+        val gap = maxOf(0, top - labelBottom, labelTop - bottom)
+        return gap.takeIf { it <= 3 * (labelBottom - labelTop) }
+    }
+
     /** Is a switch at [top]..[bottom] on the same line as words at [labelTop]..[labelBottom] (allowing one line above or below)? */
     fun sameLine(labelTop: Int, labelBottom: Int, top: Int, bottom: Int): Boolean {
         val slack = labelBottom - labelTop

@@ -161,9 +161,43 @@ class SavahAccessibilityService : AccessibilityService() {
     }
 
     fun clickNode(selector: String): Boolean {
-        var n: AccessibilityNodeInfo? = findNode(selector) ?: return false
+        val found = findNode(selector) ?: return false
+        var n: AccessibilityNodeInfo? = found
         while (n != null && !n.isClickable) n = n.parent
-        return n?.performAction(AccessibilityNodeInfo.ACTION_CLICK) ?: false
+        if (n?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) return true
+        // Words that are not pressable themselves (for example the name under a theme picture): press the
+        // round button or box that belongs to them, or else touch the words, as a finger would.
+        val choice = choiceFor(found)
+        if (choice != null && choice.isClickable && choice.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+        return touch(choice ?: found)
+    }
+
+    /** The radio button or checkbox directly above or below (or beside) the words, at most three levels up. */
+    private fun choiceFor(label: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        fun choices(n: AccessibilityNodeInfo): List<AccessibilityNodeInfo> =
+            (if (n.isCheckable && n.isVisibleToUser) listOf(n) else emptyList()) + (0 until n.childCount).flatMap { i -> n.getChild(i)?.let(::choices).orEmpty() }
+        val at = Rect().also { label.getBoundsInScreen(it) }
+        var top: AccessibilityNodeInfo? = label
+        var level = 0
+        while (top != null && level <= 3) {
+            val best = choices(top).mapNotNull { c ->
+                val r = Rect().also { c.getBoundsInScreen(it) }
+                savah.assistant.screen.ScreenMatch.columnGap(at.left, at.top, at.right, at.bottom, r.left, r.top, r.right, r.bottom)?.let { c to it }
+            }.minByOrNull { it.second }
+            if (best != null) return best.first
+            top = top.parent
+            level++
+        }
+        return null
+    }
+
+    /** One short touch in the middle of the element. The caller checks that the screen then changed. */
+    private fun touch(n: AccessibilityNodeInfo): Boolean {
+        val r = Rect().also { n.getBoundsInScreen(it) }
+        if (!n.isVisibleToUser || r.isEmpty || r.centerX() < 0 || r.centerY() < 0) return false
+        val path = android.graphics.Path().apply { moveTo(r.exactCenterX(), r.exactCenterY()) }
+        val stroke = android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 60)
+        return dispatchGesture(android.accessibilityservice.GestureDescription.Builder().addStroke(stroke).build(), null, null)
     }
 
     /** Clicks the switch in the same row as [selector]: the nearest one, at most three levels up. */

@@ -78,6 +78,15 @@ class ScreenToolsTest {
         assertEquals(null, ScreenMatch.switchState(nodes, "No switch here"))
     }
 
+    @Test fun theRoundButtonUnderTheWordsBelongsToThem() {
+        // "Dark theme" at x 465..587, y 632..660
+        assertEquals(15, ScreenMatch.columnGap(465, 632, 587, 660, 508, 675, 544, 711))
+        // the Light theme button is in the other column
+        assertEquals(null, ScreenMatch.columnGap(465, 632, 587, 660, 176, 675, 212, 711))
+        // a box far down the page is not ours
+        assertEquals(null, ScreenMatch.columnGap(465, 632, 587, 660, 500, 1232, 660, 1276))
+    }
+
     @Test fun waitForGivesUp() {
         assertTrue(!run(WaitForTool(Fake(row("Wifi", false))), "text" to "Bluetooth", "timeout_seconds" to 1L).ok)
     }

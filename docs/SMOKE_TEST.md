@@ -169,3 +169,4 @@ Use Developer > Tools > Check a call with `{"tool": "shizuku_command", "args": {
 - S52: Three dots: try Newest installed, By category, then filter Yours and Turn off all shown / Turn on all shown.
 - S53: Install any new app: it appears already on.
 - S54: With a flow that starts when an app is opened: typing with the keyboard or pulling down the notification shade does not start it again.
+- S55: With Light theme selected, run `{"tool": "tap", "args": {"target": "Dark theme", "delay_seconds": 5}}` and switch to Settings > Display & Brightness: it turns dark and says Verified. Then the same with "Light theme".

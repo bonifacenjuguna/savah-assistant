@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.15-beta.3
+
+Version code 21. Built, waiting for the owner's check.
+
+Fixes
+- `tap` (and the flow click step) now works on words that are not pressable themselves, such as "Dark theme": it presses the round button or box that belongs to them, or touches the words.
+
+Docs and tests
+- 0.0.15-beta.2 quality gates confirmed by the owner. New column test and screen check. Smoke tap S55.
+
 ## 0.0.15-beta.2
 
 Fixes from the owner's phone, and every app in Supported Apps. Version code 20. Built, waiting for the owner's check.

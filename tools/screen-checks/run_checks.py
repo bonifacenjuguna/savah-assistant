@@ -14,5 +14,6 @@ if "TypeOutcome.PASSWORD" not in svc: bad.append("type_text must refuse password
 ui = ROOT / "app/src/main/java/savah/assistant/ui"
 if "rememberSaveable(saver = listSaver" not in (ui / "MainActivity.kt").read_text(encoding="utf-8"): bad.append("the open page must survive a rebuilt screen")
 if "ToolRuns.scope" not in (ui / "ToolsScreen.kt").read_text(encoding="utf-8"): bad.append("tool runs must outlive the Tools screen")
+if "columnGap(" not in svc or "dispatchGesture(" not in svc: bad.append("words that are not pressable must still be tappable")
 print("FAIL screen: " + "; ".join(bad) if bad else "PASS screen: actions are verified, risky taps ask, passwords are refused")
 sys.exit(1 if bad else 0)
