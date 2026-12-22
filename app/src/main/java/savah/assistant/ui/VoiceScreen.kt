@@ -48,7 +48,8 @@ internal suspend fun runTool(ctx: Context, name: String, args: Map<String, Any?>
 
 /** One spoken sentence through the `listen` tool, so it shows in the history like any other action. */
 suspend fun listenOnce(ctx: Context, tidy: Boolean = true): Spoken {
-    val report = runTool(ctx, "listen", mapOf("tidy" to tidy))
+    val manual = withContext(Dispatchers.IO) { AndroidWords.get(ctx).learning.options().manual }
+    val report = runTool(ctx, "listen", mapOf("tidy" to tidy, "manual" to manual))
     return when (val result = (report as? RunReport.Done)?.result) {
         is ToolResult.Success -> Spoken(true, result.message, result.data["lag_ms"] as? Long, result.data["confidence"] as? Int,
             result.data["raw"] as? String ?: result.message, pairs(result.data["fixes"]), pairs(result.data["suggestions"]),
@@ -91,7 +92,7 @@ private val SENTENCES = listOf(
 
 /** Step 5.2: the speech model, a place to try the microphone, and the accuracy test. */
 @Composable
-fun VoiceScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onDictionary: () -> Unit, onBack: () -> Unit) {
+fun VoiceScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onDictionary: () -> Unit, onLearning: () -> Unit, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val speech = remember { AndroidSpeech.get(ctx) }
     val listening by speech.live.collectAsState()
@@ -121,9 +122,10 @@ fun VoiceScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onDicti
         scope.launch {
             note = ""
             val spoken = listenOnce(ctx)
-            heard = if (spoken.ok) spoken.text else ""
+            // A tapped suggestion cancels the recording; keep it.
+            if (spoken.text != "Cancelled.") heard = if (spoken.ok) spoken.text else ""
             last = spoken.takeIf { it.ok }
-            note = if (!spoken.ok) spoken.text else listOfNotNull(spoken.confidence?.let { "$it% sure" }, spoken.lagMs?.let { "$it ms after you stopped" }).joinToString(", ")
+            note = if (!spoken.ok) spoken.text else listOfNotNull(speech.hint, spoken.confidence?.let { "$it% sure" }, spoken.lagMs?.let { "$it ms after you stopped" }).joinToString(", ")
         }
     }
 
@@ -169,13 +171,7 @@ fun VoiceScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onDicti
 
             if (listening.active) {
                 SectionHeader("Listening")
-                Group {
-                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                        LinearProgressIndicator(progress = { listening.level }, modifier = Modifier.fillMaxWidth())
-                        Text(listening.partial.ifEmpty { "Speak now" }, Modifier.padding(vertical = 12.dp), style = MaterialTheme.typography.titleMedium)
-                        SecondaryButton("Stop", Modifier.fillMaxWidth()) { speech.stop() }
-                    }
-                }
+                Group { Column(Modifier.padding(horizontal = 16.dp)) { VoicePanel(speech) { heard = it; last = null } } }
             }
 
             SectionHeader("Try it")
@@ -194,7 +190,11 @@ fun VoiceScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onDicti
             }
 
             SectionHeader("Make it understand you")
-            Group { ListRow("Dictionary", "Your words, names and slang", Icons.Outlined.MenuBook, onClick = onDictionary) }
+            Group {
+                ListRow("Dictionary", "Your words, names and slang", Icons.Outlined.MenuBook, onClick = onDictionary)
+                RowDivider()
+                ListRow("Learning and recording", "Send button, pause length, what was learned", Icons.Outlined.Insights, onClick = onLearning)
+            }
 
             SectionHeader("Accuracy test")
             Group {

@@ -1,5 +1,6 @@
 package savah.assistant.tools
 
+import savah.assistant.speech.ListenOptions
 import savah.assistant.speech.ListenOutcome
 import savah.assistant.speech.Speech
 import savah.assistant.speech.SpokenText
@@ -14,16 +15,17 @@ class ListenTool(private val speech: Speech, private val words: Words? = null) :
         description = "Listens to one spoken sentence, offline, and gives the words. Savah must be on screen.",
         args = listOf(
             ArgSpec("seconds", ArgType.INTEGER, "Longest time to listen (3 to 20, default 10)", required = false, min = 3.0, max = 20.0),
-            ArgSpec("tidy", ArgType.BOOLEAN, "Apply your dictionary and write numbers as digits (default yes)", required = false)
+            ArgSpec("tidy", ArgType.BOOLEAN, "Apply your dictionary and write numbers as digits (default yes)", required = false),
+            ArgSpec("manual", ArgType.BOOLEAN, "Wait for Send instead of ending on a pause", required = false)
         ),
         risk = RiskLevel.MEDIUM,
         expect = "The words that were said.",
-        timeoutMs = 45_000
+        timeoutMs = 120_000
     )
 
     override suspend fun execute(args: Map<String, Any?>): ToolResult {
         val seconds = ((args["seconds"] as? Long) ?: 10L).toInt()
-        return when (val heard = speech.listen(seconds)) {
+        return when (val heard = speech.listen(ListenOptions(seconds, args["manual"] == true))) {
             is ListenOutcome.Failed -> ToolResult.Failure(heard.reason)
             is ListenOutcome.Heard -> {
                 val raw = if (args["tidy"] == false) heard.text else SpokenText.tidy(heard.text)

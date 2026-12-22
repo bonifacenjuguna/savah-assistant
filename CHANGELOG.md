@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.0.20-beta.1 (built, waiting for check)
+
+### App
+- Savah learns from what you send: finishes your sentences, suggests what you usually say now, applies an edit after seeing it twice.
+- Menu > Plan > Learning: settings, progress, forget, export and import.
+- Recording panel with Pause, Send and Cancel; an "I tap Send" mode; adjustable pause.
+- Accuracy: quiet voice boost, weighing other guesses, "um" and stutters removed, "scratch that", too-quiet and noisy hints.
+- Tools: predict_text, learning_stats, learning_forget. listen has `manual`.
+
+### Docs and tests
+- New LearningTest. 0.0.19-beta.1 passed the quality gates.
+
 ## 0.0.19-beta.1 (built, waiting for check)
 
 ### App

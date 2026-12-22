@@ -208,3 +208,12 @@ First, once: in the phone browser open alphacephei.com/vosk/models and download 
 - S73: Tools: `{"tool": "correct_text", "args": {"text": "opun crome"}}` gives `open chrome`.
 - S74: Tools: `{"tool": "find_words", "args": {"query": "s?v?h"}}` and `{"tool": "spell_check", "args": {"word": "recieve"}}`.
 - S75: Accuracy test: record, note both percentages, tap any Teach button, record again.
+
+## Step 5.2c Learning and recording
+- S76: Speak, then Pause, say something, Resume: the paused words are missing. Send ends it. Cancel gives "Cancelled.".
+- S77: Menu > Learning > turn on "I tap Send". Speak with a long gap in the middle: both halves arrive.
+- S78: On Home type "call my mom", Go (twice). Then type "call": a chip offers "call my mom".
+- S79: Speak, edit one wrong word by hand, Go. Do the same again. Learning shows it "in use".
+- S80: Speak "open chrome scratch that open settings": only "open settings".
+- S81: Whisper a command with Boost on, then off; note which is heard better.
+- S82: Learning > Export, Forget everything, Import: the list returns.

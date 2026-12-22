@@ -113,16 +113,21 @@ fun HomeAssistant(go: (Dest) -> Unit) {
                 label = { Text("Ask or tell me something") }, maxLines = 3
             )
             last?.let { s -> HeardFixes(text, s) { text = it.take(200); pending = emptyList(); answer = "Check the words, then tap Go." } }
+            if (!listening.active && pending.isEmpty() && last == null) Predictions(text) { text = it }
             if (listening.active) {
-                Text(listening.partial.ifEmpty { "Listening..." }, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge)
-                SecondaryButton("Stop", Modifier.fillMaxWidth().padding(top = 8.dp)) { speech.stop() }
+                VoicePanel(speech) { text = it; last = null }
             } else SecondaryButton("Speak", Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 scope.launch {
                     val state = withContext(Dispatchers.IO) { speech.status() }
                     if (state.model == null || !state.microphone) go(Dest.VOICE) else speak()
                 }
             }
-            PrimaryButton("Go", Modifier.fillMaxWidth().padding(top = 8.dp)) { submit(text) }
+            PrimaryButton("Go", Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                val sent = text
+                val heard = last?.text
+                scope.launch(Dispatchers.IO) { savah.assistant.speech.AndroidWords.get(ctx).learning.sent(sent, heard, java.time.LocalTime.now().hour) }
+                submit(sent)
+            }
             if (pending.isNotEmpty()) PrimaryButton("Do it", Modifier.fillMaxWidth().padding(top = 8.dp)) { execute(pending) }
             if (answer.isNotEmpty()) Text(answer, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)
             listOf("what next", "overdue", "my week", "battery").forEach { s -> TextButton(onClick = { submit(s) }) { Text(s.replaceFirstChar { it.uppercase() }) } }

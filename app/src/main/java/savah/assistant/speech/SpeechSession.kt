@@ -34,14 +34,25 @@ class SpeechSession(
     private val rate: Int = RATE,
     private val startTimeoutMs: Long = 6_000,
     private val endSilenceMs: Long = 1_500,
-    private val nanoTime: () -> Long = System::nanoTime
+    private val nanoTime: () -> Long = System::nanoTime,
+    private val manual: Boolean = false,
+    private val choose: (List<String>) -> String = { it.firstOrNull().orEmpty() }
 ) {
+    private fun heardIn(json: String): String {
+        val guesses = runCatching {
+            val a = JSONObject(json).getJSONArray("alternatives")
+            (0 until a.length()).map { a.getJSONObject(it).optString("text").trim() }.filter { it.isNotEmpty() }
+        }.getOrNull()
+        return if (guesses == null) textOf(json, "text") else if (guesses.isEmpty()) "" else choose(guesses)
+    }
+
     fun run(
         source: AudioSource,
         recognizer: RecognizerPort,
         maxMs: Long,
         keepGoing: () -> Boolean = { true },
-        onUpdate: (partial: String, level: Float) -> Unit = { _, _ -> }
+        onUpdate: (partial: String, level: Float) -> Unit = { _, _ -> },
+        paused: () -> Boolean = { false }
     ): ListenOutcome {
         val buffer = ShortArray(rate / 10)
         var samples = 0L
@@ -62,6 +73,8 @@ class SpeechSession(
                 continue
             }
             emptyReads = 0
+            // While paused the microphone is drained and thrown away, and no time passes.
+            if (paused()) { onUpdate(join(text, partial), 0f); continue }
             samples += n
             ms = samples * 1000 / rate
             var sum = 0.0
@@ -71,23 +84,33 @@ class SpeechSession(
             val level = (Math.sqrt(sum / n) / FULL_LEVEL).coerceIn(0.0, 1.0).toFloat()
             if (recognizer.accept(buffer, n)) {
                 val json = recognizer.result()
-                val done = textOf(json, "text")
-                if (done.isNotEmpty()) { text = done; confidence = confidenceOf(json); unsure = unsureOf(json); break }
+                val done = heardIn(json)
+                if (done.isNotEmpty()) {
+                    text = join(text, done)
+                    confidence = confidenceOf(json)
+                    unsure = unsure + unsureOf(json)
+                    if (!manual) { partial = ""; break }
+                    lastChange = ms
+                }
                 partial = ""
             } else {
                 val now = textOf(recognizer.partial(), "partial")
                 if (now.isNotEmpty() && now != partial) { partial = now; lastChange = ms }
             }
-            onUpdate(partial, level)
+            onUpdate(join(text, partial), level)
+            if (manual) continue
             if (partial.isEmpty() && ms >= startTimeoutMs) break
             if (partial.isNotEmpty() && ms - lastChange >= endSilenceMs) break
         }
         val started = nanoTime()
-        if (text.isEmpty()) {
+        if (manual || text.isEmpty()) {
             val json = recognizer.finish()
-            text = textOf(json, "text")
-            confidence = confidenceOf(json)
-            unsure = unsureOf(json)
+            val rest = heardIn(json)
+            if (rest.isNotEmpty()) {
+                text = join(text, rest)
+                confidence = confidenceOf(json)
+                unsure = unsure + unsureOf(json)
+            }
         }
         if (text.isEmpty()) return ListenOutcome.Failed("I heard no words. Speak after tapping, a little closer to the phone.")
         val waited = if (lastChange > 0) ms - lastChange else 0L
@@ -99,6 +122,8 @@ class SpeechSession(
         const val MUTED_AFTER_MS = 2_000L
         const val MAX_EMPTY_READS = 200
         private const val FULL_LEVEL = 6_000.0
+
+        private fun join(a: String, b: String) = if (a.isEmpty()) b else if (b.isEmpty()) a else "$a $b"
 
         fun textOf(json: String, key: String): String = runCatching { JSONObject(json).optString(key).trim() }.getOrDefault("")
 

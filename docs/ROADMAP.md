@@ -1,6 +1,6 @@
 # Savah Roadmap: Build Visible, Catch Errors Early
 
-> ## 0.0.19-beta.1: Step 5.2b built, waiting for your check (nothing compiled). Taps S69 to S75.
+> ## 0.0.19-beta.1 (5.2b) ✅ gates passed. 0.0.20-beta.1: Step 5.2c (learning and recording) built, waiting for your check. Taps S76 to S82.
 
 
 > Rule of this roadmap: **every step ends with something you can see or run**, and **every step has a check that catches errors before the next step begins**.
@@ -15,7 +15,7 @@ Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your ch
 > ## ➡️ NEXT STEP: 5.3 + 5.4 (after your 5.2b check)
 > Done last: 4.3 + 4.4 ✅
 
-**Current version: 0.0.19-beta.1** built, waiting for check. 0.0.18-beta.1 ✅ gates passed. Voice page seen working (S62, S63). S64 to S68 🔲. **Next: Step 5.2b.**
+**Current version: 0.0.20-beta.1** (5.2c) built, waiting for check. 0.0.19-beta.1 ✅ gates passed. 0.0.18-beta.1 ✅ gates passed. Voice page seen working (S62, S63). S64 to S68 🔲. **Next: Step 5.2b.**
 
 0.0.16-beta.1 ✅ quality gates passed (owner). Phone reported good; taps not reported one by one stay 🔲. 
 
@@ -73,7 +73,8 @@ The remaining steps are built in this order. This replaces the one-step-per-day 
 | 5 | 4.3 + 4.4 Vision, scenarios | ✅ done (S57 ✅ S60 ✅). OCR accuracy not recorded yet |
 | 6 | 5.1 + 6.1 Command rules, brain | ✅ |
 | 7 | 5.2 Speech-to-text | ✅ 0.0.18-beta.1, gates passed |
-| 7b | 5.2b Speech accuracy | built in 0.0.19-beta.1, waiting for check |
+| 7b | 5.2b Speech accuracy | ✅ 0.0.19-beta.1, gates passed |
+| 7c | 5.2c Learning, recording controls | built in 0.0.20-beta.1, waiting for check |
 | 8 | 5.3 + 5.4 Voice in and out | ⏳ |
 | 9 | 6.2 Model benchmark | ⏳ |
 | 10 | 6.3 Local AI | ⏳ |
@@ -346,7 +347,7 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 - **Catch errors**: test in quiet and noisy rooms; record word accuracy and latency.
 
 ### Step 5.2b: Better speech accuracy (next)
-- **Status**: built in 0.0.19-beta.1, waiting for check. Items 1 to 6, 9, 10 (app names) and 12 are in; 7, 8, 11 are not. Problem: accent and pronunciation make words come out wrong.
+- **Status**: ✅ 0.0.19-beta.1, gates passed. Items 1 to 6, 9, 10 (app names) and 12 are in; 7, 8, 11 are not. Problem: accent and pronunciation make words come out wrong.
 - **Main rule**: do not replace the model. Build the improvements as a layer of Savah's own, between the speech engine and the command rules, so it keeps working (and keeps what it learned) if the model is replaced later. Features that need the engine (items 7 and 8) are optional extras of the engine, so the rest never depends on Vosk.
 
 **Build first**

@@ -21,7 +21,10 @@ import savah.assistant.core.AppLog
 import kotlin.coroutines.coroutineContext
 
 /** What a screen shows while the microphone is open. Never written to a log. */
-data class Listening(val active: Boolean = false, val partial: String = "", val level: Float = 0f)
+data class Listening(
+    val active: Boolean = false, val partial: String = "", val level: Float = 0f, val paused: Boolean = false,
+    val manual: Boolean = false, val showWords: Boolean = true
+)
 
 /** Vosk on the phone's own microphone. One listener at a time; the microphone is released as soon as the words are in. */
 class AndroidSpeech private constructor(private val context: Context) : Speech {
@@ -32,7 +35,16 @@ class AndroidSpeech private constructor(private val context: Context) : Speech {
     private val lock = Any()
     private var busy = false
 
+    @Volatile private var cancelRequested = false
+    @Volatile private var paused = false
+    /** Why the last recording may have gone badly, or null. */
+    @Volatile var hint: String? = null
+        private set
+
+    /** Ends the recording and keeps the words. */
     fun stop() { stopRequested = true }
+    fun cancel() { cancelRequested = true; stopRequested = true }
+    fun togglePause() { paused = !paused }
 
     private fun allowed() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
@@ -71,11 +83,17 @@ class AndroidSpeech private constructor(private val context: Context) : Speech {
     }
 
     @SuppressLint("MissingPermission")   // checked by allowed() first
-    override suspend fun listen(maxSeconds: Int): ListenOutcome = withContext(Dispatchers.IO) {
+    override suspend fun listen(maxSeconds: Int): ListenOutcome = listen(ListenOptions(maxSeconds))
+
+    @SuppressLint("MissingPermission")
+    override suspend fun listen(options: ListenOptions): ListenOutcome = withContext(Dispatchers.IO) {
         if (!allowed()) return@withContext ListenOutcome.Failed("The microphone is not allowed yet. Open Menu > Plan > Voice.")
         if (SpeechModel.name(context.filesDir) == null) return@withContext ListenOutcome.Failed("No speech model yet. Open Menu > Plan > Voice and import one.")
         if (!claim()) return@withContext ListenOutcome.Failed("Savah is already listening.")
         stopRequested = false
+        cancelRequested = false
+        paused = false
+        hint = null
         try {
             live.value = Listening(active = true, partial = "Getting ready...")
             val loaded = model ?: Model(SpeechModel.folder(context.filesDir).absolutePath).also { model = it }
@@ -91,16 +109,26 @@ class AndroidSpeech private constructor(private val context: Context) : Speech {
                 override fun close() { runCatching { record.stop() }; record.release() }
             }
             // Live autocorrect while the words appear; the full correction runs when the sentence ends.
+            val store = LearnStore(AndroidWords.folder(context))
+            val settings = store.options()
+            val learned = store.state().phrases.take(100).map { it.text }
             val entries = WordBook(AndroidWords.folder(context)).entries()
-            source.use { mic ->
-                VoskRecognizer(Recognizer(loaded, SpeechSession.RATE.toFloat()).apply { setWords(true) }).use { recognizer ->
+            source.use { plain ->
+                val mic = BoostedSource(plain, settings.boost)
+                VoskRecognizer(Recognizer(loaded, SpeechSession.RATE.toFloat()).apply { setWords(true); if (settings.secondGuess) setMaxAlternatives(4) }).use { recognizer ->
                     live.value = Listening(active = true)
                     val job = coroutineContext
-                    val outcome = SpeechSession().run(mic, recognizer, maxSeconds * 1000L, { job.isActive && !stopRequested }) { partial, level ->
-                        live.value = Listening(true, Corrector.personal(partial, entries).text, level)
+                    val brain = savah.assistant.brain.RuleBrain()
+                    val session = SpeechSession(endSilenceMs = settings.pauseMs.toLong(), manual = options.manual) { guesses ->
+                        Guesses.pick(guesses, { g -> brain.think(SpokenText.tidy(g)).steps.isNotEmpty() }, learned)
                     }
+                    val longest = if (options.manual) MANUAL_MS else options.seconds * 1000L
+                    val outcome = session.run(mic, recognizer, longest, { job.isActive && !stopRequested }, { partial, level ->
+                        live.value = Listening(true, Corrector.personal(partial, entries).text, level, paused, options.manual, settings.showWords)
+                    }, { paused })
+                    hint = mic.hint()
                     coroutineContext.ensureActive()
-                    outcome
+                    if (cancelRequested) ListenOutcome.Failed("Cancelled.") else outcome
                 }
             }
         } catch (e: CancellationException) {
@@ -128,6 +156,7 @@ class AndroidSpeech private constructor(private val context: Context) : Speech {
     }
 
     companion object {
+        private const val MANUAL_MS = 90_000L
         @SuppressLint("StaticFieldLeak")   // holds the application context only
         @Volatile private var instance: AndroidSpeech? = null
 

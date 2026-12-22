@@ -30,6 +30,7 @@ private class PageEntry(val dest: Dest, val title: String, val subtitle: String,
 
 private val pages = listOf(
     PageEntry(Dest.VOICE, "Voice", "Speak commands, speech model, accuracy test", "voice speech speak talk mic microphone listen dictate vosk model offline transcript accuracy"),
+    PageEntry(Dest.LEARNING, "Learning", "What Savah learned, recording settings, export", "learning learn predict autocomplete suggestions statistics export import record send pause voice settings boost quiet"),
     PageEntry(Dest.DICTIONARY, "Dictionary", "Your words, spell check, word lists", "dictionary words spelling spell check autocorrect teach voice accent pronunciation swahili sheng slang names import"),
     PageEntry(Dest.OVERLAY, "Overlay Studio", "Orb, quick actions, window, appearance", "overlay floating orb handle window opacity corner radius icon size lock side snap tools theme gestures drag resize"),
     PageEntry(Dest.AUTOMATION, "Automation Studio", "Flows, triggers, conditions, actions, canvas", "automation automate flow flows workflow trigger condition action node canvas tag folder run stop emergency"),

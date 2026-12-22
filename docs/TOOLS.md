@@ -20,6 +20,9 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | Tool | Risk | What it does |
 |---|---|---|
 | `echo` | low | Repeats a text (1 to 5 times, optionally in capitals). Changes nothing. A weak tree, or `use_ocr: true`, adds the words read by OCR (Android 11+, 500 characters). |
+| `predict_text` | low | Finishes a sentence from what you usually say. |
+| `learning_stats` | low | What has been learned. |
+| `learning_forget` | medium | Forgets one sentence or correction. |
 | `correct_text` | low | Corrects a text with your dictionary and app names (usable on OCR or typed text in flows). |
 | `dictionary_add` | medium | Remembers "when you hear X, I mean Y". |
 | `dictionary_remove` | medium | Removes one entry. |

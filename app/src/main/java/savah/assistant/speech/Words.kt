@@ -100,6 +100,7 @@ class Words(
     private val titles: () -> List<String> = { emptyList() }
 ) {
     val book = WordBook(dir)
+    val learning = LearnStore(dir)
     private val imported get() = File(dir, "imported.txt")
     @Volatile private var cache: Lexicon? = null
 
@@ -109,12 +110,17 @@ class Words(
     /** Dictionary entries first, then [tidy] (numbers and times), then command and app name repairs. */
     fun correct(text: String, tidy: (String) -> String = { it }): Correction {
         val entries = book.entries()
-        val mine = Corrector.personal(text, entries)
+        val said = VoiceEdits.apply(text)
+        // Your own entries win over learned ones. A learned change to a real word is only suggested.
+        val learned = learning.ready().filter { l -> entries.none { it.heard == l.heard } }
+        val (soft, sure) = learned.partition { ' ' !in it.heard && lexicon.contains(it.heard) }
+        val mine = Corrector.personal(said, entries + sure)
         val mid = tidy(mine.text)
         val own = entries.flatMap { it.meant.lowercase().split(' ') }.toSet()
         val hints = (entries.map { it.meant } + titles().flatMap { it.split(' ') }).filter { it.length >= 3 }
         val rest = Corrector.commands(mid, { it in own || lexicon.contains(it) }, apps(), hints)
-        return Correction(text, rest.text, mine.fixes + rest.fixes, rest.suggestions)
+        val asked = soft.filter { e -> rest.text.split(' ').any { it == e.heard } }.map { Suggestion(it.heard, it.meant) }
+        return Correction(text, rest.text, mine.fixes + rest.fixes, asked + rest.suggestions)
     }
 
     /** A plain list, a hunspell .dic, or a .zip / .oxt holding .dic files. Returns how many new words were added. */

@@ -1,6 +1,6 @@
 # Handoff: read this first in a new chat
 
-> ## 0.0.19-beta.1: Step 5.2b built, waiting for your check (nothing compiled). Taps S69 to S75.
+> ## 0.0.19-beta.1 (5.2b) ✅ gates passed. 0.0.20-beta.1: Step 5.2c (learning and recording) built, waiting for your check. Taps S76 to S82.
 
 
 This file is the memory of the project. A new chat does not remember earlier chats, so everything it needs is here, in `ROADMAP.md`,
@@ -13,6 +13,7 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
+- **0.0.20-beta.1: Step 5.2c built, waiting for check (S76 to S82; nothing compiled).** `speech/Learning.kt` (`LearnStore`: phrases by hour, corrections seen twice, voice options, export; in `filesDir/words/learned.tsv`, in backups), `Tuning.kt` (quiet-voice boost, sentence repairs, guess picking), Send mode, pause and cancel (`ui/VoicePanel.kt`), `ui/LearningScreen.kt`. Learning happens when Go is tapped on Home. 0.0.19-beta.1 ✅ gates passed (owner); S64 to S75 and accuracy scores still open. Not built: noise suppression, engine command mode. **Next: 5.3 + 5.4.**
 - **0.0.19-beta.1: Step 5.2b built, waiting for check (S69 to S75; nothing compiled).** `speech/Corrector.kt` (entries, then command and app repairs, teach), `Words.kt` (your dictionary in `filesDir/words`, fixed lexicon, import), `Sounds.kt`, `AndroidWords.kt`, `assets/words_*.txt` (English from SCOWL, hand-written Swahili/Sheng starter), `ui/DictionaryScreen.kt`. Independent of Vosk. Real words are never changed unless the dictionary says so. Glued commands split in `RuleBrain.glued`. Not built: second guesses and command mode (engine extras), "Did you mean" between two command readings, noise hint and pause setting, dictionary entries in global search. 5.2 S64 to S68 and baseline scores still open. **Next: 5.3 + 5.4.**
 - **➡️ NEXT: Step 5.2b (speech accuracy, see `ROADMAP.md`).** 0.0.18-beta.1 ✅ gates passed; S62, S63 seen in screenshots; S64 to S68 and accuracy scores still to do. Keep the corrections independent of the model. Replaces the "waiting" note below.
 - **0.0.18-beta.1: Step 5.2 built, waiting for check (S62 to S68; nothing compiled).** Code in `speech/`: `SpeechSession` (stop rules, plain Kotlin), `SpokenText` (number and time rules; its Python twin and shared lines are in `tools/speech-checks` and `test/resources/speech`, change all together), `WordAccuracy`, `AccuracyLog` (one note, "Speech test log"), `SpeechModel` (safe zip import into filesDir, not in backups), `AndroidSpeech` (Vosk + AudioRecord). Screen `ui/VoiceScreen.kt`. Console brain dropdown: `brain/Brains.kt` (memory only). New dependencies: `vosk-android:0.3.47`, `jna:5.13.0` (first build needs internet for Gradle). Not possible: listening while Savah is off screen (Android sends silence), no wake word. **Next: 5.3 + 5.4.**
