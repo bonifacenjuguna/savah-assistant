@@ -1,8 +1,22 @@
 # Changelog
 
+## 0.0.15-beta.1
+
+Steps 4.1 + 4.2: screen tools with observe, act, verify. Version code 19. Built, waiting for the owner's check.
+
+App
+- New tools: `find_element`, `tap`, `tap_confirmed`, `type_text`, `scroll`, `press_key`, `wait_for`, `screen_tool_stats`.
+- They work in the Run tool flow step and use the same tap and scroll as flows.
+- Each action looks before and after. A change that is not seen is "not verified" and stops the flow. Nothing is repeated.
+- `tap` refuses things like Send, Pay or Delete. `tap_confirmed` asks first. Passwords are never typed into.
+- `read_screen` shows [on] and [off] for switches.
+
+Docs and tests
+- New `ScreenToolsTest`, `tools/screen-checks`. Smoke taps S41 to S47.
+
 ## 0.0.14-beta.1
 
-Step 4.0e: more tools. Version code 18. Built, waiting for the owner's check.
+Step 4.0e: more tools. Version code 18. Done: quality gates confirmed by the owner. Phone taps N1 to N10 still to do.
 
 - 16 new tools: `battery_status`, `storage_status`, `network_status`, `flashlight`, `set_volume`, `media_control`, `vibrate`, `copy_text`, `open_settings_page`, `open_link`, `list_tasks`, `list_reminders`, `cancel_reminder`, `delete_task`, `delete_note`, `daily_briefing`.
 - All work in the Run tool flow step. Deleting is high risk. Home has a Tools shortcut.

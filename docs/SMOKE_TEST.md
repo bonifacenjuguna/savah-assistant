@@ -153,3 +153,12 @@ Use Developer > Tools > Check a call with `{"tool": "shizuku_command", "args": {
 - N8: search_everything, complete_task, snooze_reminder, week_agenda, find_free_time (`{"minutes": 60}`), productivity_stats, clear_done_tasks (asks first).
 - N9: show_notification, share_text, dial_number, compose_sms, compose_email, open_map, web_search (nothing is sent by itself).
 - N10: set_alarm, set_timer, list_apps, memory_status, screen_state, device_info, ringer_status.
+
+## Steps 4.1 + 4.2 Screen tools (add Settings to Supported Apps first; Home > Tools)
+- S41: `{"tool": "open_settings_page", "args": {"page": "display"}}`, go back to Savah, then `{"tool": "find_element", "args": {"target": "Dark theme", "delay_seconds": 5}}` and switch to that page: found, with switch state.
+- S42: `{"tool": "tap", "args": {"target": "Dark theme", "switch": "on", "delay_seconds": 5}}`: the theme goes dark, result says Verified.
+- S43: Run S42 again: already on, nothing tapped.
+- S44: `{"tool": "tap", "args": {"target": "Dark theme", "expect": "Banana", "delay_seconds": 5}}`: NOT verified, and only one tap happened.
+- S45: `scroll` with `{"direction": "forward", "delay_seconds": 5}`, `press_key` with `{"key": "back", "delay_seconds": 5}`, `wait_for` with `{"text": "Display", "delay_seconds": 5}`. In a search box: `type_text` with `{"text": "wifi", "delay_seconds": 5}`.
+- S46: In a flow, a Run tool step with S44 then a Show message step: the flow stops and no message shows.
+- S47: Run S42 and `find_element` many times (a flow loop can do it), then `{"tool": "screen_tool_stats"}`.

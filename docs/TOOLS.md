@@ -76,6 +76,14 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | `screen_state` | low | Screen on or locked, for conditions. |
 | `device_info` | low | Phone model and uptime. |
 | `ringer_status` | low | Silent, vibrate or normal. |
+| `find_element` | low | Says whether something is on the screen, and its switch state. |
+| `tap` | medium | Taps an element; `switch` on or off; refuses Send, Pay, Delete and the like. |
+| `tap_confirmed` | high | The same tap for risky buttons. Asks first; refused in flows. |
+| `type_text` | medium | Types into a field. Never into passwords. |
+| `scroll` | low | Scrolls forward or back. |
+| `press_key` | medium | back, home, recents, notifications, quick_settings. |
+| `wait_for` | low | Waits until words appear or go away. |
+| `screen_tool_stats` | low | Success rate of each screen tool. |
 | `test_dangerous` | high | Pretends to be dangerous and does nothing. It exists so Step 1.3 has something to guard. |
 | `test_flaky` | low | Fails its first tries on purpose (`fail_first`, 0 to 5), then works. Changes nothing. It exists so the retries in Step 1.4 can be seen. |
 
@@ -115,6 +123,13 @@ Try them: Developer > Tools > Check a call, for example `{"tool": "create_event"
 `{"tool": "read_screen", "args": {"delay_seconds": 5}}`, then switch to the app within 5 seconds (or Developer > Console > **Read screen in 5 s**).
 The app must be in Supported Apps, with Accessibility and the Accessibility engine on. Password fields are hidden. At most 120 lines. Fewer than 3 useful elements is reported as a **weak tree**.
 The history keeps only the summary line; the full tree goes to the app log (so Console > Share includes it).
+
+## Screen actions (Steps 4.1 and 4.2)
+They work only in Supported Apps. `delay_seconds` gives you time to switch apps. Each action looks, acts once, then looks again
+for up to about 3 seconds. Give `expect`, `expect_gone` or `switch` to say what must happen; without them any change counts
+(a ticking clock also counts, so prefer saying what you expect). Not seen = `not verified`, and a flow stops there.
+Developer > Console shows what was gone and new. The action history keeps only counts, but it does keep the call itself,
+including text given to `type_text`.
 
 ## Shizuku (Step 3.3)
 Optional. Install the Shizuku app, start it (its own screen explains wireless debugging or gives the adb command), then Privilege Status > Shizuku > tap to allow. It must be started again after every phone restart.

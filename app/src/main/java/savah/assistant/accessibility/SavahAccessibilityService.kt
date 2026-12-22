@@ -125,7 +125,8 @@ class SavahAccessibilityService : AccessibilityService() {
                     depth, n.className?.toString()?.substringAfterLast('.') ?: "?",
                     if (n.isPassword) "••••" else n.text?.toString()?.take(80),
                     if (n.isPassword) null else n.contentDescription?.toString()?.take(80),
-                    n.viewIdResourceName, n.isClickable, n.isScrollable, r.flattenToString(), n.isVisibleToUser
+                    n.viewIdResourceName, n.isClickable, n.isScrollable, r.flattenToString(), n.isVisibleToUser,
+                    if (n.isCheckable) n.isChecked else null
                 )
             )
             for (i in 0 until n.childCount) walk(n.getChild(i), depth + 1)
@@ -149,11 +150,43 @@ class SavahAccessibilityService : AccessibilityService() {
         return n?.performAction(AccessibilityNodeInfo.ACTION_CLICK) ?: false
     }
 
+    /** Clicks the switch in the same row as [selector]: the nearest one, at most three levels up. */
+    fun clickSwitch(selector: String): Boolean {
+        fun checkable(n: AccessibilityNodeInfo): AccessibilityNodeInfo? =
+            if (n.isCheckable) n else (0 until n.childCount).firstNotNullOfOrNull { i -> n.getChild(i)?.let(::checkable) }
+        var top: AccessibilityNodeInfo? = findNode(selector)
+        var level = 0
+        while (top != null && level <= 3) {
+            var n: AccessibilityNodeInfo? = checkable(top)
+            if (n != null) {
+                while (n != null && !n.isClickable) n = n.parent
+                return n?.performAction(AccessibilityNodeInfo.ACTION_CLICK) ?: false
+            }
+            top = top.parent
+            level++
+        }
+        return false
+    }
+
     fun scrollNode(selector: String, forward: Boolean): Boolean {
         var n: AccessibilityNodeInfo? = if (selector.isBlank()) rootInActiveWindow else findNode(selector)
         while (n != null && !n.isScrollable) n = n.parent
         val action = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
         return n?.performAction(action) ?: false
+    }
+
+    /** Types into the field named by [selector], or into the focused one when it is blank. Password fields are never touched. */
+    fun typeText(selector: String, text: String): savah.assistant.screen.TypeOutcome {
+        val root = rootInActiveWindow ?: return savah.assistant.screen.TypeOutcome.NO_FIELD
+        if (root.packageName?.toString() !in Core.store.selectedApps) return savah.assistant.screen.TypeOutcome.NO_FIELD
+        val node = (if (selector.isBlank()) root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) else findNode(selector))
+            ?: return savah.assistant.screen.TypeOutcome.NO_FIELD
+        if (node.isPassword) return savah.assistant.screen.TypeOutcome.PASSWORD
+        if (!node.isEditable) return savah.assistant.screen.TypeOutcome.NO_FIELD
+        val args = android.os.Bundle()
+        args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
+        return if (node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) savah.assistant.screen.TypeOutcome.TYPED
+        else savah.assistant.screen.TypeOutcome.REFUSED
     }
 
     fun activePackage(): String = rootInActiveWindow?.packageName?.toString() ?: ""

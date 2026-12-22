@@ -1,5 +1,7 @@
 package savah.assistant.screen
 
+import android.accessibilityservice.AccessibilityService
+
 import kotlinx.coroutines.delay
 import savah.assistant.accessibility.SavahAccessibilityService
 import savah.assistant.core.AppLog
@@ -17,12 +19,23 @@ sealed class ScreenRead {
     data class Ok(val packageName: String, val nodes: List<UiNode>) : ScreenRead()
 }
 
-/** The phone behind `read_screen`. Tests use a pretend one. */
+enum class TypeOutcome { TYPED, NO_FIELD, PASSWORD, REFUSED }
+
+/** The phone behind `read_screen` and the screen tools. Tests use a pretend one. */
 interface ScreenReader {
     fun read(): ScreenRead
     suspend fun pause(ms: Long) { delay(ms) }
     /** Shows the tree in Developer > Console. */
     fun show(text: String) {}
+
+    // Step 4.1: the actions. They are the same calls the flow engine uses, so there is one way to tap and scroll.
+    fun tap(selector: String): Boolean = false
+    /** Presses the switch beside the element, not the words (those may open a page instead). */
+    fun flip(selector: String): Boolean = tap(selector)
+    fun scroll(selector: String, forward: Boolean): Boolean = false
+    fun type(selector: String, text: String): TypeOutcome = TypeOutcome.NO_FIELD
+    /** back, home, recents, notifications or quick_settings. */
+    fun key(name: String): Boolean = false
 
     companion object {
         val Unavailable: ScreenReader = object : ScreenReader {
@@ -46,4 +59,20 @@ class AndroidScreenReader(private val ownPackage: String) : ScreenReader {
     }
 
     override fun show(text: String) = AppLog.i("Screen", text)
+
+    override fun tap(selector: String) = SavahAccessibilityService.instance?.clickNode(selector) == true
+    override fun flip(selector: String) = SavahAccessibilityService.instance?.clickSwitch(selector) == true
+    override fun scroll(selector: String, forward: Boolean) = SavahAccessibilityService.instance?.scrollNode(selector, forward) == true
+    override fun type(selector: String, text: String) = SavahAccessibilityService.instance?.typeText(selector, text) ?: TypeOutcome.NO_FIELD
+    override fun key(name: String): Boolean {
+        val action = when (name) {
+            "back" -> AccessibilityService.GLOBAL_ACTION_BACK
+            "home" -> AccessibilityService.GLOBAL_ACTION_HOME
+            "recents" -> AccessibilityService.GLOBAL_ACTION_RECENTS
+            "notifications" -> AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS
+            "quick_settings" -> AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS
+            else -> return false
+        }
+        return SavahAccessibilityService.instance?.performGlobalAction(action) == true
+    }
 }

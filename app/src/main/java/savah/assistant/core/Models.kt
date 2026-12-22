@@ -42,7 +42,9 @@ data class UiNode(
     val clickable: Boolean,
     val scrollable: Boolean,
     val bounds: String,
-    val visible: Boolean = true
+    val visible: Boolean = true,
+    /** On or off for a switch or checkbox, null for everything else. */
+    val checked: Boolean? = null
 )
 
 data class Observation(

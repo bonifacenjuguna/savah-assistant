@@ -31,6 +31,7 @@ object ScreenTree {
                 if (id.isNotEmpty()) line.append(" #").append(id)
                 if (n.clickable) line.append(" [tap]")
                 if (n.scrollable) line.append(" [scroll]")
+                n.checked?.let { line.append(if (it) " [on]" else " [off]") }
                 lines.add(line.toString())
             }
             parents.add(n.depth)
