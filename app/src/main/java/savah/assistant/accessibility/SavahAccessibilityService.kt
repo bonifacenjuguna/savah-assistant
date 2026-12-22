@@ -62,21 +62,29 @@ class SavahAccessibilityService : AccessibilityService() {
         if (pkg == packageName) return
         val store = Core.store
         if (!store.engineEnabled(Engine.ACCESSIBILITY)) return
-        if (pkg !in store.selectedApps) return   // strictly limited to user-selected apps
+        // an app installed a moment ago is turned on like every other; one turned off is already known and stays off
+        if (pkg !in store.knownApps && runCatching { packageManager.getApplicationInfo(pkg, 0) }.isSuccess) store.includeNewApps(listOf(pkg))
+        if (pkg !in store.selectedApps) return   // strictly limited to supported apps
 
-        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && Core.foregroundPackage.value != pkg) {
+        // the keyboard, the notification shade and system pop-ups lie on top of an app: they do not count as leaving it
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && Core.foregroundPackage.value != pkg && !isOverlayWindow(pkg)) {
             Core.foregroundPackage.value = pkg
             Core.emit(CoreEvent.AppChanged(pkg))
         }
 
         val typeName = AccessibilityEvent.eventTypeToString(event.eventType)
+        // reading a whole screen costs battery, so only do it when something will use the words
+        val observing = Core.observing.value && !Core.observationPaused.value && "OBSERVE" in store.appCapabilities(pkg)
+        val watched = Core.workflows.value.any {
+            it.enabled && it.targetPackage == pkg && (it.trigger == TriggerType.TEXT_DETECTED || it.trigger == TriggerType.ELEMENT_APPEARS)
+        }
+        if (!observing && !watched) return
+
         // Texts used by automation triggers (not stored unless observation is on).
         val live = collectTexts(rootInActiveWindow, pkg)
         Core.emit(CoreEvent.UiEvent(pkg, typeName, live))
 
-        if (Core.observing.value && !Core.observationPaused.value &&
-            "OBSERVE" in store.appCapabilities(pkg)
-        ) {
+        if (observing) {
             val cats = store.categories
             val texts = if (DataCategory.TEXT in cats || DataCategory.DESCRIPTIONS in cats) live else emptyList()
             Core.addObservation(
@@ -91,6 +99,14 @@ class SavahAccessibilityService : AccessibilityService() {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    private val keyboards: Set<String> by lazy {
+        runCatching {
+            getSystemService(android.view.inputmethod.InputMethodManager::class.java).inputMethodList.map { it.packageName }.toSet()
+        }.getOrDefault(emptySet())
+    }
+
+    private fun isOverlayWindow(pkg: String) = pkg == "com.android.systemui" || pkg == "android" || pkg in keyboards
 
     private fun collectTexts(root: AccessibilityNodeInfo?, pkg: String): List<String> {
         root ?: return emptyList()
@@ -152,13 +168,18 @@ class SavahAccessibilityService : AccessibilityService() {
 
     /** Clicks the switch in the same row as [selector]: the nearest one, at most three levels up. */
     fun clickSwitch(selector: String): Boolean {
-        fun checkable(n: AccessibilityNodeInfo): AccessibilityNodeInfo? =
-            if (n.isCheckable) n else (0 until n.childCount).firstNotNullOfOrNull { i -> n.getChild(i)?.let(::checkable) }
-        var top: AccessibilityNodeInfo? = findNode(selector)
+        fun switches(n: AccessibilityNodeInfo): List<AccessibilityNodeInfo> =
+            (if (n.isCheckable) listOf(n) else emptyList()) + (0 until n.childCount).flatMap { i -> n.getChild(i)?.let(::switches).orEmpty() }
+        val label = findNode(selector) ?: return false
+        val at = Rect().also { label.getBoundsInScreen(it) }
+        var top: AccessibilityNodeInfo? = label
         var level = 0
         while (top != null && level <= 3) {
-            var n: AccessibilityNodeInfo? = checkable(top)
-            if (n != null) {
+            val found = switches(top)
+            if (found.isNotEmpty()) {
+                var n: AccessibilityNodeInfo? = found.singleOrNull() ?: return false
+                val r = Rect().also { n?.getBoundsInScreen(it) }
+                if (!savah.assistant.screen.ScreenMatch.sameLine(at.top, at.bottom, r.top, r.bottom)) return false
                 while (n != null && !n.isClickable) n = n.parent
                 return n?.performAction(AccessibilityNodeInfo.ACTION_CLICK) ?: false
             }

@@ -44,34 +44,37 @@ fun ToolsScreen(onBack: () -> Unit) {
     val registry = remember { Tools.get(ctx) }
     val specs = remember { registry.specs() }
     val scope = rememberCoroutineScope()
-    var busy by remember { mutableStateOf(false) }
+    var busy by ToolRuns.busy
     var appName by rememberSaveable { mutableStateOf("") }
-    var runText by rememberSaveable { mutableStateOf<String?>(null) }
-    var runOk by rememberSaveable { mutableStateOf(true) }
+    var runText by ToolRuns.runText
+    var runOk by ToolRuns.runOk
 
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     var callText by rememberSaveable { mutableStateOf(EXAMPLE_CALL) }
-    var verdict by rememberSaveable { mutableStateOf<String?>(null) }
-    var verdictOk by rememberSaveable { mutableStateOf(true) }
+    var verdict by ToolRuns.verdict
+    var verdictOk by ToolRuns.verdictOk
     val approval = rememberApprovalState()
-
-    // A screen turn while a call was running ends that call (nothing high-risk can run without the dialog). Say so, not "Running...".
-    LaunchedEffect(Unit) {
-        if (verdict == "Running...") { verdict = "The screen was turned while this call was running, so it was stopped. Nothing ran."; verdictOk = false }
-    }
 
     // Runs a call off the main thread, shows the result with its time, and writes one line to the Dev Console log.
     fun run(call: ToolCall, fromBox: Boolean) {
         if (busy) return
         busy = true
-        scope.launch {
+        // Ordinary runs outlive the screen. A high-risk one needs this screen's confirmation box, so it ends with the screen.
+        val high = registry.get(call.tool)?.spec?.risk?.needsConfirmation == true
+        (if (high) scope else ToolRuns.scope).launch {
+            var finished = false
             try {
                 val report = withContext(Dispatchers.Default) { ToolRunner.run(registry, call, approval.approver, recorder = ActionLogs.get(ctx)) }
                 val shown = report.text() + "\n" + report.traceText()
                 if (fromBox) { runOk = report.ok; runText = shown } else { verdictOk = report.ok; verdict = shown }
                 if (report.ok) AppLog.i("Tools", report.logLine()) else AppLog.w("Tools", report.logLine())
                 AppLog.i("Tools", "  " + report.traceText())
+                finished = true
             } finally {
+                if (!finished) {
+                    val note = "This call was interrupted. It may or may not have happened: check the phone before running it again."
+                    if (fromBox) { runOk = false; runText = note } else { verdictOk = false; verdict = note }
+                }
                 busy = false
             }
         }

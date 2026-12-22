@@ -123,7 +123,7 @@ object SettingsSchema {
                 val set = (raw as? Collection<*>)?.filterIsInstance<String>() ?: return null
                 if (set.size > 1000) return null
                 when {
-                    key == "apps" -> set.takeIf { l -> l.all { PACKAGE.matches(it) && it.length <= 200 } }?.toSet()
+                    key == "apps" -> set.takeIf { l -> l.all { (it == "android" || PACKAGE.matches(it)) && it.length <= 200 } }?.toSet()
                     s.allowed != null -> set.takeIf { l -> l.all { it in s.allowed } }?.toSet()
                     else -> set.toSet()
                 }

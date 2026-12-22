@@ -9,7 +9,7 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-**Current version: 0.0.15-beta.1** 🔲 4.1 + 4.2 built, waiting for your check. 0.0.14-beta.1 ✅ 4.0e gates passed (taps N1 to N10 still to do). Still open: detekt and ktlint. Next: **Steps 4.3 + 4.4**.
+**Current version: 0.0.15-beta.2** 🔲 fixes and all-apps Supported Apps built, waiting for your check (S48 to S54). 4.1 + 4.2 ✅ quality gates passed; phone taps S41 to S49 🔲 still to do. 0.0.14-beta.1 taps N1 to N10 still to do. Open: detekt and ktlint. Next: **Steps 4.3 + 4.4**.
 
 ### Integration phase (added 2026-12-22, before 4.1)
 
@@ -47,7 +47,7 @@ Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your ch
 | 3.1 Privilege manager | ✅ | Built in 0.0.11-beta.1, confirmed by the owner. |
 | 3.2 Screen reading | ✅ | Built in 0.0.11-beta.1, `read_screen`, confirmed by the owner. |
 | 3.3 Shizuku | ✅ | Built in 0.0.12-beta.1, confirmed by the owner. |
-| 4.1 + 4.2 | 🔲 | Built in 0.0.15-beta.1, waiting for the owner's check (S41 to S47). |
+| 4.1 + 4.2 | ✅ | Built in 0.0.15-beta.1, gates passed. Phone taps S41 to S49 still to do. |
 | 4.3 to 8.x | ⏳ | See the combined build plan below. |
 
 ### Combined build plan (decided 2026-12-21)
@@ -59,7 +59,7 @@ The remaining steps are built in this order. This replaces the one-step-per-day 
 | 1 | 2.4 + 2.5 Calendar, daily plan | ✅ Done in 0.0.10-beta.1 |
 | 2 | 3.1 + 3.2 Privileges, screen reading | ✅ Done in 0.0.11-beta.1 |
 | 3 | 3.3 Shizuku | ✅ Done in 0.0.12-beta.1 |
-| 4 | 4.1 + 4.2 Screen tools, verify | 🔲 Built in 0.0.15-beta.1, waiting for your check |
+| 4 | 4.1 + 4.2 Screen tools, verify | ✅ Done in 0.0.15-beta.1 (phone taps still to do) |
 | 5 | 4.3 + 4.4 Vision, scenarios | ⏳ **Next** |
 | 6 | 5.1 + 6.1 Command rules, brain | ⏳ |
 | 7 | 5.2 Speech-to-text | ⏳ |
@@ -292,13 +292,13 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 **Goal: reliable screen and app control, still with no AI.**
 
 ### Step 4.1: Screen tools (Days 20-21)
-- **Status**: 🔲 built in 0.0.15-beta.1, waiting for your check. See `docs/TOOLS.md`.
+- **Status**: ✅ built in 0.0.15-beta.1, gates passed; phone taps still to do. See `docs/TOOLS.md`.
 - **Build**: `find_element`, `tap`, `type_text`, `scroll`, `press_key`, `wait_for`.
 - **See it**: a scripted test that opens a settings screen and toggles a harmless switch.
 - **Catch errors**: run each tool 50 times and record success rate; failures show in the console.
 
 ### Step 4.2: Observe-act-verify loop (Days 22-23)
-- **Status**: 🔲 built in 0.0.15-beta.1, waiting for your check. See `docs/TOOLS.md`.
+- **Status**: ✅ built in 0.0.15-beta.1, gates passed; phone taps still to do. See `docs/TOOLS.md`.
 - **Build**: after each action, re-read the screen and verify the expected change.
 - **See it**: log shows the "before/after" for each step.
 - **Catch errors**: break the expected state on purpose; the loop must detect it and stop, not continue blindly.

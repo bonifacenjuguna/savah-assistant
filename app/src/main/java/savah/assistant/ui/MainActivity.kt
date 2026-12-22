@@ -22,6 +22,8 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -76,6 +78,12 @@ class MainActivity : FragmentActivity() {
                 }
             }
         }
+    }
+
+    /** Theme, size and rotation changes no longer rebuild the screen (see the manifest), so follow the system theme here. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        Core.updateSystemDark(this)
     }
 
     override fun onStart() {
@@ -167,7 +175,14 @@ fun rememberPermRequester(): (Array<String>, (Boolean) -> Unit) -> Unit {
 @Composable
 fun SavahApp(vm: LibraryViewModel, requested: String?, consumed: () -> Unit) {
     val ctx = LocalContext.current
-    val stack: SnapshotStateList<Dest> = remember { mutableStateListOf(Dest.HOME) }
+    // Saved, so a rebuilt screen comes back on the same page. The Library is left out: it may need the fingerprint again.
+    val stack: SnapshotStateList<Dest> = rememberSaveable(saver = listSaver<SnapshotStateList<Dest>, String>(
+        save = { s -> s.map { it.name } },
+        restore = { names ->
+            val pages = names.mapNotNull { n -> Dest.entries.firstOrNull { it.name == n && it != Dest.LIBRARY } }
+            pages.ifEmpty { listOf(Dest.HOME) }.toMutableStateList()
+        }
+    )) { mutableStateListOf(Dest.HOME) }
     var previewUri by remember { mutableStateOf<String?>(null) }
     var disclosure by remember { mutableStateOf<Engine?>(null) }
     val libState by vm.state.collectAsStateWithLifecycle()

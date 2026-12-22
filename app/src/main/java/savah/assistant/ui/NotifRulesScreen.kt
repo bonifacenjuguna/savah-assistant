@@ -202,7 +202,7 @@ private fun ApprovedAppsSheet(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     var version by remember { mutableIntStateOf(0) }
     var addApps by remember { mutableStateOf(false) }
-    val supported = remember(version) { Core.store.selectedApps.toList().sortedBy { labelOf(ctx, it).lowercase() } }
+    val supported = remember(version) { savah.assistant.apps.AndroidApps.pickable(ctx, Core.store.selectedApps, approvedApps().toSet()) }
 
     fun set(pkg: String, on: Boolean) {
         val caps = Core.store.appCapabilities(pkg)

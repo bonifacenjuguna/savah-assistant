@@ -201,6 +201,27 @@ class Store(context: Context) {
         get() = p.getStringSet("apps", emptySet()) ?: emptySet()
         set(v) = p.edit().putStringSet("apps", v).apply()
 
+    /** Apps already offered once. It belongs to this phone, so it is not part of a backup. */
+    var knownApps: Set<String>
+        get() = p.getStringSet("apps_seen", emptySet()) ?: emptySet()
+        private set(v) = p.edit().putStringSet("apps_seen", v).apply()
+
+    /** Every app is supported by default: turns on the ones never seen before. */
+    @Synchronized
+    fun includeNewApps(installed: Collection<String>) {
+        val now = savah.assistant.apps.AppCatalog.Selection(selectedApps, knownApps)
+        val next = savah.assistant.apps.AppCatalog.include(now, installed)
+        if (next !== now) { selectedApps = next.selected; knownApps = next.known }
+    }
+
+    /** Back to the default (everything on). */
+    @Synchronized
+    fun resetApps(installed: Collection<String>) {
+        selectedApps = emptySet()
+        knownApps = emptySet()
+        includeNewApps(installed)
+    }
+
     fun appCapabilities(pkg: String): Set<String> =
         p.getStringSet("appcap_$pkg", setOf("OBSERVE")) ?: setOf("OBSERVE")
     fun setAppCapabilities(pkg: String, caps: Set<String>) =

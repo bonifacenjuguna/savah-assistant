@@ -38,14 +38,29 @@ object ScreenMatch {
         return nodes.subList(top, end)
     }
 
+    /** Is a switch at [top]..[bottom] on the same line as words at [labelTop]..[labelBottom] (allowing one line above or below)? */
+    fun sameLine(labelTop: Int, labelBottom: Int, top: Int, bottom: Int): Boolean {
+        val slack = labelBottom - labelTop
+        return top <= labelBottom + slack && bottom >= labelTop - slack
+    }
+
+    private fun sameLine(label: UiNode, other: UiNode): Boolean {
+        val a = label.bounds.split(' ').mapNotNull { it.toIntOrNull() }
+        val b = other.bounds.split(' ').mapNotNull { it.toIntOrNull() }
+        return a.size == 4 && b.size == 4 && sameLine(a[1], a[3], b[1], b[3])
+    }
+
     /** On or off for the switch beside the element (looks up at most three levels), or null when there is none. */
     fun switchState(nodes: List<UiNode>, selector: String): Boolean? {
         var top = find(nodes, selector)
         if (top < 0) return null
+        val label = nodes[top]
         for (level in 0..3) {
             var end = top + 1
             while (end < nodes.size && nodes[end].depth > nodes[top].depth) end++
-            nodes.subList(top, end).firstNotNullOfOrNull { it.checked }?.let { return it }
+            val found = nodes.subList(top, end).filter { it.checked != null }
+            // more than one means we have climbed past the row into the list
+            if (found.isNotEmpty()) return found.singleOrNull()?.takeIf { sameLine(label, it) }?.checked
             val depth = nodes[top].depth
             while (top >= 0 && nodes[top].depth >= depth) top--
             if (top < 0) break

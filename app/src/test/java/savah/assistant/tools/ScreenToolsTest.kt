@@ -69,6 +69,15 @@ class ScreenToolsTest {
         assertEquals(0, fake.taps)
     }
 
+    @Test fun aNeighbouringRowsSwitchIsNotTaken() {
+        val nodes = listOf(
+            UiNode(0, "List", null, null, null, false, true, "0 0 100 100"),
+            UiNode(1, "TextView", "No switch here", null, null, false, false, "0 0 50 10"),
+            UiNode(1, "Switch", null, null, null, true, false, "60 60 90 70", checked = true)
+        )
+        assertEquals(null, ScreenMatch.switchState(nodes, "No switch here"))
+    }
+
     @Test fun waitForGivesUp() {
         assertTrue(!run(WaitForTool(Fake(row("Wifi", false))), "text" to "Bluetooth", "timeout_seconds" to 1L).ok)
     }

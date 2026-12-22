@@ -39,6 +39,9 @@
     <uses-permission android:name="android.permission.READ_LOGS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.DUMP" tools:ignore="ProtectedPermissions" />
 
+    <!-- Supported Apps lists every installed app, system ones included (Android 11 and newer hide them without this). -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
+
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
         <intent>
@@ -57,6 +60,7 @@
 
         <activity
             android:name=".ui.MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|keyboard|keyboardHidden|navigation|density"
             android:exported="true"
             android:theme="@style/Theme.Savah.Starting">
             <intent-filter>

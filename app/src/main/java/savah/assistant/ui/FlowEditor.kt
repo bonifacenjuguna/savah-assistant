@@ -247,7 +247,8 @@ fun FlowEditor(initial: Workflow, onClose: () -> Unit) {
     val ctx = LocalContext.current
     val mode = themeMode()
     val dens = LocalDensity.current.density
-    var apps by remember { mutableStateOf(Core.store.selectedApps.toList()) }
+    val targets = remember { Core.workflows.value.map { it.targetPackage }.toSet() }
+    var apps by remember { mutableStateOf(savah.assistant.apps.AndroidApps.pickable(ctx, Core.store.selectedApps, targets)) }
     fun app(p: String) = appLabel(ctx, p)
 
     DisposableEffect(Unit) { EditorState.open = true; onDispose { EditorState.open = false } }
@@ -840,7 +841,7 @@ fun FlowEditor(initial: Workflow, onClose: () -> Unit) {
     if (showApps) {
         fun closeApps() {
             showApps = false
-            apps = Core.store.selectedApps.toList()
+            apps = savah.assistant.apps.AndroidApps.pickable(ctx, Core.store.selectedApps, targets)
             (Core.store.selectedApps - appsBefore).firstOrNull()?.let { appPick?.invoke(it) }
             appPick = null
         }

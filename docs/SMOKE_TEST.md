@@ -162,3 +162,10 @@ Use Developer > Tools > Check a call with `{"tool": "shizuku_command", "args": {
 - S45: `scroll` with `{"direction": "forward", "delay_seconds": 5}`, `press_key` with `{"key": "back", "delay_seconds": 5}`, `wait_for` with `{"text": "Display", "delay_seconds": 5}`. In a search box: `type_text` with `{"text": "wifi", "delay_seconds": 5}`.
 - S46: In a flow, a Run tool step with S44 then a Show message step: the flow stops and no message shows.
 - S47: Run S42 and `find_element` many times (a flow loop can do it), then `{"tool": "screen_tool_stats"}`.
+- S48: Open Tools, switch to another app for a minute, come back: still on Tools. Change light/dark theme and come back: still on Tools.
+- S49: Run `{"tool": "tap", "args": {"target": "Light theme", "delay_seconds": 5}}` on Settings > Display & Brightness, then come back: the result is shown, not "interrupted".
+- S50: Menu > Supported Apps: the count says all are on; Settings is on without touching it. Chips show All, Yours, System, Background, Off.
+- S51: Turn off one app, close Savah fully, open it again: still off, and it is listed under Off.
+- S52: Three dots: try Newest installed, By category, then filter Yours and Turn off all shown / Turn on all shown.
+- S53: Install any new app: it appears already on.
+- S54: With a flow that starts when an app is opened: typing with the keyboard or pulling down the notification shade does not start it again.

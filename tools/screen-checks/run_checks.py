@@ -11,5 +11,8 @@ if "RiskLevel.HIGH" not in read("TapConfirmedTool.kt"): bad.append("tap_confirme
 if "historyMessage = head" not in read("ScreenAct.kt"): bad.append("screen words must stay out of the action history")
 svc = (ROOT / "app/src/main/java/savah/assistant/accessibility/SavahAccessibilityService.kt").read_text(encoding="utf-8")
 if "TypeOutcome.PASSWORD" not in svc: bad.append("type_text must refuse password fields")
+ui = ROOT / "app/src/main/java/savah/assistant/ui"
+if "rememberSaveable(saver = listSaver" not in (ui / "MainActivity.kt").read_text(encoding="utf-8"): bad.append("the open page must survive a rebuilt screen")
+if "ToolRuns.scope" not in (ui / "ToolsScreen.kt").read_text(encoding="utf-8"): bad.append("tool runs must outlive the Tools screen")
 print("FAIL screen: " + "; ".join(bad) if bad else "PASS screen: actions are verified, risky taps ask, passwords are refused")
 sys.exit(1 if bad else 0)

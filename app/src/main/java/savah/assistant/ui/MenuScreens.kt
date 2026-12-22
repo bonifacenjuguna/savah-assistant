@@ -346,8 +346,8 @@ private val helpTopics = listOf(
             "Record microphone is separate from video. Internal device audio is not captured.\n\n" +
             "Library lists your screenshots and recordings. You can browse, share, rename and delete them. Deleting removes the file from your device storage and cannot be undone. Without media access, Savah lists only files created by this install; allow access to see earlier captures and changes made by other apps."),
     HelpTopic("apps", Icons.Outlined.Apps, "Supported apps and the inspector",
-        "Selecting an app lets Savah observe only that app, only for the capabilities you enable. Whether an app is observable or automatable depends on what it exposes to accessibility. Password fields are skipped and nothing leaves your device.\n\n" +
-            "The UI Inspector shows the accessible elements of a screen. The fastest way: open the target app and tap Inspect screen in the floating window. The result appears in the inspector. Savah cannot inspect itself, unselected apps or protected screens."),
+        "Every app is on to begin with, system apps and newly installed ones too. Turn off any you want Savah to leave alone, such as banking or password apps. An app that is on can be observed and worked with, for the capabilities you enable. Whether an app is observable or automatable depends on what it exposes to accessibility. Password fields are skipped and nothing leaves your device.\n\n" +
+            "The UI Inspector shows the accessible elements of a screen. The fastest way: open the target app and tap Inspect screen in the floating window. The result appears in the inspector. Savah cannot inspect itself, apps you turned off or protected screens."),
     HelpTopic("flows", Icons.Outlined.AccountTree, "Building a flow",
         "A flow is a trigger, conditions and actions you connect. Start from a template or build your own. Open Automate and tap New flow. The editor opens on Steps, a list that reads top to bottom: When something happens, Then do this.\n\n" +
             "Tap a highlighted word to change it. Amber words still need a value. Tap the round + under a card to add the next step, or a small + between cards to insert one. " +
@@ -561,7 +561,7 @@ fun AboutScreen(onBack: () -> Unit) {
         onDismissRequest = { confirmWipe = false },
         title = { Text("Delete all app data?") },
         text = {
-            Text("This erases ${flows.size} flow${if (flows.size == 1) "" else "s"}, your overlay settings, the apps you selected and all history. " +
+            Text("This erases ${flows.size} flow${if (flows.size == 1) "" else "s"}, your overlay settings, your Supported Apps choices and all history. " +
                 "Screenshots, recordings and your profile are kept. This cannot be undone.")
         },
         confirmButton = {
@@ -569,7 +569,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 confirmWipe = false
                 Core.workflows.value.forEach { Core.deleteWorkflow(it.id) }
                 Core.clearActivity(); Core.clearRuns(); Core.clearObservations()
-                Core.store.selectedApps = emptySet()
+                Core.store.resetApps(savah.assistant.apps.AndroidApps.packages(ctx))
                 Core.store.resetOverlayAppearance()
                 OverlayService.refresh(ctx)
             }) { Text("Delete everything", color = MaterialTheme.colorScheme.error) }

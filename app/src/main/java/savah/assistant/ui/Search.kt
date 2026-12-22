@@ -33,7 +33,7 @@ private val pages = listOf(
     PageEntry(Dest.AUTOMATION, "Automation Studio", "Flows, triggers, conditions, actions, canvas", "automation automate flow flows workflow trigger condition action node canvas tag folder run stop emergency"),
     PageEntry(Dest.CAPTURE, "Capture", "Screenshots, recording, quality, library", "capture screenshot record recording quality fps bitrate scale microphone audio save location library files gallery photos videos"),
     PageEntry(Dest.LIBRARY, "Library", "Screenshots and recordings", "library files gallery screenshots recordings photos videos storage sort filter"),
-    PageEntry(Dest.APPS, "Supported Apps", "Apps Savah may observe", "apps supported observe accessibility selected capabilities"),
+    PageEntry(Dest.APPS, "Supported Apps", "Apps Savah may observe", "apps supported observe accessibility selected capabilities system background sort category"),
     PageEntry(Dest.INSPECTOR, "UI Inspector", "Browse an app's interface elements", "inspect inspector elements hierarchy ui tree"),
     PageEntry(Dest.VARIABLES, "Variables", "Values flows remember: global and local variables", "variable variables var global local value counter count store memory number text yes no date time type constant read-only hidden secret share reuse inspect"),
     PageEntry(Dest.SCHEDULES, "Schedules", "Run flows at set times", "schedule schedules scheduler timer time daily weekly repeat once recurring run later automatic alarm retry charging wifi battery"),

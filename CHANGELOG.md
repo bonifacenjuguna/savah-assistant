@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.0.15-beta.2
+
+Fixes from the owner's phone, and every app in Supported Apps. Version code 20. Built, waiting for the owner's check.
+
+App
+- Every app is on by default, system apps included; newly installed apps are turned on too. Turn off any you like.
+- Supported Apps: filters with counts, sorting, sections by type or category, turn all shown on or off.
+- New permission QUERY_ALL_PACKAGES, so Android shows apps that have no icon.
+- The keyboard, notification shade and system pop-ups no longer count as opening another app.
+- Screen words are only read when observing or a text trigger needs them.
+
+Fixes
+- Savah no longer goes back to Home when the screen is rebuilt after switching apps or changing theme.
+- A tool run on the Tools screen keeps going when you leave it.
+- `switch` only presses a switch in the same row as the words.
+
+Docs and tests
+- 0.0.15-beta.1 gates confirmed by the owner. New switch test, two new screen checks. Smoke taps S48, S49.
+
 ## 0.0.15-beta.1
 
 Steps 4.1 + 4.2: screen tools with observe, act, verify. Version code 19. Built, waiting for the owner's check.
