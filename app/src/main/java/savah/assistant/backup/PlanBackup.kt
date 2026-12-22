@@ -8,14 +8,16 @@ import savah.assistant.data.NoteEntity
 import savah.assistant.data.ReminderEntity
 import savah.assistant.data.TaskEntity
 import savah.assistant.reminders.Reminders
+import savah.assistant.speech.AndroidWords
+import savah.assistant.speech.WordBook
 
-/** Tasks, notes and reminders inside a backup. Restoring only adds what is missing. Call off the main thread. */
+/** Tasks, notes, reminders and your dictionary inside a backup. Restoring only adds what is missing. Call off the main thread. */
 object PlanBackup {
     const val KEY = "plan_data"
     const val MAX_CHARS = 4_000_000
 
-    class Data(val tasks: List<TaskEntity>, val notes: List<NoteEntity>, val reminders: List<ReminderEntity>) {
-        val size get() = tasks.size + notes.size + reminders.size
+    class Data(val tasks: List<TaskEntity>, val notes: List<NoteEntity>, val reminders: List<ReminderEntity>, val words: List<WordBook.Entry> = emptyList()) {
+        val size get() = tasks.size + notes.size + reminders.size + words.size
     }
 
     fun encode(d: Data): String = JSONObject()
@@ -29,6 +31,7 @@ object PlanBackup {
         .put("reminders", JSONArray(d.reminders.map {
             JSONObject().put("title", it.title).put("at", it.remindAt).put("done", it.done).put("created", it.createdAt)
         }))
+        .put("words", JSONArray(d.words.map { JSONObject().put("heard", it.heard).put("meant", it.meant) }))
         .toString()
 
     fun decode(json: String): Data {
@@ -40,14 +43,15 @@ object PlanBackup {
                     dueAt = it.optLong("due", -1L).takeIf { v -> v >= 0 }, createdAt = it.getLong("created"), updatedAt = it.getLong("updated"))
             },
             list("notes").map { NoteEntity(title = it.getString("title"), body = it.optString("body"), createdAt = it.getLong("created"), updatedAt = it.getLong("updated")) },
-            list("reminders").map { ReminderEntity(title = it.getString("title"), remindAt = it.getLong("at"), done = it.optBoolean("done"), createdAt = it.getLong("created")) }
+            list("reminders").map { ReminderEntity(title = it.getString("title"), remindAt = it.getLong("at"), done = it.optBoolean("done"), createdAt = it.getLong("created")) },
+            list("words").map { WordBook.Entry(it.getString("heard"), it.getString("meant")) }
         )
     }
 
     /** Null when there is nothing to save. */
     fun export(context: Context): String? {
         val db = Databases.get(context)
-        val d = Data(db.tasks().all(), db.notes().all(), db.reminders().all())
+        val d = Data(db.tasks().all(), db.notes().all(), db.reminders().all(), WordBook(AndroidWords.folder(context)).entries())
         return if (d.size == 0) null else encode(d)
     }
 
@@ -66,6 +70,9 @@ object PlanBackup {
             added++
             if (!it.done && it.remindAt > System.currentTimeMillis()) Reminders.schedule(context, id, it.remindAt)
         }
+        val book = WordBook(AndroidWords.folder(context))
+        val mine = book.entries().map { it.heard }.toSet()
+        d.words.filter { WordBook.normal(it.heard) !in mine }.forEach { if (book.add(it.heard, it.meant) == null) added++ }
         return added
     }
 }

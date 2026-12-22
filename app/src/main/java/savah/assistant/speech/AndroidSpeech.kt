@@ -90,12 +90,14 @@ class AndroidSpeech private constructor(private val context: Context) : Speech {
                 override fun read(buffer: ShortArray) = record.read(buffer, 0, buffer.size)
                 override fun close() { runCatching { record.stop() }; record.release() }
             }
+            // Live autocorrect while the words appear; the full correction runs when the sentence ends.
+            val entries = WordBook(AndroidWords.folder(context)).entries()
             source.use { mic ->
                 VoskRecognizer(Recognizer(loaded, SpeechSession.RATE.toFloat()).apply { setWords(true) }).use { recognizer ->
                     live.value = Listening(active = true)
                     val job = coroutineContext
                     val outcome = SpeechSession().run(mic, recognizer, maxSeconds * 1000L, { job.isActive && !stopRequested }) { partial, level ->
-                        live.value = Listening(true, partial, level)
+                        live.value = Listening(true, Corrector.personal(partial, entries).text, level)
                     }
                     coroutineContext.ensureActive()
                     outcome

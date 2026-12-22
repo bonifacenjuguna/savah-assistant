@@ -111,4 +111,10 @@ could you open calculator for me|open_app
         val plan = brain.think("open chrome", now)
         assertEquals(plan, FakeBrain(mapOf("open chrome" to plan)).think("Open Chrome", now))
     }
+
+    @Test fun commandsSaidWithoutAndAreSplit() {
+        val plan = RuleBrain().think("open chrome remind me to call my mom at 5 pm", java.time.LocalDateTime.of(2026, 12, 22, 9, 0))
+        org.junit.Assert.assertEquals(listOf("open_app", "set_reminder"), plan.steps.map { it.tool })
+        org.junit.Assert.assertEquals(listOf("create_note"), RuleBrain().think("add note remind me to smile").steps.map { it.tool })
+    }
 }

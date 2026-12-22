@@ -17,7 +17,8 @@ class SpeechAccuracyTool(private val data: DataAccess) : Tool {
             ArgSpec("expected", ArgType.STRING, "What was meant", maxLength = 200),
             ArgSpec("heard", ArgType.STRING, "What the app heard", maxLength = 500),
             ArgSpec("condition", ArgType.STRING, "Where you tested", required = false, allowed = listOf("quiet", "noisy")),
-            ArgSpec("lag_ms", ArgType.INTEGER, "Milliseconds from your last word to the text", required = false, min = 0.0, max = 60_000.0)
+            ArgSpec("lag_ms", ArgType.INTEGER, "Milliseconds from your last word to the text", required = false, min = 0.0, max = 60_000.0),
+            ArgSpec("model", ArgType.STRING, "Name of the speech model tested", required = false, maxLength = 80)
         ),
         risk = RiskLevel.MEDIUM,
         expect = "The percentage of words that were right."
@@ -33,7 +34,7 @@ class SpeechAccuracyTool(private val data: DataAccess) : Tool {
         return withContext(Dispatchers.IO) {
             val old = data.notes.list().filter { it.title == AccuracyLog.TITLE }
             val at = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").format(Instant.ofEpochMilli(data.nowMs()).atZone(data.zone))
-            val line = AccuracyLog.line(at, condition, score.percent, args["lag_ms"] as? Long, expected, heard)
+            val line = AccuracyLog.line(at, condition, score.percent, args["lag_ms"] as? Long, expected, heard, args["model"] as? String)
             // Save the new note first, then remove the old one, so a failure never loses earlier results.
             when (data.notes.add(AccuracyLog.TITLE, AccuracyLog.add(old.firstOrNull()?.body.orEmpty(), line))) {
                 is NoteAddResult.Added -> { old.forEach { data.notes.delete(it.id) }; ToolResult.Success("$message Saved ($condition).") }

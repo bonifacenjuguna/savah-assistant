@@ -19,7 +19,10 @@ interface RecognizerPort : AutoCloseable {
 
 sealed class ListenOutcome {
     /** [confidence] is 0 to 100 when known. [lagMs] is the time from the last new word to the finished text. */
-    data class Heard(val text: String, val confidence: Int?, val lagMs: Long) : ListenOutcome()
+    data class Heard(val text: String, val confidence: Int?, val lagMs: Long) : ListenOutcome() {
+        /** Words the engine was unsure of. Empty when the engine does not say. */
+        var unsure: List<String> = emptyList()
+    }
     data class Failed(val reason: String) : ListenOutcome()
 }
 
@@ -48,6 +51,7 @@ class SpeechSession(
         var text = ""
         var confidence: Int? = null
         var signal = false
+        var unsure = emptyList<String>()
         var emptyReads = 0
         source.start()
         while (ms < maxMs && keepGoing()) {
@@ -68,7 +72,7 @@ class SpeechSession(
             if (recognizer.accept(buffer, n)) {
                 val json = recognizer.result()
                 val done = textOf(json, "text")
-                if (done.isNotEmpty()) { text = done; confidence = confidenceOf(json); break }
+                if (done.isNotEmpty()) { text = done; confidence = confidenceOf(json); unsure = unsureOf(json); break }
                 partial = ""
             } else {
                 val now = textOf(recognizer.partial(), "partial")
@@ -83,10 +87,11 @@ class SpeechSession(
             val json = recognizer.finish()
             text = textOf(json, "text")
             confidence = confidenceOf(json)
+            unsure = unsureOf(json)
         }
         if (text.isEmpty()) return ListenOutcome.Failed("I heard no words. Speak after tapping, a little closer to the phone.")
         val waited = if (lastChange > 0) ms - lastChange else 0L
-        return ListenOutcome.Heard(text, confidence, waited + (nanoTime() - started) / 1_000_000)
+        return ListenOutcome.Heard(text, confidence, waited + (nanoTime() - started) / 1_000_000).also { it.unsure = unsure }
     }
 
     companion object {
@@ -96,6 +101,11 @@ class SpeechSession(
         private const val FULL_LEVEL = 6_000.0
 
         fun textOf(json: String, key: String): String = runCatching { JSONObject(json).optString(key).trim() }.getOrDefault("")
+
+        fun unsureOf(json: String): List<String> = runCatching {
+            val words = JSONObject(json).getJSONArray("result")
+            (0 until words.length()).map { words.getJSONObject(it) }.filter { it.getDouble("conf") < 0.6 }.map { it.getString("word") }
+        }.getOrDefault(emptyList())
 
         /** The average of the per-word confidences Vosk gives when asked for words, as 0 to 100. */
         fun confidenceOf(json: String): Int? = runCatching {

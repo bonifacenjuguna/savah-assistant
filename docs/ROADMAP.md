@@ -1,6 +1,6 @@
 # Savah Roadmap: Build Visible, Catch Errors Early
 
-> ## 🔲 0.0.18-beta.1: Step 5.2 (speech-to-text) and the console brain dropdown are built, waiting for your check (S62 to S68). Next: Steps 5.3 + 5.4.
+> ## 0.0.19-beta.1: Step 5.2b built, waiting for your check (nothing compiled). Taps S69 to S75.
 
 
 > Rule of this roadmap: **every step ends with something you can see or run**, and **every step has a check that catches errors before the next step begins**.
@@ -12,10 +12,10 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-> ## ➡️ NEXT STEP: 5.3 + 5.4 (voice to action, spoken feedback), after 5.2 is confirmed
+> ## ➡️ NEXT STEP: 5.3 + 5.4 (after your 5.2b check)
 > Done last: 4.3 + 4.4 ✅
 
-**Current version: 0.0.18-beta.1** 🔲 built, waiting for your check (S62 to S68). Before it: 0.0.17-beta.1 ✅ (5.1 + 6.1).
+**Current version: 0.0.19-beta.1** built, waiting for check. 0.0.18-beta.1 ✅ gates passed. Voice page seen working (S62, S63). S64 to S68 🔲. **Next: Step 5.2b.**
 
 0.0.16-beta.1 ✅ quality gates passed (owner). Phone reported good; taps not reported one by one stay 🔲. 
 
@@ -72,7 +72,8 @@ The remaining steps are built in this order. This replaces the one-step-per-day 
 | 4 | 4.1 + 4.2 Screen tools, verify | ✅ Done in 0.0.15-beta.1 (phone taps still to do) |
 | 5 | 4.3 + 4.4 Vision, scenarios | ✅ done (S57 ✅ S60 ✅). OCR accuracy not recorded yet |
 | 6 | 5.1 + 6.1 Command rules, brain | ✅ |
-| 7 | 5.2 Speech-to-text | 🔲 built in 0.0.18-beta.1, waiting for check |
+| 7 | 5.2 Speech-to-text | ✅ 0.0.18-beta.1, gates passed |
+| 7b | 5.2b Speech accuracy | built in 0.0.19-beta.1, waiting for check |
 | 8 | 5.3 + 5.4 Voice in and out | ⏳ |
 | 9 | 6.2 Model benchmark | ⏳ |
 | 10 | 6.3 Local AI | ⏳ |
@@ -339,10 +340,35 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 - **Catch errors**: test table of 50 phrases (including typos and variations); track match accuracy.
 
 ### Step 5.2: Speech-to-text (Days 29-30)
-- **Status**: 🔲 built in 0.0.18-beta.1, not compiled yet. Word accuracy and delay are recorded on the Voice page (taps S62 to S68).
+- **Status**: ✅ 0.0.18-beta.1, gates passed (owner). Word accuracy and delay are recorded on the Voice page (taps S62 to S68).
 - **Build**: offline speech with Vosk first (switch to Whisper later if accuracy is not enough).
 - **See it**: press mic, speak, see the transcript.
 - **Catch errors**: test in quiet and noisy rooms; record word accuracy and latency.
+
+### Step 5.2b: Better speech accuracy (next)
+- **Status**: built in 0.0.19-beta.1, waiting for check. Items 1 to 6, 9, 10 (app names) and 12 are in; 7, 8, 11 are not. Problem: accent and pronunciation make words come out wrong.
+- **Main rule**: do not replace the model. Build the improvements as a layer of Savah's own, between the speech engine and the command rules, so it keeps working (and keeps what it learned) if the model is replaced later. Features that need the engine (items 7 and 8) are optional extras of the engine, so the rest never depends on Vosk.
+
+**Build first**
+1. Fix: split commands said without "and" (seen on the phone: "open chrome remind me to call my mom at 5 pm" became one app name). Split before words like "remind me" or "set a timer", without breaking titles.
+2. Owner's idea, real-time autocorrect: fix words while they appear, and again when the sentence ends.
+3. Owner's idea, a dictionary inside the app: tap a wrong word, type the right one, Savah remembers "when I hear X, I mean Y". Add, edit and delete entries; also phrases, names and Swahili or Sheng words.
+4. Sounds-like matching against installed app names, task titles and command words.
+5. Every correction is shown and can be undone. Nothing runs without a tap.
+
+**Then**
+6. "Teach my voice": read about 15 sentences; Savah suggests dictionary entries from its mistakes.
+7. Second guesses: ask the engine for several guesses and pick the one that makes sense as a command.
+8. Command mode: tell the engine which phrases to expect. Keep free dictation separate, because it can force other speech into a command. Words the model does not know cannot be added this way.
+
+**More ideas**
+9. Underline words the engine was unsure of, so they are quick to fix.
+10. "Did you mean ...?" with one tap when two readings are close.
+11. A hint when the voice is too quiet or the room too noisy, and a setting for how long a pause ends the sentence.
+12. Your own sentences in the accuracy test, and scores before and after corrections, labelled with the model name, so a new model can be compared fairly.
+
+- **Deep integration**: tools for the dictionary (usable in flows), a page built from the shared parts, found by search, shown in Activity, included in backup.
+- **Catch errors**: unit tests for every correction rule, including words that must NOT change; record accuracy before and after. Before building, record the test a few times in a quiet and a noisy room.
 
 ### Step 5.3: Voice to action (Day 31)
 - **Build**: transcript -> router -> validator -> executor.

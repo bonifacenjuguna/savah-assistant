@@ -85,10 +85,12 @@ fun HomeAssistant(go: (Dest) -> Unit) {
     // Speaking only fills the box. Nothing runs until Go is tapped and, for changes, Do it.
     val speech = remember { savah.assistant.speech.AndroidSpeech.get(ctx) }
     val listening by speech.live.collectAsState()
+    var last by remember { mutableStateOf<Spoken?>(null) }
     fun speak() {
         pending = emptyList(); live = emptyList(); answer = ""
         scope.launch {
             val spoken = listenOnce(ctx)
+            last = spoken.takeIf { it.ok }
             if (spoken.ok) { text = spoken.text.take(200); answer = "Check the words, then tap Go." } else answer = spoken.text
         }
     }
@@ -107,9 +109,10 @@ fun HomeAssistant(go: (Dest) -> Unit) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             if (today.isNotEmpty()) Text(today, style = MaterialTheme.typography.bodyMedium, maxLines = 6)
             OutlinedTextField(
-                text, { text = it.take(200); pending = emptyList(); live = emptyList(); answer = "" }, Modifier.fillMaxWidth().padding(top = 8.dp),
+                text, { text = it.take(200); last = null; pending = emptyList(); live = emptyList(); answer = "" }, Modifier.fillMaxWidth().padding(top = 8.dp),
                 label = { Text("Ask or tell me something") }, maxLines = 3
             )
+            last?.let { s -> HeardFixes(text, s) { text = it.take(200); pending = emptyList(); answer = "Check the words, then tap Go." } }
             if (listening.active) {
                 Text(listening.partial.ifEmpty { "Listening..." }, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge)
                 SecondaryButton("Stop", Modifier.fillMaxWidth().padding(top = 8.dp)) { speech.stop() }

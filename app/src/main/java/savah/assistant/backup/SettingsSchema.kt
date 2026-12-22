@@ -66,7 +66,7 @@ object SettingsSchema {
         SettingSpec("lib_grid", SType.BOOL, P, "Library grid view"),
 
         SettingSpec("apps", SType.STRINGSET, A, "Supported apps"),
-        SettingSpec(PlanBackup.KEY, SType.STRING, BackupCategory.PLAN, "Tasks, notes and reminders")
+        SettingSpec(PlanBackup.KEY, SType.STRING, BackupCategory.PLAN, "Tasks, notes, reminders and dictionary")
     )
 
     private val byKey = specs.associateBy { it.key }

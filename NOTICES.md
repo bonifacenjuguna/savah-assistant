@@ -22,6 +22,7 @@ Keep this list in step with `app/build.gradle.kts`: add or remove a row whenever
 | Shizuku API and provider (dev.rikka.shizuku) | 13.1.5 | MIT |
 | Vosk speech recognition for Android (com.alphacephei) | 0.3.47 | Apache 2.0 |
 | JNA, the bridge Vosk uses | 5.13.0 | Apache 2.0 (chosen from Apache 2.0 / LGPL 2.1) |
+| SCOWL English word list (assets/words_en.txt) | 2011 | Permissive, see licenses/SCOWL-WORDS.txt |
 | Mozilla Rhino, the JavaScript engine that runs scripts | 1.7.15 | Mozilla Public License 2.0 |
 | Poppins Medium, the lettering of screen titles | Poppins Project Authors | SIL Open Font License 1.1 |
 

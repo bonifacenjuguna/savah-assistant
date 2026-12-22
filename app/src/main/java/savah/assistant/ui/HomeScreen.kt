@@ -143,6 +143,7 @@ fun HomeScreen(vm: LibraryViewModel, go: (Dest) -> Unit, onMenu: () -> Unit, ope
         ShortcutList(
             listOf(
                 Shortcut(Dest.VOICE.icon, "Voice", "Speak a command, offline") { go(Dest.VOICE) },
+                Shortcut(Dest.DICTIONARY.icon, "Dictionary", "Teach Savah your words") { go(Dest.DICTIONARY) },
                 Shortcut(Dest.TOOLBOX.icon, "Toolbox", "Search tools, maths, text, dates") { go(Dest.TOOLBOX) },
                 Shortcut(Dest.TODAY.icon, "Today", "Events, tasks and reminders") { go(Dest.TODAY) },
                 Shortcut(Dest.TASKS.icon, "Tasks", "Add and tick off") { go(Dest.TASKS) },

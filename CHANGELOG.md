@@ -1,6 +1,22 @@
 # Changelog
 
-## 0.0.18-beta.1 (built, waiting for check)
+## 0.0.19-beta.1 (built, waiting for check)
+
+### App
+- Step 5.2b: a correction layer that works with any speech model.
+- Menu > Plan > Dictionary: your own words, spell check, word list import. Fixed English dictionary plus a Swahili and Sheng starter.
+- Heard words show fixes with Undo, "Did you mean", and tap-a-word to teach. Unsure words are marked with "?".
+- Accuracy test: your own sentences, score with your dictionary, one-tap teaching.
+- Tools: correct_text, dictionary_add, dictionary_remove, dictionary_list, spell_check, find_words.
+- Your dictionary is included in backups.
+
+### Fixes
+- "open chrome remind me to..." is now two commands.
+
+### Docs and tests
+- New unit tests and tools/words-checks. SCOWL licence in licenses/.
+
+## 0.0.18-beta.1 (quality gates passed)
 
 ### App
 - Step 5.2: offline speech to text (Vosk). New page Menu > Plan > Voice: import a model, try the microphone, run a quiet/noisy accuracy test.

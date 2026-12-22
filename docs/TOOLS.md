@@ -20,6 +20,12 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | Tool | Risk | What it does |
 |---|---|---|
 | `echo` | low | Repeats a text (1 to 5 times, optionally in capitals). Changes nothing. A weak tree, or `use_ocr: true`, adds the words read by OCR (Android 11+, 500 characters). |
+| `correct_text` | low | Corrects a text with your dictionary and app names (usable on OCR or typed text in flows). |
+| `dictionary_add` | medium | Remembers "when you hear X, I mean Y". |
+| `dictionary_remove` | medium | Removes one entry. |
+| `dictionary_list` | low | Lists your entries. |
+| `spell_check` | low | Is a word known, and what sounds like it. |
+| `find_words` | low | Words by pattern (`c?t*`) or from letters (`mode: letters`). |
 | `listen` | medium | Listens to one spoken sentence, offline, and gives the words (`seconds` 3 to 20, `tidy` writes digits). The history keeps only the word count. |
 | `speech_status` | low | Is voice ready: model and microphone. |
 | `speech_accuracy` | medium | Scores `heard` against `expected`; with `condition` (quiet or noisy) the result is saved in a note. |

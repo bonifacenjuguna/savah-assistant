@@ -8,9 +8,9 @@ object AccuracyLog {
 
     data class Entry(val condition: String, val percent: Int, val lagMs: Long?)
 
-    fun line(at: String, condition: String, percent: Int, lagMs: Long?, expected: String, heard: String): String {
+    fun line(at: String, condition: String, percent: Int, lagMs: Long?, expected: String, heard: String, model: String? = null): String {
         fun clean(s: String) = s.replace('|', ' ').replace(Regex("\\s+"), " ").trim().take(80)
-        return "$at | $condition | $percent% | ${lagMs ?: "-"} ms | ${clean(expected)} => ${clean(heard)}"
+        return "$at | $condition | $percent% | ${lagMs ?: "-"} ms | ${clean(expected)} => ${clean(heard)}" + if (model == null) "" else " | ${clean(model)}"
     }
 
     /** The newest line first, old lines dropped so the note never grows past its limit. */

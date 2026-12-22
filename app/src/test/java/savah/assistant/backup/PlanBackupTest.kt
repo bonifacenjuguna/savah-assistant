@@ -17,4 +17,10 @@ class PlanBackupTest {
         assertEquals("eggs", d.notes[0].body)
         assertEquals(2, d.size)
     }
+
+    @Test fun theDictionaryTravelsWithTheBackup() {
+        val entry = savah.assistant.speech.WordBook.Entry("jon", "John")
+        val json = PlanBackup.encode(PlanBackup.Data(emptyList(), emptyList(), emptyList(), listOf(entry)))
+        assertEquals(listOf(entry), PlanBackup.decode(json).words)
+    }
 }

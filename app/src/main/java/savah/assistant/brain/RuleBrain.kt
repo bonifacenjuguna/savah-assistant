@@ -103,6 +103,22 @@ class RuleBrain : Brain {
         return match(fixed, now)?.let { p -> p.copy(steps = p.steps.map { it.copy(confidence = 0.8, note = "read as \"$fixed\"") }) }
     }
 
+    /**
+     * Commands said without "and" ("open chrome remind me to call mom at 5pm"). Split only before clear command starts, and
+     * only when every part before the last takes no free text, so "add note remind me to smile" stays one note.
+     */
+    private fun glued(text: String, now: LocalDateTime): Plan? {
+        val parts = text.split(boundary)
+        if (parts.size !in 2..4) return null
+        val plans = parts.map { single(it, now) ?: return null }
+        if (plans.any { it.question != null || it.steps.isEmpty() }) return null
+        if (plans.dropLast(1).any { p -> p.steps.any { it.tool !in closed } }) return null
+        return Plan(plans.flatMap { it.steps })
+    }
+
+    private val boundary = Regex("""\s+(?=(?:remind me\b|set (?:a |an )?(?:timer|alarm)\b|wake me\b|(?:turn|switch) (?:on|off|the)\b))""", RegexOption.IGNORE_CASE)
+    private val closed = setOf("open_app", "flashlight", "set_volume", "set_timer", "set_alarm", "notification_center", "clear_notifications")
+
     override fun think(text: String, now: LocalDateTime): Plan {
         // A chain counts only when every part is a command: "add task buy milk and eggs" stays one task.
         val explicit = Regex(""",? and then |,? then |; """, RegexOption.IGNORE_CASE)
@@ -112,6 +128,7 @@ class RuleBrain : Brain {
             val plans = parts.map { single(it, now) }
             if (plans.all { it != null && it.question == null }) return Plan(plans.flatMap { it!!.steps })
         }
+        glued(text, now)?.let { return it }
         val whole = single(text, now)
         // An app name never holds "then": say which part failed instead of swallowing the sentence.
         val parts = text.split(explicit)

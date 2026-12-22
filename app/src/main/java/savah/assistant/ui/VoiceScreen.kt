@@ -22,6 +22,10 @@ import kotlinx.coroutines.withContext
 import savah.assistant.brain.Brains
 import savah.assistant.permissions.Permissions
 import savah.assistant.speech.AndroidSpeech
+import savah.assistant.speech.AndroidWords
+import savah.assistant.speech.Corrector
+import savah.assistant.speech.WordAccuracy
+import savah.assistant.speech.WordBook
 import savah.assistant.speech.SpeechModel
 import savah.assistant.speech.SpeechStatus
 import savah.assistant.tools.ActionLogs
@@ -31,9 +35,14 @@ import savah.assistant.tools.ToolResult
 import savah.assistant.tools.ToolRunner
 import savah.assistant.tools.Tools
 
-class Spoken(val ok: Boolean, val text: String, val lagMs: Long? = null, val confidence: Int? = null)
+class Spoken(
+    val ok: Boolean, val text: String, val lagMs: Long? = null, val confidence: Int? = null, val raw: String = text,
+    val fixes: List<Pair<String, String>> = emptyList(), val suggestions: List<Pair<String, String>> = emptyList(), val unsure: List<String> = emptyList()
+)
 
-private suspend fun runTool(ctx: Context, name: String, args: Map<String, Any?>): RunReport = withContext(Dispatchers.Default) {
+private fun pairs(value: Any?) = (value as? List<*>).orEmpty().mapNotNull { p -> (p as? Pair<*, *>)?.let { it.first.toString() to it.second.toString() } }
+
+internal suspend fun runTool(ctx: Context, name: String, args: Map<String, Any?>): RunReport = withContext(Dispatchers.Default) {
     ToolRunner.run(Tools.get(ctx), ToolCall(name, args), recorder = ActionLogs.get(ctx))
 }
 
@@ -41,7 +50,9 @@ private suspend fun runTool(ctx: Context, name: String, args: Map<String, Any?>)
 suspend fun listenOnce(ctx: Context, tidy: Boolean = true): Spoken {
     val report = runTool(ctx, "listen", mapOf("tidy" to tidy))
     return when (val result = (report as? RunReport.Done)?.result) {
-        is ToolResult.Success -> Spoken(true, result.message, result.data["lag_ms"] as? Long, result.data["confidence"] as? Int)
+        is ToolResult.Success -> Spoken(true, result.message, result.data["lag_ms"] as? Long, result.data["confidence"] as? Int,
+            result.data["raw"] as? String ?: result.message, pairs(result.data["fixes"]), pairs(result.data["suggestions"]),
+            (result.data["unsure"] as? List<*>).orEmpty().map { it.toString() })
         is ToolResult.Failure -> Spoken(false, result.reason)
         null -> Spoken(false, report.text())
     }
@@ -80,7 +91,7 @@ private val SENTENCES = listOf(
 
 /** Step 5.2: the speech model, a place to try the microphone, and the accuracy test. */
 @Composable
-fun VoiceScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onBack: () -> Unit) {
+fun VoiceScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onDictionary: () -> Unit, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val speech = remember { AndroidSpeech.get(ctx) }
     val listening by speech.live.collectAsState()
@@ -92,6 +103,10 @@ fun VoiceScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onBack:
     var condition by rememberSaveable { mutableStateOf("quiet") }
     var score by rememberSaveable { mutableStateOf("") }
     var report by remember { mutableStateOf("") }
+    var last by remember { mutableStateOf<Spoken?>(null) }
+    var lessons by remember { mutableStateOf(emptyList<WordBook.Entry>()) }
+    var own by rememberSaveable { mutableStateOf("") }
+    val words = remember { AndroidWords.get(ctx) }
     var confirmRemove by remember { mutableStateOf(false) }
     val tick = rememberTick(1000)
     // Reads a file, so off the main thread.
@@ -107,6 +122,7 @@ fun VoiceScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onBack:
             note = ""
             val spoken = listenOnce(ctx)
             heard = if (spoken.ok) spoken.text else ""
+            last = spoken.takeIf { it.ok }
             note = if (!spoken.ok) spoken.text else listOfNotNull(spoken.confidence?.let { "$it% sure" }, spoken.lagMs?.let { "$it ms after you stopped" }).joinToString(", ")
         }
     }
@@ -114,12 +130,18 @@ fun VoiceScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onBack:
     fun test() {
         scope.launch {
             score = ""
+            lessons = emptyList()
+            val expected = own.ifBlank { SENTENCES[sentence] }
             val spoken = listenOnce(ctx, tidy = false)
             if (!spoken.ok) { score = spoken.text; return@launch }
-            val args = mutableMapOf<String, Any?>("expected" to SENTENCES[sentence], "heard" to spoken.text, "condition" to condition)
+            val args = mutableMapOf<String, Any?>("expected" to expected, "heard" to spoken.text, "condition" to condition)
+            state.model?.let { args["model"] = it.take(80) }
             spoken.lagMs?.let { args["lag_ms"] = it.coerceIn(0L, 60_000L) }
             val result = (runTool(ctx, "speech_accuracy", args) as? RunReport.Done)?.result
             score = "Heard: ${spoken.text}\n" + ((result as? ToolResult.Success)?.message ?: (result as? ToolResult.Failure)?.reason.orEmpty())
+            val fixed = withContext(Dispatchers.IO) { words.correct(spoken.text).text }
+            score += "\nWith your dictionary: ${WordAccuracy.score(expected, fixed).percent}%"
+            lessons = withContext(Dispatchers.IO) { Corrector.teach(expected, spoken.text) }
             bump++
         }
     }
@@ -162,6 +184,7 @@ fun VoiceScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onBack:
                     PrimaryButton("Speak", Modifier.fillMaxWidth(), Icons.Outlined.Mic, enabled = ready && !listening.active) { tryIt() }
                     if (heard.isNotEmpty()) {
                         Text(heard, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleLarge)
+                        last?.let { s -> HeardFixes(heard, s) { heard = it } }
                         val plan = remember(heard) { Brains.active().think(heard) }
                         Text(plan.question ?: ("Would do: " + plan.steps.joinToString(", then ") { p -> p.tool.replace('_', ' ') + " " + p.args.values.joinToString(" ") }),
                             Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -170,10 +193,14 @@ fun VoiceScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onBack:
                 }
             }
 
+            SectionHeader("Make it understand you")
+            Group { ListRow("Dictionary", "Your words, names and slang", Icons.Outlined.MenuBook, onClick = onDictionary) }
+
             SectionHeader("Accuracy test")
             Group {
                 Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Text("Say: \"${SENTENCES[sentence]}\"", style = MaterialTheme.typography.titleMedium)
+                    Text("Say: \"${own.ifBlank { SENTENCES[sentence] }}\"", style = MaterialTheme.typography.titleMedium)
+                    OutlinedTextField(own, { own = it.take(120); score = ""; lessons = emptyList() }, Modifier.fillMaxWidth(), label = { Text("Or your own sentence") })
                     Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("quiet", "noisy").forEach { c ->
                             FilterChip(selected = condition == c, onClick = { condition = c }, label = { Text(c.replaceFirstChar { it.uppercase() } + " room") })
@@ -182,6 +209,14 @@ fun VoiceScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onBack:
                     PrimaryButton("Record test", Modifier.fillMaxWidth(), enabled = ready && !listening.active) { test() }
                     SecondaryButton("Next sentence", Modifier.fillMaxWidth().padding(top = 8.dp)) { sentence = (sentence + 1) % SENTENCES.size; score = "" }
                     if (score.isNotEmpty()) Text(score, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                    lessons.forEach { e ->
+                        TextButton(onClick = {
+                            scope.launch {
+                                runTool(ctx, "dictionary_add", mapOf("heard" to e.heard, "meant" to e.meant))
+                                lessons = lessons - e
+                            }
+                        }) { Text("Teach: \"${e.heard}\" means \"${e.meant}\"") }
+                    }
                     if (report.isNotEmpty()) Text(report, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall)
                 }
             }
