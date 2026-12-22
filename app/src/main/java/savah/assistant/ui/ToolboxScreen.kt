@@ -33,6 +33,32 @@ private val CARDS = listOf(
         Card("Loan payment", "loan_payment", listOf(Field("amount", "Amount"), Field("yearly_rate", "Interest % a year"), Field("months", "Months"))),
         Card("Fuel cost", "fuel_cost", listOf(Field("km", "Km"), Field("litres_per_100km", "Litres per 100 km"), Field("price_per_litre", "Price a litre")))
     ),
+    "Quick maths" to listOf(
+        Card("Percent of", "percent_of", listOf(Field("part", "Part"), Field("whole", "Whole"))),
+        Card("Percent change", "percent_change", listOf(Field("from", "From"), Field("to", "To"))),
+        Card("Compound interest", "compound_interest", listOf(Field("amount", "Amount"), Field("yearly_rate", "Yearly rate"), Field("months", "Months"))),
+        Card("Savings goal", "savings_goal", listOf(Field("goal", "Goal"), Field("monthly", "Monthly"))),
+        Card("Number stats", "number_stats", listOf(Field("numbers", "Numbers", false))),
+        Card("Prime factors", "prime_factors", listOf(Field("number", "Number"))),
+        Card("Number base", "number_base", listOf(Field("number", "Number"))),
+        Card("Roman numeral", "roman_numeral", listOf(Field("number", "Number")))
+    ),
+    "Text tools" to listOf(
+        Card("Text stats", "text_stats", listOf(Field("text", "Text", false))),
+        Card("Extract links", "extract_links", listOf(Field("text", "Text", false))),
+        Card("Extract emails", "extract_emails", listOf(Field("text", "Text", false))),
+        Card("Sort lines", "sort_lines", listOf(Field("text", "Text", false))),
+        Card("Unique lines", "unique_lines", listOf(Field("text", "Text", false))),
+        Card("Find replace", "find_replace", listOf(Field("text", "Text", false), Field("find", "Find", false), Field("replace", "Replace", false))),
+        Card("Base64 encode", "base64_encode", listOf(Field("text", "Text", false))),
+        Card("Base64 decode", "base64_decode", listOf(Field("text", "Text", false))),
+        Card("Url encode", "url_encode", listOf(Field("text", "Text", false))),
+        Card("Make id", "make_id")
+    ),
+    "Calendar maths" to listOf(
+        Card("Weekday of", "weekday_of", listOf(Field("date", "Date", false))),
+        Card("Workdays between", "workdays_between", listOf(Field("start", "Start", false), Field("end", "End", false)))
+    ),
     "Dates and numbers" to listOf(
         Card("Add days to a date", "add_days", listOf(Field("date", "Date (2026-12-31)", false), Field("days", "Days", false))),
         Card("Age", "age_from_date", listOf(Field("birth_date", "Birth date (1990-05-20)", false))),

@@ -83,6 +83,7 @@ Tests find logic mistakes. This list finds the things that only look or feel wro
 | 76 | Notes screen: type `milk` in the search box. Then clear it. Then tap the bin on a note | `1 of 2 notes match` with only Shopping. Cleared: both again. The bin removes that note at once |
 | 77 | Developer > History. Tap Replay on the first `create_task` entry (the one that worked) | Red `Replay of #N: DIFFERENT`, `Result: was ok, now failed` (the task is already open now). Replay a `search_notes` entry: green `SAME` |
 | 78 | Close Savah completely, open Menu > Plan > Tasks and Notes. Rotate the phone | Everything you added is still there, in the same order. The lists scroll in their own box |
+| 79 | Toolbox > Roman numeral, type 2026, run | `MMXXVI` | |
 
 When a build adds a screen or a permission, add its taps here in the same commit.
 
@@ -171,8 +172,8 @@ Use Developer > Tools > Check a call with `{"tool": "shizuku_command", "args": {
 - S54: With a flow that starts when an app is opened: typing with the keyboard or pulling down the notification shade does not start it again.
 - S55: With Light theme selected, run `{"tool": "tap", "args": {"target": "Dark theme", "delay_seconds": 5}}` and switch to Settings > Display & Brightness: it turns dark and says Verified. Then the same with "Light theme".
 - S56: Home > Tools: Check a call is at the top. Tap Show all tools, search `theme` or `tap`, scroll inside the box, open a schema, then Hide the tools.
-- S57: Run `{"tool": "read_screen", "args": {"delay_seconds": 5, "use_ocr": true}}`, switch to Settings: the result ends with the words seen by OCR.
+- S57 ✅: Run `{"tool": "read_screen", "args": {"delay_seconds": 5, "use_ocr": true}}`, switch to Settings: the result ends with the words seen by OCR.
 - S58: Open Tasks, Notes (save one with New note), Reminders (tap Clear shown) and Today: headings and buttons are readable.
-- S59: Tools: run `{"tool": "split_bill", "args": {"total": 100, "people": 4, "tip_percent": 10}}`: each pays 27.50. In Tasks, type in Search tasks: the list narrows.
-- S60: Home > Tools > Run all scenarios: Settings opens, then Savah shows a table with 10 PASS or FAIL rows.
+- S59 ✅: Tools: run `{"tool": "split_bill", "args": {"total": 100, "people": 4, "tip_percent": 10}}`: each pays 27.50. In Tasks, type in Search tasks: the list narrows.
+- S60 ✅: Home > Tools > Run all scenarios: Settings opens, then Savah shows a table with 10 PASS or FAIL rows. The theme ends as it started.
 - S61: Home > Toolbox: tap "What should I do next?", then Split a bill with 100, 4, 10 (each pays 27.50) and tap Copy.

@@ -236,3 +236,27 @@ Try it: run `{"tool": "echo", "args": {"text": "hello", "times": 2}}` in Develop
 
 ## Not built yet
 Moving the action log into the database (Step 2.1). The Brain that proposes calls (Phase 5).
+
+## Quick tools (offline, low risk)
+
+- `percent_of`: What percent one number is of another.
+- `percent_change`: Percent rise or fall between two numbers.
+- `compound_interest`: Value of savings with monthly compounding.
+- `savings_goal`: Months needed to reach a savings goal.
+- `number_stats`: Count, total, mean, median, range and spread of numbers.
+- `prime_factors`: Prime factors of a whole number.
+- `number_base`: Shows a whole number in binary, octal and hex.
+- `roman_numeral`: Writes 1 to 3999 as a Roman numeral.
+- `text_stats`: Counts words, characters, lines and reading time.
+- `extract_links`: Pulls web links out of a text.
+- `extract_emails`: Pulls email addresses out of a text.
+- `sort_lines`: Sorts lines A to Z.
+- `unique_lines`: Removes repeated lines.
+- `find_replace`: Replaces every match of some text.
+- `base64_encode`: Turns text into Base64.
+- `base64_decode`: Reads Base64 back into text.
+- `url_encode`: Makes text safe to put in a web address.
+- `make_id`: Makes a random unique ID.
+- `password_strength`: Rates a made-up example password. Do not enter real ones.
+- `weekday_of`: Which day of the week a date is.
+- `workdays_between`: Monday to Friday days from start to end, both counted.

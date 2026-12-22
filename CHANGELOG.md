@@ -1,8 +1,29 @@
 # Changelog
 
+## 0.0.16-beta.3 (built, waiting for check)
+
+### App
+- 21 offline quick tools, with Toolbox cards.
+
+### Fixes
+- Calculator reads × ÷ − and 1,000; tiny results no longer show as 0.
+
+### Docs and tests
+- QuickToolsTest; TOOLS.md lists the new tools.
+
+## 0.0.16-beta.2
+
+Version code 24. ✅ Confirmed by the owner.
+
+App
+- Step 4.4 completed: scenarios now change the theme and put it back, and read a notification.
+
+Docs and tests
+- Owner confirmed S57 and S59.
+
 ## 0.0.16-beta.1
 
-Version code 23. Built, waiting for the owner's check.
+Version code 23. ✅ Quality gates passed on the owner's PC.
 
 App
 - Tasks, Notes, Reminders and Today screens tidied; notes can be written on screen.

@@ -3,7 +3,7 @@ package savah.assistant.tools
 /** Plain arithmetic and unit conversion for the calculator tools. */
 object Sums {
     fun evaluate(text: String): Double {
-        val s = text.filterNot { it.isWhitespace() }
+        val s = text.filterNot { it.isWhitespace() }.replace('×', '*').replace('÷', '/').replace('−', '-').replace(Regex("(?<=\\d),(?=\\d{3}(\\D|$))"), "")
         var i = 0
         fun eat(c: Char): Boolean = if (i < s.length && s[i] == c) { i++; true } else false
         fun sum(): Double {
@@ -43,7 +43,7 @@ object Sums {
         return result
     }
 
-    fun show(v: Double): String = java.math.BigDecimal.valueOf(v).setScale(6, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+    fun show(v: Double): String = if (v != 0.0 && Math.abs(v) < 0.000001) java.math.BigDecimal.valueOf(v).round(java.math.MathContext(6)).stripTrailingZeros().toString() else java.math.BigDecimal.valueOf(v).setScale(6, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 
     private val scale = mapOf("m" to ("length" to 1.0), "km" to ("length" to 1000.0), "ft" to ("length" to 0.3048), "mi" to ("length" to 1609.344),
         "kg" to ("mass" to 1.0), "lb" to ("mass" to 0.45359237), "l" to ("volume" to 1.0), "gal" to ("volume" to 3.785411784))
