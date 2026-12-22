@@ -63,8 +63,11 @@ fun HomeScreen(vm: LibraryViewModel, go: (Dest) -> Unit, onMenu: () -> Unit, ope
         SearchRow(query, { query = it }, { focused = it }, showSearch, { closeSearch() }, onMenu, onSubmit = { saveRecent(query); focus.clearFocus() })
 
         if (showSearch) {
-            val hits = remember(query, workflows, lib.items, activity) {
-                buildHits(query, workflows, lib.items, activity, go, openItem)
+            val plan by androidx.compose.runtime.produceState(emptyList<savah.assistant.data.TaskEntity>() to emptyList<savah.assistant.data.NoteEntity>()) {
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { savah.assistant.data.Databases.tasks(ctx).list() to savah.assistant.data.Databases.notes(ctx).list() }
+            }
+            val hits = remember(query, workflows, lib.items, activity, plan) {
+                buildHits(query, workflows, lib.items, activity, go, openItem, plan.first, plan.second)
             }
             SearchPanel(query, hits, recents,
                 onPick = { query = it },
@@ -134,6 +137,16 @@ fun HomeScreen(vm: LibraryViewModel, go: (Dest) -> Unit, onMenu: () -> Unit, ope
                 if (EngineControl.ensure(ctx, Engine.CAPTURE, "Recording needs the Capture Engine.")) CaptureService.send(ctx, CaptureService.ACTION_REC_START)
             }
         }
+
+        SectionHeader("Plan")
+        ShortcutList(
+            listOf(
+                Shortcut(Dest.TODAY.icon, "Today", "Events, tasks and reminders") { go(Dest.TODAY) },
+                Shortcut(Dest.TASKS.icon, "Tasks", "Add and tick off") { go(Dest.TASKS) },
+                Shortcut(Dest.NOTES.icon, "Notes", "Read and search") { go(Dest.NOTES) },
+                Shortcut(Dest.REMINDERS.icon, "Reminders", "What will ring, and when") { go(Dest.REMINDERS) }
+            )
+        )
 
         SectionHeader("Shortcuts")
         ShortcutList(

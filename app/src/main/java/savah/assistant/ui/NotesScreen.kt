@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -58,22 +59,16 @@ fun NotesScreen(onBack: () -> Unit) {
             if (all.isEmpty()) "No notes yet" else if (searching) "${shown.size} of ${all.size} notes match" else "${all.size} notes, newest first",
             Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Box(
-            Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
-        ) {
-            if (shown.isEmpty()) {
-                Text(
-                    if (all.isEmpty()) "Nothing here yet. Save a note with the create_note tool: Developer > Tools > Check a call, for example {\"tool\": \"create_note\", \"args\": {\"title\": \"Shopping\", \"body\": \"milk, eggs\"}}, then Run."
-                    else "No note has all of those words.",
-                    Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 4.dp)) {
-                    items(shown, key = { it.id }) { n ->
-                        NoteRow(n, open = openId == n.id, onToggle = { openId = if (openId == n.id) null else n.id }, onDelete = {
-                            scope.launch { withContext(Dispatchers.IO) { repo.delete(n.id) }; if (openId == n.id) openId = null; bump++ }
-                        })
-                    }
+        if (shown.isEmpty()) Box(Modifier.weight(1f)) {
+            EmptyState(Icons.Outlined.Description, if (all.isEmpty()) "No notes yet" else "No match",
+                if (all.isEmpty()) "Save one with the create_note tool, in Developer > Tools or a Run tool flow step." else "No note has all of those words.")
+        } else Group(Modifier.weight(1f).padding(horizontal = 16.dp)) {
+            LazyColumn {
+                items(shown, key = { it.id }) { n ->
+                    NoteRow(n, open = openId == n.id, onToggle = { openId = if (openId == n.id) null else n.id }, onDelete = {
+                        scope.launch { withContext(Dispatchers.IO) { repo.delete(n.id) }; if (openId == n.id) openId = null; bump++ }
+                    })
+                    RowDivider()
                 }
             }
         }
@@ -83,19 +78,11 @@ fun NotesScreen(onBack: () -> Unit) {
 
 @Composable
 private fun NoteRow(n: NoteEntity, open: Boolean, onToggle: () -> Unit, onDelete: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
-            Text("#${n.id}  ${n.title}", style = MaterialTheme.typography.bodyLarge, maxLines = if (open) 5 else 1, overflow = TextOverflow.Ellipsis)
-            if (open) {
-                if (n.body.isNotEmpty()) Text(n.body, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    "Saved " + SimpleDateFormat("EEE d MMM yyyy, HH:mm", Locale.getDefault()).format(Date(n.createdAt)),
-                    Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else if (n.body.isNotEmpty()) {
-                Text(n.body.replace(Regex("\\s+"), " "), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        IconButton(onClick = onDelete) { Icon(Icons.Outlined.Delete, contentDescription = "Delete note") }
-    }
+    val saved = "Saved " + SimpleDateFormat("EEE d MMM yyyy, HH:mm", Locale.getDefault()).format(Date(n.createdAt))
+    val body = if (open) n.body else n.body.replace(Regex("\\s+"), " ").take(60)
+    ListRow(
+        "#${n.id}  ${n.title}", if (open) listOf(body, saved).filter { it.isNotEmpty() }.joinToString("\n") else body.ifEmpty { null },
+        onClick = onToggle,
+        trailing = { IconButton(onClick = onDelete) { Icon(Icons.Outlined.Delete, contentDescription = "Delete note") } }
+    )
 }

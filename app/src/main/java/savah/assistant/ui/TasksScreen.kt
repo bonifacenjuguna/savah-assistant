@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -118,19 +119,11 @@ fun TasksScreen(onBack: () -> Unit) {
         }
 
         // The list takes the height that is left and scrolls inside its own box.
-        Box(
-            Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-        ) {
-            if (tasks.isEmpty()) {
-                Text(
-                    "Nothing here yet. Type a task above and tap Add task. It is saved on this phone and is still here after you close Savah.",
-                    Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 4.dp)) {
-                    items(tasks, key = { it.id }) { t -> TaskRow(t, { toggle(t) }, { remove(t) }) }
-                }
+        if (tasks.isEmpty()) Box(Modifier.weight(1f)) {
+            EmptyState(Icons.Outlined.TaskAlt, "Nothing here yet", "Type a task above and tap Add task.")
+        } else Group(Modifier.weight(1f).padding(horizontal = 16.dp)) {
+            LazyColumn {
+                items(tasks, key = { it.id }) { t -> TaskRow(t, { toggle(t) }, { remove(t) }); RowDivider() }
             }
         }
         if (footer.isNotBlank()) {
@@ -145,21 +138,10 @@ fun TasksScreen(onBack: () -> Unit) {
 
 @Composable
 private fun TaskRow(t: TaskEntity, onToggle: () -> Unit, onDelete: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(checked = t.done, onCheckedChange = { onToggle() })
-        Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-            Text(
-                t.title, style = MaterialTheme.typography.bodyLarge, maxLines = 3, overflow = TextOverflow.Ellipsis,
-                textDecoration = if (t.done) TextDecoration.LineThrough else null,
-                color = if (t.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
-            )
-            t.dueAt?.let {
-                Text(
-                    "Due " + SimpleDateFormat("EEE d MMM, HH:mm", Locale.getDefault()).format(Date(it)),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        IconButton(onClick = onDelete) { Icon(Icons.Outlined.Delete, contentDescription = "Delete task") }
-    }
+    val due = t.dueAt?.let { "Due " + SimpleDateFormat("EEE d MMM, HH:mm", Locale.getDefault()).format(Date(it)) }
+    ListRow(
+        t.title, listOfNotNull(if (t.done) "Done" else null, due).joinToString(", ").ifEmpty { null },
+        leading = { Checkbox(checked = t.done, onCheckedChange = { onToggle() }) },
+        trailing = { IconButton(onClick = onDelete) { Icon(Icons.Outlined.Delete, contentDescription = "Delete task") } }
+    )
 }

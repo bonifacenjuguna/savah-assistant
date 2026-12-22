@@ -65,7 +65,8 @@ object SettingsSchema {
         SettingSpec("lib_asc", SType.BOOL, P, "Library sort direction"),
         SettingSpec("lib_grid", SType.BOOL, P, "Library grid view"),
 
-        SettingSpec("apps", SType.STRINGSET, A, "Supported apps")
+        SettingSpec("apps", SType.STRINGSET, A, "Supported apps"),
+        SettingSpec(PlanBackup.KEY, SType.STRING, BackupCategory.PLAN, "Tasks, notes and reminders")
     )
 
     private val byKey = specs.associateBy { it.key }
@@ -110,6 +111,7 @@ object SettingsSchema {
             SType.STRING -> {
                 val t = raw as? String ?: return null
                 when {
+                    key == PlanBackup.KEY -> t.takeIf { it.length <= PlanBackup.MAX_CHARS }
                     t.length > 256 -> null
                     s.allowed != null -> t.takeIf { it in s.allowed }
                     key == "ov_tools2" -> t.takeIf { v -> v.isEmpty() || v.split(",").all { it in TOOLS } }

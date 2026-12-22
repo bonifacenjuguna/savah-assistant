@@ -38,6 +38,8 @@ object FlowSafety {
         if (risky.isNotEmpty()) out += SafetyNote(SafetyLevel.WARNING,
             "It taps ${risky.take(4).joinToString(", ") { "\"$it\"" }}, words that often confirm a payment, a message or a deletion. Check what they do in the app.")
 
+        if (steps.any { it.action == ActionType.RUN_TOOL }) out += SafetyNote(SafetyLevel.CAUTION,
+            "It runs Savah tools, which can add or change tasks, notes, reminders and events. High-risk tools are refused.")
         if (steps.any { it.action == ActionType.SCREENSHOT }) out += SafetyNote(SafetyLevel.CAUTION, "It takes screenshots and saves them to your Library.")
         if (steps.any { it.action == ActionType.READ_TEXT || it.action == ActionType.READ_OCR })
             out += SafetyNote(SafetyLevel.CAUTION, "It reads text from the screen into variables while it runs. Variables are never saved.")

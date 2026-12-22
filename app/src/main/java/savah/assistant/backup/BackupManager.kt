@@ -42,7 +42,9 @@ object BackupManager {
         override fun commit(set: Map<String, Any>, remove: Set<String>) = store.commitRaw(set, remove)
     }
 
-    fun engine(): RestoreEngine = RestoreEngine(port(Core.store), validateFlow = { o ->
+    fun engine(): RestoreEngine = newEngine().also { it.mergePlan = { json -> Core.appContext?.let { c -> PlanBackup.merge(c, json) } ?: 0 } }
+
+    private fun newEngine(): RestoreEngine = RestoreEngine(port(Core.store), validateFlow = { o ->
         try { o.toWorkflow(); null } catch (e: Exception) { "it uses a format this version cannot read" }
     })
 
@@ -53,7 +55,9 @@ object BackupManager {
      * [flowIds] limits the flows (null = all). A blank [password] means no protection.
      */
     fun create(ctx: Context, categories: Set<BackupCategory>, flowIds: Set<String>?, password: CharArray?, now: Long = System.currentTimeMillis(), signer: SvxCodec.Signer? = null): CreatedBackup {
-        val content = BackupBuilder.fromPrefs(Core.store.rawValues(), categories, flowIds)
+        val all = HashMap<String, Any?>(Core.store.rawValues())
+        if (BackupCategory.PLAN in categories) PlanBackup.export(ctx)?.let { all[PlanBackup.KEY] = it }
+        val content = BackupBuilder.fromPrefs(all, categories, flowIds)
         if (content.flows.isEmpty() && content.settings.isEmpty() && content.variables == null) throw BackupException(BackupException.Code.INVALID, "There is nothing to back up in the selected categories.")
         val plain = SvxCodec.build(content, appVersionName(ctx), now, signer)
         val protectedFile = password != null && password.isNotEmpty()

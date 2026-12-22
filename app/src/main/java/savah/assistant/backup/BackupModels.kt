@@ -11,7 +11,8 @@ enum class BackupCategory(val label: String, val blurb: String) {
     OVERLAY("Overlay", "Orb and window size, opacity, tools, position and behaviour"),
     APPS("Supported apps", "Which apps are supported and what each one may do"),
     CAPTURE("Capture settings", "Recording quality and audio choice, not the captures themselves"),
-    PREFERENCES("Preferences", "Theme, data categories, retention and view choices")
+    PREFERENCES("Preferences", "Theme, data categories, retention and view choices"),
+    PLAN("Tasks, notes and reminders", "Restoring adds the missing ones and never deletes any")
 }
 
 enum class BackupKind { FULL, FLOWS }

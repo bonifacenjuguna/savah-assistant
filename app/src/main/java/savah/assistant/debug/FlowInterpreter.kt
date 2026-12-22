@@ -393,6 +393,7 @@ class FlowInterpreter(
     private fun failureContext(w: Workflow, node: FlowNode?, s: Step, attempts: Int, withLabels: Boolean = true): FailureContext {
         val name = when (s.action) {
             ActionType.SET_VAR, ActionType.READ_TEXT, ActionType.READ_OCR -> s.target.substringBefore('=').trim()
+            ActionType.RUN_TOOL -> savah.assistant.tools.ToolStep.variable(s.target).orEmpty()
             else -> ""
         }
         return FailureContext(
@@ -442,6 +443,16 @@ class FlowInterpreter(
                 // never read what is typed into a password field
                 val text = (r as? ElementRead.Text)?.value ?: if (forced == true) "⟨not kept⟩" else null
                 text != null && put(name, text, VarOrigin.SCREEN, tainted = true)
+            }
+            ActionType.RUN_TOOL -> {
+                val name = savah.assistant.tools.ToolStep.variable(s.target)
+                val (call, error) = savah.assistant.tools.ToolCallParser.parse(savah.assistant.tools.ToolStep.json(s.target))
+                if (call == null) throw FlowStop("Run tool: $error", false, FailureKind.CONFIG)
+                // placeholders are filled in value by value, so a quote inside a variable cannot break the call
+                val filled = call.copy(args = call.args.mapValues { (_, v) -> if (v is String) x(w, v) else v })
+                val (ok, answer) = if (forced != null) forced to "" else device.runTool(filled)
+                // the answer can hold words from the screen or notes, so it is treated as private
+                ok && (name == null || put(name, answer, VarOrigin.SCREEN, tainted = true))
             }
             ActionType.READ_OCR -> {
                 val name = s.target.substringBefore('=').trim()

@@ -182,6 +182,7 @@ object FlowToScript {
                         line(lv, "}")
                     } else line(lv, "vars.set(${quote(sp.first)}, av.read(${text(sp.second)}));")
                 }
+                ActionType.RUN_TOOL -> line(lv, "// Run tool: scripts cannot run tools yet, so this step was skipped.")
                 ActionType.READ_OCR -> {
                     val name = t.substringBefore('=').trim()
                     if (!FlowVars.isValidName(name)) line(lv, "// Read screen text: needs a variable name, so it was skipped.")

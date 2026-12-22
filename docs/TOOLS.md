@@ -77,6 +77,9 @@ Optional. Install the Shizuku app, start it (its own screen explains wireless de
 Calls: `{"tool": "shizuku_command", "args": {"command": "whoami"}}`, `{"command": "get_setting", "setting": "screen_off_timeout"}`, `{"command": "key", "key": "home"}`, `{"command": "open_settings"}`.
 The list lives in `shizuku/ShellCommands.kt`. No typed text reaches the shell.
 
+## Tools inside flows (Step 4.0b)
+Flow step **Run tool**: `{"tool": "create_task", "args": {"title": "Buy milk"}}`. `answer={...}` keeps the reply in {answer}. `{variables}` work inside text values. High-risk tools are refused.
+
 ## What the schema looks like
 `ToolSchema.toJson(spec)` gives the text shown on the Tools screen and later handed to a model:
 

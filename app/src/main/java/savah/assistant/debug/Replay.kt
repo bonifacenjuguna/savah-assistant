@@ -139,7 +139,7 @@ class ReplayOracle(private val ctx: ReplayContext, private val g: FlowGraph) {
             NodeKind.CONDITION -> v.yes?.let { NodeDirective.ForceBranch(it) }
             NodeKind.ACTION -> when (node.step?.action) {
                 ActionType.CLICK, ActionType.SCROLL_FORWARD, ActionType.SCROLL_BACKWARD, ActionType.LAUNCH_APP, ActionType.SCREENSHOT,
-                ActionType.BACK, ActionType.HOME, ActionType.READ_TEXT, ActionType.READ_OCR -> NodeDirective.Outcome(v.state == FlowInterpreter.OK)
+                ActionType.BACK, ActionType.HOME, ActionType.READ_TEXT, ActionType.READ_OCR, ActionType.RUN_TOOL -> NodeDirective.Outcome(v.state == FlowInterpreter.OK)
                 else -> null
             }
             NodeKind.TRIGGER -> null

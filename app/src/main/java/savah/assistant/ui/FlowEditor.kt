@@ -101,6 +101,7 @@ internal fun ActionType.short() = when (this) {
     ActionType.WAIT -> "Wait"; ActionType.LAUNCH_APP -> "Launch app"; ActionType.SCREENSHOT -> "Screenshot"
     ActionType.NOTIFY -> "Show message"; ActionType.BACK -> "Go back"; ActionType.HOME -> "Go home"; ActionType.STOP -> "Stop flow"
     ActionType.SET_VAR -> "Set variable"; ActionType.READ_TEXT -> "Read text"; ActionType.READ_OCR -> "Read screen (OCR)"
+    ActionType.RUN_TOOL -> "Run tool"
 }
 
 internal fun ActionType.icon(): ImageVector = when (this) {
@@ -109,6 +110,7 @@ internal fun ActionType.icon(): ImageVector = when (this) {
     ActionType.NOTIFY -> Icons.Outlined.ChatBubbleOutline; ActionType.BACK -> Icons.AutoMirrored.Outlined.ArrowBack
     ActionType.HOME -> Icons.Outlined.Home; ActionType.STOP -> Icons.Outlined.StopCircle
     ActionType.SET_VAR -> Icons.Outlined.Calculate; ActionType.READ_TEXT -> Icons.Outlined.TextFields; ActionType.READ_OCR -> Icons.Outlined.FindInPage
+    ActionType.RUN_TOOL -> Icons.Outlined.Build
 }
 
 internal fun nodeIcon(n: FlowNode): ImageVector = when (n.kind) {
@@ -143,6 +145,7 @@ private fun nodeSummary(n: FlowNode, w: Workflow, app: (String) -> String): Stri
             ActionType.SCROLL_FORWARD, ActionType.SCROLL_BACKWARD -> s.target.ifBlank { "Whole screen" }
             ActionType.NOTIFY -> s.target.ifBlank { "Default message" }
             ActionType.SET_VAR, ActionType.READ_TEXT, ActionType.READ_OCR -> s.target.ifBlank { "Set the variable" }
+            ActionType.RUN_TOOL -> s.target.ifBlank { "Set the tool call" }
             else -> ""
         }
     } ?: ""
@@ -162,6 +165,7 @@ internal fun blurb(a: ActionType) = when (a) {
     ActionType.SET_VAR -> "Store a value, count with {n}+1, or start with = for a formula"
     ActionType.READ_TEXT -> "Copy an element's text into a variable"
     ActionType.READ_OCR -> "Read the words on screen into a variable"
+    ActionType.RUN_TOOL -> "Use a Savah tool: task, note, reminder, event and more"
 }
 
 internal fun blurb(c: ConditionType) = when (c) {

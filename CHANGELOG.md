@@ -1,8 +1,22 @@
 # Changelog
 
+## 0.0.13-beta.1
+
+Steps 4.0a to 4.0d: deep integration. Version code 17. Built, waiting for the owner's check.
+
+App
+- Home has a Plan section; search finds tasks and notes; Activity and History has a Tools tab.
+- New flow step "Run tool", so flows, schedules and notification rules can use the tools. High-risk tools are refused.
+- Tasks, Notes, Reminders and Today use the shared UI parts.
+- Backup & Restore includes tasks, notes and reminders. Restoring only adds missing ones.
+
+Docs and tests
+- New rule: every future feature is deeply integrated. New `ToolStepTest`, `PlanBackupTest`, `tools/home-checks`.
+- Scripts cannot run tools yet.
+
 ## 0.0.12-beta.1
 
-Step 3.3: Shizuku. Version code 16. Built, waiting for the owner's check.
+Step 3.3: Shizuku. Version code 16. Done: confirmed by the owner.
 
 App
 - New tool `shizuku_command` (medium): `whoami`, `get_setting`, `key` (home, back, recents) and `open_settings`. Only these; no typed text reaches the shell.
@@ -13,7 +27,7 @@ App
 
 Docs and tests
 - New `ShizukuCommandToolTest` (8); `BuiltInToolsTest` expects fifteen tools. New check in `tools/tool-checks`. Smoke taps Z1 to Z6.
-- Not tested here: the Android build (first build downloads the Shizuku libraries), the unit tests, and anything with a real Shizuku.
+- The owner confirmed that everything passes.
 
 ## 0.0.11-beta.1
 

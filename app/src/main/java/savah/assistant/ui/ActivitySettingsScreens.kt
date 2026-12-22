@@ -47,11 +47,11 @@ fun ActivityScreen(vm: LibraryViewModel, onBack: () -> Unit, openItem: (MediaIte
     val lib by vm.state.collectAsStateWithLifecycle()
     var tab by remember { mutableIntStateOf(0) }
     var sev by remember { mutableStateOf<Severity?>(null) }
-    val tabs = listOf("Events", "Flow runs", "Observed", "Captures")
+    val tabs = listOf("Events", "Flow runs", "Observed", "Captures", "Tools")
 
     Column(Modifier.fillMaxSize()) {
         AvTopBar("Activity and History", onBack) {
-            if (tab != 3) TextButton(onClick = {
+            if (tab < 3) TextButton(onClick = {
                 when (tab) { 0 -> Core.clearActivity(); 1 -> Core.clearRuns(); else -> Core.clearObservations() }
             }) { Text("Clear") }
         }
@@ -101,6 +101,18 @@ fun ActivityScreen(vm: LibraryViewModel, onBack: () -> Unit, openItem: (MediaIte
                     observations.take(100).forEachIndexed { i, o ->
                         if (i > 0) RowDivider()
                         ListRow(o.packageName, "${fmtTime(o.time)} · ${o.eventType}" + if (o.texts.isNotEmpty()) "\n" + o.texts.joinToString(" | ").take(160) else "")
+                    }
+                }
+                4 -> {
+                    val records by produceState(emptyList<savah.assistant.tools.ActionRecord>()) {
+                        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { savah.assistant.tools.ActionLogs.get(ctx).recent(100) }
+                    }
+                    if (records.isEmpty()) EmptyState(Icons.Outlined.History, "No tool actions", "Tools run by you or by a flow are listed here.")
+                    else Group {
+                        records.forEachIndexed { i, r ->
+                            if (i > 0) RowDivider()
+                            ListRow(r.tool, "${fmtTime(r.timeMs)} · ${r.message.take(120)}")
+                        }
                     }
                 }
                 else -> {

@@ -57,6 +57,7 @@ data class Scenario(
 
 /** Answers the flow's questions from a [Scenario], using virtual time so waiting costs nothing. */
 class SimulatedDevice(private val sc: Scenario, private val timing: Timing, private val targetPackage: String) : DeviceIO {
+    override suspend fun runTool(call: savah.assistant.tools.ToolCall): Pair<Boolean, String> = true to "(not run: pretend)"
     override val performsActions: Boolean get() = false
     override val simulated: Boolean get() = true
     private val t0 = timing.now()
@@ -113,6 +114,7 @@ class SimulatedDevice(private val sc: Scenario, private val timing: Timing, priv
  * what a step would find without it doing anything.
  */
 class ObserveDevice(private val real: DeviceIO) : DeviceIO {
+    override suspend fun runTool(call: savah.assistant.tools.ToolCall): Pair<Boolean, String> = true to "(not run: pretend)"
     override val performsActions: Boolean get() = false
     override fun connected() = real.connected()
     override fun activePackage() = real.activePackage()

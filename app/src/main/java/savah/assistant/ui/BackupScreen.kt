@@ -231,6 +231,7 @@ private fun CreateSheet(flowCount: Int, onDismiss: () -> Unit, onGo: (Set<Backup
                         BackupCategory.FLOWS -> "$flowCount flow${if (flowCount == 1) "" else "s"}"
                         BackupCategory.VARIABLES -> savah.assistant.vars.VarRepo.snapshot.globals.size.let { "$it global variable${if (it == 1) "" else "s"}" }
                         BackupCategory.APPS -> "${s.selectedApps.size} app${if (s.selectedApps.size == 1) "" else "s"}"
+                        BackupCategory.PLAN -> c.blurb
                         else -> c.blurb
                     }
                     SwitchRow(c.label, detail, c in cats) { if (it) cats.add(c) else cats.remove(c) }

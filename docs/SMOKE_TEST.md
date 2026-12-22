@@ -124,3 +124,20 @@ Use Developer > Tools > Check a call with `{"tool": "shizuku_command", "args": {
 - Z4: Developer > Console > Shizuku test: shows `uid=2000(shell)`.
 - Z5: `{"command": "get_setting", "setting": "screen_off_timeout"}` shows a number; `{"command": "open_settings"}` opens Settings.
 - Z6: Stop Shizuku, repeat Z1: it falls back again, no crash.
+
+## Step 4.0a Plan on Home
+- H1: Home shows Plan with Today, Tasks, Notes, Reminders above Shortcuts. Each opens its page and Back returns.
+
+## Step 4.0b Tools in flows
+- T1: New flow, add step Run tool with `{"tool": "create_task", "args": {"title": "From a flow"}}`, run it. The task is in Tasks and in Developer > History.
+- T2: Run tool `said={"tool": "echo", "args": {"text": "hi"}}`, then Show message `{said}`: shows hi.
+- T3: Run tool `{"tool": "test_dangerous"}`: the step fails, nothing runs.
+
+## Step 4.0c One look
+- L1: Tasks, Notes, Reminders, Today look like Schedule; add, tick, open and delete still work; long lists scroll.
+- L2: Search a task's word on Home: it appears under Tasks. Same for a note.
+- L3: Activity and History > Tools shows actions run by a flow.
+
+## Step 4.0d One backup
+- B1: Backup & Restore > create a backup with Tasks, notes and reminders on. Delete one task, restore that file: the task is back, nothing is doubled.
+- B2: Restore the same file again: nothing is doubled.

@@ -100,7 +100,7 @@ fun TodayScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onBack:
 private fun androidx.compose.foundation.lazy.LazyListScope.section(title: String, list: List<PlanItem>, zone: ZoneId, late: Boolean = false) {
     if (list.isEmpty()) return
     item(key = "h-$title") {
-        Text(title, Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.titleSmall)
+        SectionHeader(title)
     }
     items(list, key = { "$title-${it.kind}-${it.id}-${it.startMs}" }) { PlanRow(it, zone, late) }
 }

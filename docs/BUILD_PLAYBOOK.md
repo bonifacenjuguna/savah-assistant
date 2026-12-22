@@ -15,6 +15,9 @@ Follow this at the end of **every** roadmap step, in this order. It is what keep
   - Something only visible on the phone: add 1 to 3 taps to `docs/SMOKE_TEST.md`.
 - Keep every script pair (`.ps1` and `.sh`) in step.
 
+## Deep integration (part of done)
+Every new feature must be deeply integrated, not added beside the app: usable from flows (a tool, run by the Run tool step), built from the shared UI parts (Group, ListRow, EmptyState, SectionHeader), reachable from Home, found by search, shown in Activity, included in backup when it stores data, and reusing existing engines instead of adding a second way.
+
 ## 3. Version and records (all in the same commit)
 - **Version rule:** each roadmap step bumps the patch number: `0.0.1-beta.1` -> `0.0.2-beta.1`. A fix to an already tagged build is `beta.2`.
   `versionCode` goes up by 1 every build. Change both in `app/build.gradle.kts`.

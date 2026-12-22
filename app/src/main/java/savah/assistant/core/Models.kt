@@ -121,7 +121,9 @@ enum class ActionType(val label: String) {
     /** Target is "name=label or id of the element"; its text goes into the variable. */
     READ_TEXT("Read element text into variable"),
     /** Target is "name"; the text found on the screen (text recognition on the phone) goes into the variable. */
-    READ_OCR("Read screen text (OCR) into variable")
+    READ_OCR("Read screen text (OCR) into variable"),
+    /** Target is a tool call in JSON, optionally "name=" first to keep the answer in a variable. */
+    RUN_TOOL("Run a Savah tool")
 }
 
 /** What to do when the previous step failed or no branch matched. */

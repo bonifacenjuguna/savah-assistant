@@ -36,6 +36,10 @@ object VarUsage {
                     addAll(m, if (formula) Logic.varsInExpr(sp.second.trimStart().substring(1), blocks) else placeholdersOf(sp.second), VarUse(true, false))
                 }
             }
+            ActionType.RUN_TOOL -> {
+                savah.assistant.tools.ToolStep.variable(s.target)?.let { addAll(m, listOf(it), VarUse(false, true)) }
+                addAll(m, placeholdersOf(savah.assistant.tools.ToolStep.json(s.target)), VarUse(true, false))
+            }
             ActionType.READ_OCR -> {
                 val n = s.target.substringBefore('=').trim()
                 if (FlowVars.isValidName(n)) addAll(m, listOf(n), VarUse(false, true))
@@ -86,6 +90,7 @@ object VarUsage {
         when (s.action) {
             ActionType.READ_TEXT -> FlowVars.split(s.target)?.first
             ActionType.READ_OCR -> s.target.substringBefore('=').trim().takeIf { FlowVars.isValidName(it) }
+            ActionType.RUN_TOOL -> savah.assistant.tools.ToolStep.variable(s.target)
             else -> null
         }
     }.toSet()
@@ -109,6 +114,11 @@ object VarUsage {
             ActionType.READ_OCR -> {
                 val n = s.target.substringBefore('=')
                 if (n.trim() == from) to + s.target.substring(n.length) else s.target
+            }
+            ActionType.RUN_TOOL -> {
+                val name = savah.assistant.tools.ToolStep.variable(s.target)
+                val body = renameIn(savah.assistant.tools.ToolStep.json(s.target), from, to)
+                if (name == null) body else (if (name == from) to else name) + "=" + body
             }
             else -> renameIn(s.target, from, to)
         }

@@ -273,7 +273,7 @@ class DebugSession(
     )
     private val ORACLE_ACTIONS = setOf(
         ActionType.CLICK, ActionType.SCROLL_FORWARD, ActionType.SCROLL_BACKWARD, ActionType.LAUNCH_APP, ActionType.SCREENSHOT,
-        ActionType.BACK, ActionType.HOME, ActionType.READ_TEXT, ActionType.READ_OCR
+        ActionType.BACK, ActionType.HOME, ActionType.READ_TEXT, ActionType.READ_OCR, ActionType.RUN_TOOL
     )
 
     private fun needsTargetApp(n: FlowNode): Boolean = when (n.kind) {

@@ -175,6 +175,7 @@ object TemplateText {
         ActionType.SET_VAR -> "Set ${s.target.substringBefore('=').trim()}"
         ActionType.READ_TEXT -> "Read text from the screen"
         ActionType.READ_OCR -> "Read the words on screen"
+        ActionType.RUN_TOOL -> "Run a Savah tool: ${s.target.take(60)}"
     }
 
     fun condition(c: Condition): String = when (c.type) {

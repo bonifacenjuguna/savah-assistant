@@ -192,6 +192,7 @@ data class FlowGraph(
                         } else FlowVars.transformProblems(sp.second).forEach { out += FlowIssue(n.id, it) }
                     }
                     ActionType.READ_TEXT -> { val sp = FlowVars.split(s.target); if (sp == null || sp.second.isBlank()) out += FlowIssue(n.id, "Enter the element to read and the variable to put its text in.") }
+                    ActionType.RUN_TOOL -> savah.assistant.tools.ToolStep.problem(s.target)?.let { out += FlowIssue(n.id, "Run tool: $it") }
                     ActionType.READ_OCR -> if (!FlowVars.isValidName(s.target.substringBefore('=').trim())) out += FlowIssue(n.id, "Enter the variable to put the screen text in.")
                     else -> {}
                 }

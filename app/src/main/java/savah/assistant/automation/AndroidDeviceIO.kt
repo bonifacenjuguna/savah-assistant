@@ -5,7 +5,14 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import savah.assistant.accessibility.SavahAccessibilityService
+import savah.assistant.core.AppLog
 import savah.assistant.core.Core
+import savah.assistant.tools.ActionLogs
+import savah.assistant.tools.RunReport
+import savah.assistant.tools.ToolCall
+import savah.assistant.tools.ToolResult
+import savah.assistant.tools.ToolRunner
+import savah.assistant.tools.Tools
 import savah.assistant.core.CoreEvent
 import savah.assistant.debug.DeviceIO
 import savah.assistant.debug.ElementRead
@@ -19,6 +26,15 @@ import kotlinx.coroutines.withContext
  */
 class AndroidDeviceIO(private val ctx: Context) : DeviceIO {
     private fun a11y() = SavahAccessibilityService.instance
+
+    /** No approver is passed, so the risk gate refuses every high-risk tool: nobody is there to say yes. */
+    override suspend fun runTool(call: ToolCall): Pair<Boolean, String> = withContext(Dispatchers.Default) {
+        val report = ToolRunner.run(Tools.get(ctx), call, recorder = ActionLogs.get(ctx))
+        AppLog.i("Tools", report.logLine())
+        val done = report as? RunReport.Done
+        val answer = (done?.result as? ToolResult.Success)?.message ?: report.text()
+        report.ok to answer
+    }
 
     override fun connected() = a11y() != null
     override fun activePackage() = a11y()?.activePackage().orEmpty()

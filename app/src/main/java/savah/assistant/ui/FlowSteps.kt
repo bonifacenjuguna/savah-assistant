@@ -118,6 +118,7 @@ internal fun ActionType.phrase() = when (this) {
     ActionType.WAIT -> "Wait a moment"; ActionType.LAUNCH_APP -> "Open an app"; ActionType.SCREENSHOT -> "Take a screenshot"
     ActionType.NOTIFY -> "Show a message"; ActionType.BACK -> "Go back"; ActionType.HOME -> "Go home"; ActionType.STOP -> "Stop the flow"
     ActionType.SET_VAR -> "Set a variable"; ActionType.READ_TEXT -> "Read an element's text"; ActionType.READ_OCR -> "Read the words on screen"
+    ActionType.RUN_TOOL -> "Run a Savah tool"
 }
 
 private fun fmtMs(raw: String): String {
@@ -430,6 +431,9 @@ private fun NodeSentence(n: FlowNode, h: FlowHost) {
                         val nm = s.target.substringBefore('=', ""); val sel = s.target.substringAfter('=', "")
                         type("Read the text of"); TextWord(sel, "an element", "Label, text or view id of the element", true) { set(s.copy(target = nm + "=" + it)) }
                         Plain("into"); VarWord(h.meta, nm, "a variable") { set(s.copy(target = cleanName(it) + "=" + sel)) }
+                    }
+                    ActionType.RUN_TOOL -> {
+                        type("Run tool"); TextWord(s.target, "a tool call", "For example {\"tool\": \"create_task\", \"args\": {\"title\": \"Buy milk\"}}. Put name= first to keep the answer.", true, max = 2000, vars = varChoices(h.meta)) { set(s.copy(target = it)) }
                     }
                     ActionType.READ_OCR -> {
                         type("Read the words on screen into")
@@ -772,6 +776,7 @@ private fun ActionType.hint() = when (this) {
     ActionType.SET_VAR -> "Store or change a value"
     ActionType.READ_TEXT -> "Copy an element's text into a variable"
     ActionType.READ_OCR -> "Copy the text on screen into a variable"
+    ActionType.RUN_TOOL -> "Add a task, note, reminder or event"
 }
 
 private fun ConditionType.hint() = when (this) {
@@ -855,7 +860,7 @@ private fun conditionOption(c: ConditionType, onPick: (NodeKind, Condition?, Ste
     StepOption(c.icon(), c.phrase().removeSuffix("…"), c.hint()) { onPick(NodeKind.CONDITION, Condition(c, ""), null) }
 
 private val interactSteps = listOf(ActionType.CLICK, ActionType.SCROLL_FORWARD, ActionType.SCROLL_BACKWARD, ActionType.BACK, ActionType.HOME)
-private val appSteps = listOf(ActionType.LAUNCH_APP, ActionType.WAIT, ActionType.SCREENSHOT, ActionType.NOTIFY, ActionType.STOP)
+private val appSteps = listOf(ActionType.LAUNCH_APP, ActionType.WAIT, ActionType.SCREENSHOT, ActionType.NOTIFY, ActionType.RUN_TOOL, ActionType.STOP)
 private val valueSteps = listOf(ActionType.SET_VAR, ActionType.READ_TEXT, ActionType.READ_OCR)
 private val screenChecks = listOf(ConditionType.ELEMENT_EXISTS, ConditionType.ELEMENT_MISSING, ConditionType.TEXT_EQUALS, ConditionType.TEXT_CONTAINS, ConditionType.APP_ACTIVE)
 private val variableChecks = listOf(

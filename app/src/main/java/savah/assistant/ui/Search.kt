@@ -74,7 +74,8 @@ private fun matches(q: String, text: String): Boolean {
     return q.lowercase().split(' ').filter { it.isNotBlank() }.all { t.contains(it) }
 }
 
-fun buildHits(q: String, workflows: List<Workflow>, items: List<MediaItem>, activity: List<ActivityEntry>, go: (Dest) -> Unit, open: (MediaItem) -> Unit): List<Hit> {
+fun buildHits(q: String, workflows: List<Workflow>, items: List<MediaItem>, activity: List<ActivityEntry>, go: (Dest) -> Unit, open: (MediaItem) -> Unit,
+    tasks: List<savah.assistant.data.TaskEntity> = emptyList(), notes: List<savah.assistant.data.NoteEntity> = emptyList()): List<Hit> {
     val query = q.trim()
     if (query.isEmpty()) return emptyList()
     val out = ArrayList<Hit>()
@@ -85,6 +86,12 @@ fun buildHits(q: String, workflows: List<Workflow>, items: List<MediaItem>, acti
     }
     items.filter { matches(query, it.name) }.take(6).forEach { m ->
         out += Hit("Captures", m.name, "${fmtDate(m.dateMs)} · ${fmtSize(m.sizeBytes)}", if (m.mime.startsWith("video")) Icons.Outlined.Movie else Icons.Outlined.Image) { open(m) }
+    }
+    tasks.filter { matches(query, it.title + " " + it.notes) }.take(5).forEach { t ->
+        out += Hit("Tasks", t.title, if (t.done) "Done" else "Open", Dest.TASKS.icon) { go(Dest.TASKS) }
+    }
+    notes.filter { matches(query, it.title + " " + it.body) }.take(5).forEach { n ->
+        out += Hit("Notes", n.title, n.body.take(60).ifEmpty { null }, Dest.NOTES.icon) { go(Dest.NOTES) }
     }
     activity.filter { matches(query, it.message) }.take(4).forEach { a ->
         out += Hit("Activity", a.message, "${a.engine.label} · ${fmtTime(a.time)}", Icons.Outlined.History) { go(Dest.ACTIVITY) }

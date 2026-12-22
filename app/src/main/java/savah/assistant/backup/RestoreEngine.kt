@@ -93,6 +93,9 @@ class RestoreEngine(
 ) {
     // ------------------------------------------------------------------ preview
 
+    /** Adds the tasks, notes and reminders of a backup. They live in the database, not in the settings. */
+    var mergePlan: (String) -> Int = { 0 }
+
     fun plan(parsed: ParsedBackup): RestorePlan {
         val now = prefs.all()
         val existing = existingFlows(now) ?: emptyList()
@@ -114,6 +117,11 @@ class RestoreEngine(
         for ((k, v) in parsed.settings.toSortedMap()) {
             val cat = SettingsSchema.categoryOf(k) ?: continue
             if (cat == BackupCategory.APPS) continue
+            if (cat == BackupCategory.PLAN) {
+                val count = runCatching { PlanBackup.decode(v as String).size }.getOrDefault(0)
+                changes += SettingChange(k, SettingsSchema.label(k), cat, null, "$count in this backup, missing ones are added", true)
+                continue
+            }
             val cur = now[k]?.let { SettingsSchema.normalise(k, it) }
             changes += SettingChange(k, SettingsSchema.label(k), cat, cur?.let { show(it) }, show(v), cur != v)
         }
@@ -202,7 +210,7 @@ class RestoreEngine(
 
         // ---- settings (replace per category)
         for (cat in opts.settingCategories) {
-            if (cat == BackupCategory.FLOWS || cat == BackupCategory.APPS) continue
+            if (cat == BackupCategory.FLOWS || cat == BackupCategory.APPS || cat == BackupCategory.PLAN) continue
             val incoming = plan.parsed.settings.filterKeys { SettingsSchema.categoryOf(it) == cat }
             if (incoming.isEmpty()) continue
             incoming.forEach { (k, v) -> set[k] = v; settingsApplied++ }
@@ -227,7 +235,9 @@ class RestoreEngine(
             }
         }
 
-        if (set.isEmpty() && remove.isEmpty()) {
+        val planData = if (BackupCategory.PLAN in opts.settingCategories) plan.parsed.settings[PlanBackup.KEY] as? String else null
+
+        if (set.isEmpty() && remove.isEmpty() && planData == null) {
             return RestoreReport(failed.isEmpty(), if (failed.isEmpty()) "Nothing needed to change." else "Nothing could be imported.", skipped = skipped, failed = failed, recoveryPoint = recovery, warnings = plan.parsed.warnings)
         }
 
@@ -245,8 +255,10 @@ class RestoreEngine(
             rollback(before, set.keys + remove)
             return RestoreReport(false, "The restored data did not read back correctly, so it was rolled back. Your data is unchanged.", recoveryPoint = recovery)
         }
+        val planAdded = if (planData == null) 0 else try { mergePlan(planData) } catch (e: Exception) { failed += "Tasks, notes and reminders could not be added"; 0 }
         progress(total, total, "Done")
         val parts = ArrayList<String>()
+        if (planAdded > 0) parts += "$planAdded task, note or reminder item(s)"
         if (imported + replaced + copied > 0) parts += "${imported + replaced + copied} flow${if (imported + replaced + copied == 1) "" else "s"}"
         if (varsApplied > 0) parts += "$varsApplied variable${if (varsApplied == 1) "" else "s"}"
         if (settingsApplied > 0) parts += "$settingsApplied setting${if (settingsApplied == 1) "" else "s"}"

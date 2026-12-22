@@ -21,6 +21,7 @@ STEP 3. HOW I WANT YOU TO WORK
 - Give exact PowerShell commands I can paste, and say which folder to run them in. My details are in docs/HANDOFF.md.
 - For every new thing I can try on the phone, give me the exact text to type or paste (for example the JSON of a tool call) and what I should see.
 - You cannot compile or run Android code. Say honestly what you could not test. Mark a step as "built, waiting for my check" until I confirm.
+- Every new feature must be deeply integrated, not added beside the app: usable from flows (a tool, run by the Run tool step), built from the shared UI parts (Group, ListRow, EmptyState, SectionHeader), reachable from Home, found by search, shown in Activity, included in backup when it stores data, and reusing existing engines instead of adding a second way. Say in the reply which of these a build could not do.
 - Follow docs/BUILD_PLAYBOOK.md exactly. It is the definition of done for every build.
 - When I say a step is confirmed (the quality gates passed on my PC), mark it done with a green tick in docs/ROADMAP.md and docs/HANDOFF.md in the next build, without asking. Phone taps I have not reported yet stay listed as still to do (in the roadmap and in the commit's "Still to do" line).
 - Any change to a database table follows docs/DATABASE.md: raise the version, add a Migration, and tell me to commit app/schemas. Never add a "start again with an empty database" fallback.

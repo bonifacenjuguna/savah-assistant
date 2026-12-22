@@ -37,6 +37,9 @@ interface DeviceIO {
     fun back(): Boolean
     fun home(): Boolean
 
+    /** Runs a Savah tool: whether it worked, and its answer. Only the real phone runs anything. */
+    suspend fun runTool(call: savah.assistant.tools.ToolCall): Pair<Boolean, String> = false to "Tools cannot run here"
+
     fun readElement(selector: String): ElementRead
     /** The words found on the screen picture, or null when none could be read. */
     suspend fun readScreenText(): String?

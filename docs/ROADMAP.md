@@ -9,7 +9,20 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-**Current version: 0.0.12-beta.1** 🟢 Step 3.3 built, waiting for your check (quality gates, taps Z1 to Z6). Steps 3.1 + 3.2 ✅. Phone taps still to do: P1, P3 to P6, C1, C4, C5, C7, C8, D2 (task part), D3, D4. Still open: detekt and ktlint (Step 0.2). Next: **Steps 4.1 + 4.2**.
+**Current version: 0.0.13-beta.1** 🔲 Steps 4.0a to 4.0d built, waiting for your check.
+
+### Integration phase (added 2026-12-22, before 4.1)
+
+| Step | What | Status |
+|---|---|---|
+| 4.0a | Plan pages on Home | 🔲 built, waiting for your check |
+| 4.0b | One engine: "Run tool" flow step, answers into variables, high risk refused | 🔲 built, waiting for your check |
+| 4.0c | One look: shared UI parts, search finds tasks and notes, tool actions in Activity | 🔲 built, waiting for your check |
+| 4.0d | One backup: tasks, notes, reminders | 🔲 built, waiting for your check |
+
+**Next after your check: 4.1 + 4.2.** 4.1 must reuse the flow engine's click and scroll, not add a second way.
+
+Previous: **0.0.12-beta.1** ✅ Step 3.3 done. The owner confirmed (2026-12-21) that everything passes, including the phone taps for Steps 2.4 to 3.3. Still open: detekt and ktlint (Step 0.2). Next: **Steps 4.1 + 4.2**.
 
 | Step | Status | Notes |
 |---|---|---|
@@ -31,9 +44,9 @@ Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your ch
 | 2.3 Reminders and alarms | ✅ | Built in 0.0.9-beta.1 and 0.0.9-beta.2: `set_reminder`, alarms, Menu > Plan > Reminders. Confirmed by the owner. |
 | 2.4 Calendar | ✅ | Built in 0.0.10-beta.1, all gates passed; create_event verified on the phone (C3, C6). Tools `create_event` (medium) and `list_events` (low), Calendar permission, events read back after adding. |
 | 2.5 Daily plan view | ✅ | Built in 0.0.10-beta.1, all gates passed; Today page confirmed on the phone (D1). Menu > Plan > Today merges events, tasks and reminders; overlaps and busy days are marked; an empty day is handled. |
-| 3.1 Privilege manager | ✅ | Built in 0.0.11-beta.1, gates passed; phone taps still to report. |
-| 3.2 Screen reading | ✅ | Built in 0.0.11-beta.1, `read_screen`, gates passed; phone taps still to report. |
-| 3.3 Shizuku | 🔲 | Built in 0.0.12-beta.1, waiting for your check. |
+| 3.1 Privilege manager | ✅ | Built in 0.0.11-beta.1, confirmed by the owner. |
+| 3.2 Screen reading | ✅ | Built in 0.0.11-beta.1, `read_screen`, confirmed by the owner. |
+| 3.3 Shizuku | ✅ | Built in 0.0.12-beta.1, confirmed by the owner. |
 | 4.1 to 8.x | ⏳ | See the combined build plan below. |
 
 ### Combined build plan (decided 2026-12-21)
@@ -44,8 +57,8 @@ The remaining steps are built in this order. This replaces the one-step-per-day 
 |---|---|---|
 | 1 | 2.4 + 2.5 Calendar, daily plan | ✅ Done in 0.0.10-beta.1 |
 | 2 | 3.1 + 3.2 Privileges, screen reading | ✅ Done in 0.0.11-beta.1 |
-| 3 | 3.3 Shizuku | 🔲 Built in 0.0.12-beta.1, waiting for your check |
-| 4 | 4.1 + 4.2 Screen tools, verify | ⏳ |
+| 3 | 3.3 Shizuku | ✅ Done in 0.0.12-beta.1 |
+| 4 | 4.1 + 4.2 Screen tools, verify | ⏳ **Next** |
 | 5 | 4.3 + 4.4 Vision, scenarios | ⏳ |
 | 6 | 5.1 + 6.1 Command rules, brain | ⏳ |
 | 7 | 5.2 Speech-to-text | ⏳ |

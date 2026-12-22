@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,20 +35,19 @@ fun RemindersScreen(onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         AvTopBar("Reminders", onBack)
-        if (all.isEmpty()) Text("No reminders. Add one with the set_reminder tool in Developer > Tools.", Modifier.padding(16.dp))
-        LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
-            items(all, key = { it.id }) { r ->
-                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
-                        Text("#${r.id}  ${r.title}", style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            DueDate.show(r.remindAt, ZoneId.systemDefault()) + if (r.done) " (shown)" else " (waiting)",
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                    IconButton(onClick = {
-                        scope.launch { withContext(Dispatchers.IO) { Reminders.delete(ctx, r.id) }; bump++ }
-                    }) { Icon(Icons.Outlined.Delete, contentDescription = "Delete reminder") }
+        if (all.isEmpty()) EmptyState(Icons.Outlined.NotificationsActive, "No reminders", "Add one with the set_reminder tool, in Developer > Tools or a Run tool flow step.")
+        else Group(Modifier.weight(1f).padding(horizontal = 16.dp)) {
+            LazyColumn {
+                items(all, key = { it.id }) { r ->
+                    ListRow(
+                        "#${r.id}  ${r.title}", DueDate.show(r.remindAt, ZoneId.systemDefault()) + if (r.done) " (shown)" else " (waiting)",
+                        trailing = {
+                            IconButton(onClick = {
+                                scope.launch { withContext(Dispatchers.IO) { Reminders.delete(ctx, r.id) }; bump++ }
+                            }) { Icon(Icons.Outlined.Delete, contentDescription = "Delete reminder") }
+                        }
+                    )
+                    RowDivider()
                 }
             }
         }

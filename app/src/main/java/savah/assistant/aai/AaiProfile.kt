@@ -81,12 +81,13 @@ internal object Catalog {
         ActionType.STOP -> emptyList()
         // variables live only inside one run and reading the screen changes nothing, so none of these touches a shared resource
         ActionType.SET_VAR, ActionType.READ_TEXT, ActionType.READ_OCR -> emptyList()
+        ActionType.RUN_TOOL -> emptyList()
     }
 
     /** Does this action change what is on screen, so that anything learned about the screen earlier may no longer hold? */
     fun changesScreen(a: ActionType): Boolean = when (a) {
         ActionType.CLICK, ActionType.SCROLL_FORWARD, ActionType.SCROLL_BACKWARD, ActionType.LAUNCH_APP,
-        ActionType.BACK, ActionType.HOME, ActionType.WAIT -> true
+        ActionType.BACK, ActionType.HOME, ActionType.WAIT, ActionType.RUN_TOOL -> true
         ActionType.SCREENSHOT, ActionType.NOTIFY, ActionType.STOP, ActionType.SET_VAR, ActionType.READ_TEXT, ActionType.READ_OCR -> false
     }
 
@@ -100,7 +101,7 @@ internal object Catalog {
         ActionType.CLICK, ActionType.SCROLL_FORWARD, ActionType.SCROLL_BACKWARD ->
             w.targetPackage.takeIf { it.isNotBlank() }?.let { listOf(ProducedEvent(ProducedEvent.Kind.UI_ACTIVITY, it, ProducedEvent.Certainty.POSSIBLE, "changes the app's screen")) } ?: emptyList()
         ActionType.WAIT, ActionType.SCREENSHOT, ActionType.NOTIFY, ActionType.BACK, ActionType.HOME, ActionType.STOP,
-        ActionType.SET_VAR, ActionType.READ_TEXT, ActionType.READ_OCR -> emptyList()
+        ActionType.SET_VAR, ActionType.READ_TEXT, ActionType.READ_OCR, ActionType.RUN_TOOL -> emptyList()
     }
 
     /** Short wording for an action, used in evidence lists. */
@@ -118,6 +119,7 @@ internal object Catalog {
         ActionType.SET_VAR -> "Set variable ${step.target.substringBefore('=').trim()}"
         ActionType.READ_TEXT -> "Read an element's text into ${step.target.substringBefore('=').trim()}"
         ActionType.READ_OCR -> "Read the screen text into ${step.target.substringBefore('=').trim()}"
+        ActionType.RUN_TOOL -> "Run a Savah tool"
     }
 
     // Engine timing, mirrored from AutomationEngine: every step except WAIT is followed by a 250 ms pause, a condition by 150 ms.
