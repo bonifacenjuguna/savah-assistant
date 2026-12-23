@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.0.22-beta.2 (built, waiting for check)
+## 0.0.22-beta.2 (confirmed 2026-12-23)
 
 ### App
 - Step 6.1b, batch 2.
@@ -12,6 +12,7 @@
 - Tools: add_to_list, show_list, tick_item, remove_list_item, clear_list, ask_data.
 
 ### Docs and tests
+- GitHub Actions: quality checks on every push, a pre-release APK for every version tag.
 - New BatchTwoTest, two more vectors, smoke taps S108 to S115. 0.0.22-beta.1 marked confirmed.
 
 ## 0.0.22-beta.1

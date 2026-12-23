@@ -1,6 +1,6 @@
 # Savah Roadmap: Build Visible, Catch Errors Early
 
-> ## ✅ Confirmed up to 0.0.22-beta.1. 0.0.22-beta.2 waits for your check. ➡️ Next: your UI/UX changes, then Step 6.2.
+> ## ✅ Confirmed by the owner (2026-12-23): 0.0.22-beta.2 (Step 6.1b complete), everything passed. ➡️ Next: UI/UX changes and fixes, then Step 6.2.
 
 
 > Rule of this roadmap: **every step ends with something you can see or run**, and **every step has a check that catches errors before the next step begins**.
@@ -12,10 +12,10 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-> ## ➡️ NOW: check 6.1b batch 2 (0.0.22-beta.2), then UI/UX changes, then 6.2 Model benchmark
-> Done last: 6.1b batch 1 ✅
+> ## ➡️ NOW: the owner's UI/UX changes and fixes, then 6.2 Model benchmark
+> Done last: 6.1b ✅
 
-**Current version: 0.0.22-beta.2** (waiting for check). Last confirmed: 0.0.22-beta.1 ✅. **2026-12-23: the owner confirmed everything built up to 0.0.21-beta.2 passed: quality gates and phone checks, including every earlier tap listed as still to do (N1 to N10, S41 to S99).** This replaces any older "waiting", 🔲 or "still to do" note about them. Open: detekt and ktlint (not added yet); accuracy and OCR scores were not written down.
+**Current version: 0.0.22-beta.2** ✅ (confirmed). **2026-12-23: the owner confirmed everything built up to 0.0.21-beta.2 passed: quality gates and phone checks, including every earlier tap listed as still to do (N1 to N10, S41 to S99).** This replaces any older "waiting", 🔲 or "still to do" note about them. Open: detekt and ktlint (not added yet); accuracy and OCR scores were not written down.
 
 ### Integration phase (added 2026-12-22, before 4.1)
 
@@ -72,7 +72,7 @@ The remaining steps are built in this order. This replaces the one-step-per-day 
 | 7b | 5.2b Speech accuracy | ✅ 0.0.19-beta.1, gates passed |
 | 7c | 5.2c Learning, recording controls | ✅ 0.0.20-beta.1, checks passed |
 | 8 | 5.3 + 5.4 Voice in and out | ✅ 0.0.21-beta.1 and beta.2: gates and phone checks passed (owner) |
-| 8b | 6.1b Smarter understanding, no AI | ✅ batch 1 (0.0.22-beta.1). 🟢 batch 2 built in 0.0.22-beta.2, 🔲 your check |
+| 8b | 6.1b Smarter understanding, no AI | ✅ 0.0.22-beta.1 and beta.2: passed (owner) |
 | 9 | 6.2 Model benchmark | ⏳ |
 | 10 | 6.3 Local AI | ⏳ |
 | 11 | 6.4 Agent loop | ⏳ |

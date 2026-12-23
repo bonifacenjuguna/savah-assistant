@@ -1,6 +1,6 @@
 # Handoff: read this first in a new chat
 
-> ## ✅ Confirmed up to 0.0.22-beta.1. 0.0.22-beta.2 waits for your check. ➡️ Next: your UI/UX changes, then Step 6.2.
+> ## ✅ Confirmed by the owner (2026-12-23): 0.0.22-beta.2 (Step 6.1b complete), everything passed. ➡️ Next: UI/UX changes and fixes, then Step 6.2.
 
 
 This file is the memory of the project. A new chat does not remember earlier chats, so everything it needs is here, in `ROADMAP.md`,
@@ -13,6 +13,8 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
+- **2026-12-23: ✅ 0.0.22-beta.2 passed (owner: "everything passed on the second batch"). Step 6.1b is done.** This replaces the "waiting" notes about 0.0.22 below. **Next: the owner's UI/UX changes and fixes, then 6.2 (when he says go).**
+- **GitHub (added after 0.0.22-beta.2):** the owner is setting up a private repo `savah-assistant`. `.github/workflows/ci.yml` runs `scripts/quality.sh` and keeps a debug APK on every push; `release.yml` publishes a pre-release for every `v*` tag. First run not reported yet. The CI APK is signed with a different debug key, so it cannot be installed over the phone's build.
 - **2026-12-23: the owner confirmed 0.0.22-beta.1 (6.1b batch 1) passed.** **0.0.22-beta.2: 6.1b batch 2 built, waiting for check (S108 to S115; no Kotlin compiler, nothing Kotlin compiled or run).** Code: `lists/ListBook.kt` (`filesDir/words/lists.tsv`), `understand/ListWords.kt`, `Questions.kt`, `DateWords.kt`, `tools/AskDataTool.kt`, the list tools, `ui/ListsScreen.kt`, `ui/PhrasesScreen.kt`. Not done: QuickCommandTool and brain_plan still skip the meaning rules; questions and lists are English only; a taught phrase is not applied inside chains. **Next: confirm, then the owner's UI/UX changes and fixes, then 6.2.** This replaces older "Next" notes below.
 - **0.0.22-beta.1: Step 6.1b batch 1 (owner asked for it before 6.2), built, waiting for check (S100 to S107). No Kotlin compiler in the chat: nothing Kotlin was compiled or run; only `tools/understand-checks` ran (63 sentences).** Code: `understand/` (`Rewriter` + `resources/savah/understand.rules`, `PhraseBook`, `FollowUps`, `Guess`, `Grammar`), `tools/Understand.kt`. New wording = a rule line plus a line in `test/resources/understand/vectors.tsv`. Not built (batch 2): Phrases page, global search and Activity for phrases, shopping lists, calendar dates like "5 January", questions about your own data. QuickCommandTool and brain_plan do not use the meaning rules yet. **Next: batch 2, then 6.2.** This replaces older "Next" notes below.
 - **➡️ NEXT: Step 6.2 (model benchmark), after the owner says go.** **2026-12-23: the owner confirmed everything built up to 0.0.21-beta.2 passed: quality gates and phone checks, including every earlier tap listed as still to do (N1 to N10, S41 to S99).** This replaces any older "waiting", 🔲 or "still to do" note about them. Open: detekt and ktlint (not added yet); accuracy and OCR scores were not written down.
