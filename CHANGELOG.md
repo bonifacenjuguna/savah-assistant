@@ -16,6 +16,7 @@
 
 ### Docs and tests
 - New FriendlyDateTest and tools/ui-checks, smoke taps S116 to S126.
+- New README with a wide logo banner (branding/savah-banner.png).
 
 ## 0.0.22-beta.2 (confirmed 2026-12-23)
 
