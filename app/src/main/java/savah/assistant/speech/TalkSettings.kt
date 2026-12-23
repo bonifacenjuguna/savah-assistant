@@ -25,7 +25,9 @@ data class TalkSettings(
     val quietFrom: Int = -1,
     val quietTo: Int = -1,
     /** Read screen text, passwords and notifications out loud. */
-    val readPrivate: Boolean = false
+    val readPrivate: Boolean = false,
+    /** Say a reminder aloud when it rings. Off by default: others can hear it. */
+    val speakReminders: Boolean = false
 ) {
     fun quietAt(hour: Int): Boolean = when {
         quietFrom < 0 || quietTo < 0 || quietFrom == quietTo -> false
@@ -42,7 +44,7 @@ data class TalkSettings(
 
     fun encode(): String = listOf(
         "reply=${reply.id}", "trust=${trust.id}", "follow_up=$followUp", "keep_listening=$keepListening", "rate=$rate", "pitch=$pitch",
-        "voice=${voice.replace("\n", " ")}", "headphones_only=$headphonesOnly", "quiet_from=$quietFrom", "quiet_to=$quietTo", "read_private=$readPrivate"
+        "voice=${voice.replace("\n", " ")}", "headphones_only=$headphonesOnly", "quiet_from=$quietFrom", "quiet_to=$quietTo", "read_private=$readPrivate", "speak_reminders=$speakReminders"
     ).joinToString("\n", postfix = "\n")
 
     companion object {
@@ -57,7 +59,8 @@ data class TalkSettings(
                 ReplyStyle.values().firstOrNull { it.id == m["reply"] } ?: d.reply,
                 Trust.values().firstOrNull { it.id == m["trust"] } ?: d.trust,
                 flag("follow_up", d.followUp), flag("keep_listening", d.keepListening), speed("rate"), speed("pitch"),
-                m["voice"].orEmpty(), flag("headphones_only", d.headphonesOnly), hour("quiet_from"), hour("quiet_to"), flag("read_private", d.readPrivate)
+                m["voice"].orEmpty(), flag("headphones_only", d.headphonesOnly), hour("quiet_from"), hour("quiet_to"), flag("read_private", d.readPrivate),
+                flag("speak_reminders", d.speakReminders)
             )
         }
     }

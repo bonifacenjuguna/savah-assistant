@@ -29,6 +29,7 @@ class Hit(val group: String, val title: String, val subtitle: String?, val icon:
 private class PageEntry(val dest: Dest, val title: String, val subtitle: String, val keywords: String)
 
 private val pages = listOf(
+    PageEntry(Dest.VOICE_CONTROL, "Voice Control", "Talk, what to say, your phrases, voice settings", "voice control center centre talk assistant command phrase routine shortcut reply speak speed pitch quiet hours hands free mode careful reminders"),
     PageEntry(Dest.VOICE, "Voice", "Speak commands, speech model, accuracy test", "voice speech speak talk mic microphone listen dictate vosk model offline transcript accuracy"),
     PageEntry(Dest.LEARNING, "Learning", "What Savah learned, recording settings, export", "learning learn predict autocomplete suggestions statistics export import record send pause voice settings boost quiet"),
     PageEntry(Dest.DICTIONARY, "Dictionary", "Your words, spell check, word lists", "dictionary words spelling spell check autocorrect teach voice accent pronunciation swahili sheng slang names import"),

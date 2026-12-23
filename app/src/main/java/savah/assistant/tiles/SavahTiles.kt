@@ -135,3 +135,10 @@ class OverlayTile : SavahTile() {
         else collapseAnd(TileActionActivity.DO_OVERLAY_ON)
     }
 }
+
+/** One tap: the shade closes, the Voice Control Center opens and starts listening. */
+class TalkTile : SavahTile() {
+    override fun changes() = kotlinx.coroutines.flow.flowOf(Unit)
+    override fun render() = paint(Tile.STATE_INACTIVE, "Talk", "To Savah", R.drawable.ic_mic)
+    override fun onClick() = collapseAnd(TileActionActivity.DO_TALK)
+}

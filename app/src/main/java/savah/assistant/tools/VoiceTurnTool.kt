@@ -23,14 +23,20 @@ class ToolVoiceIo(
     private val speech: Speech,
     private val words: Words?,
     private val kit: VoiceKit,
-    private val history: HistorySource
+    private val history: HistorySource,
+    /** True in the Control Center, where the person sees the words and can tap Send. */
+    private val onScreen: Boolean = false,
+    /** False once the person left the page: the microphone must not open behind their back. */
+    private val visible: () -> Boolean = { true }
 ) : VoiceIo {
     private val registry by lazy { ToolRegistry().apply { tools().forEach { register(it) } } }
 
     private fun recorder(): ActionRecorder = history() ?: ActionRecorder.None
 
     override suspend fun hear(): Hearing {
-        val report = ToolRunner.run(registry, ToolCall("listen", emptyMap()), recorder = recorder())
+        if (!visible()) return Hearing.Nothing("The page was closed.")
+        val manual = onScreen && withContext(Dispatchers.IO) { words?.learning?.options()?.manual == true }
+        val report = ToolRunner.run(registry, ToolCall("listen", if (manual) mapOf("manual" to true) else emptyMap()), recorder = recorder())
         return when (val r = (report as? RunReport.Done)?.result) {
             is ToolResult.Success -> Hearing.Words(r.message, r.data["confidence"] as? Int, (r.data["unsure"] as? List<*>)?.isNotEmpty() == true)
             is ToolResult.Failure -> Hearing.Nothing(r.reason, silent = r.reason.startsWith("I heard no words") || r.reason == "Cancelled.")
@@ -59,7 +65,9 @@ class ToolVoiceIo(
 
     override suspend fun settle() = delay(SETTLE_MS)
 
-    override val showsText get() = false
+    override val showsText get() = onScreen
+
+    override fun faster(step: Double): Double? = kit.store?.change { it.copy(rate = (Math.round((it.rate + step) * 10) / 10.0).coerceIn(0.5, 2.0)) }?.rate
 
     override suspend fun learned(sentence: String) = withContext(Dispatchers.IO) {
         // Only sentences: a lone "yes" is not worth predicting.

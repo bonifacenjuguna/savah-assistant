@@ -139,10 +139,13 @@ fun HomeScreen(vm: LibraryViewModel, go: (Dest) -> Unit, onMenu: () -> Unit, ope
             }
         }
 
+        PrimaryButton("Talk to Savah", Modifier.fillMaxWidth().padding(top = 8.dp), Dest.VOICE_CONTROL.icon) { go(Dest.VOICE_CONTROL) }
+
         SectionHeader("Plan")
         ShortcutList(
             listOf(
-                Shortcut(Dest.VOICE.icon, "Voice", "Speak a command, offline") { go(Dest.VOICE) },
+                Shortcut(Dest.VOICE_CONTROL.icon, "Voice Control", "Talk, phrases, settings") { go(Dest.VOICE_CONTROL) },
+                Shortcut(Dest.VOICE.icon, "Voice", "Speech model and accuracy") { go(Dest.VOICE) },
                 Shortcut(Dest.DICTIONARY.icon, "Dictionary", "Teach Savah your words") { go(Dest.DICTIONARY) },
                 Shortcut(Dest.LEARNING.icon, "Learning", "Predictions and recording") { go(Dest.LEARNING) },
                 Shortcut(Dest.TOOLBOX.icon, "Toolbox", "Search tools, maths, text, dates") { go(Dest.TOOLBOX) },

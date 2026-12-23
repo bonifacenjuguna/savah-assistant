@@ -7,4 +7,6 @@
     <string name="widget_description">Run your starred flows with one tap.</string>
     <string name="notif_channel_overlay">Savah overlay</string>
     <string name="notif_channel_capture">Savah capture</string>
+    <string name="shortcut_talk">Talk</string>
+    <string name="shortcut_talk_long">Talk to Savah</string>
 </resources>

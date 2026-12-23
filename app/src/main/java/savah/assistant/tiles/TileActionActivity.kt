@@ -40,6 +40,11 @@ class TileActionActivity : FragmentActivity() {
             DO_SHOT -> CaptureService.send(this, CaptureService.ACTION_SHOT, SHADE_MS + extraDelay)
             DO_RECORD -> CaptureService.send(this, CaptureService.ACTION_REC_START, SHADE_MS + extraDelay)
             DO_OVERLAY_ON -> OverlayService.turnOn(this)
+            DO_TALK -> {
+                savah.assistant.ui.VoiceSession.askToTalk()
+                startActivity(Intent(this, MainActivity::class.java).putExtra("screen", "voice_control")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))   // so an open app hears about it
+            }
             DO_OPEN -> startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
@@ -55,6 +60,7 @@ class TileActionActivity : FragmentActivity() {
         const val DO_RECORD = "record"
         const val DO_OVERLAY_ON = "overlay_on"
         const val DO_OPEN = "open"
+        const val DO_TALK = "talk"
         /** Time the shade needs to slide away, so it is not in the picture. */
         private const val SHADE_MS = 450L
         /** After a check, the system prompt needs a moment to leave the screen before a screenshot is taken. */

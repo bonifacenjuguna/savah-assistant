@@ -25,6 +25,8 @@ interface VoiceIo {
     suspend fun run(call: ToolCall, approver: Approver): RunReport
     fun risk(tool: String): RiskLevel?
     fun count(edit: (TalkNumbers) -> TalkNumbers) {}
+    /** Changes the speaking speed and returns the new one, or null when it cannot be changed. */
+    fun faster(step: Double): Double? = null
     fun now(): LocalDateTime = LocalDateTime.now()
     fun nanoTime(): Long = System.nanoTime()
     /** Lets the speaker's sound die away before the microphone opens. */
@@ -115,7 +117,7 @@ class VoiceAgent(private val io: VoiceIo, private val onState: (VoiceState) -> U
     private enum class Next { END, ANSWER, MORE }
 
     /** Runs a whole conversation. [first] is used as the first sentence instead of listening (typed, or a test). */
-    suspend fun converse(first: String? = null): VoiceOutcome {
+    suspend fun converse(first: String? = null, listenAfter: Boolean = true): VoiceOutcome {
         expire()
         ran = 0
         failed = 0
@@ -148,7 +150,7 @@ class VoiceAgent(private val io: VoiceIo, private val onState: (VoiceState) -> U
                     Next.MORE -> s.keepListening
                 }
                 // Never ask blind: a question nobody heard or saw gets no microphone.
-                if (!goOn || (silent && !io.showsText)) break
+                if (!goOn || !listenAfter || (silent && !io.showsText)) break
             }
             return outcome()
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
@@ -184,6 +186,13 @@ class VoiceAgent(private val io: VoiceIo, private val onState: (VoiceState) -> U
             }
             Replies.Control.REPEAT -> { tell(lastSaid.ifEmpty { "I have not said anything yet." }); return Next.ANSWER }
             Replies.Control.HELP -> { tell(Replies.HELP); return Next.ANSWER }
+            Replies.Control.SLOWER, Replies.Control.FASTER -> {
+                val step = if (control == Replies.Control.FASTER) 0.2 else -0.2
+                val now = io.faster(step)
+                tell(if (now == null) "I cannot change my speed here." else if (step > 0) "Okay, faster." else "Okay, slower.")
+                // A question that was waiting is still waiting.
+                return if (waiting.isNotEmpty()) Next.ANSWER else Next.MORE
+            }
             null -> {}
         }
 

@@ -48,10 +48,11 @@ object Reminders {
         }
     }
 
-    fun show(c: Context, id: Long) {
-        val reminder = dao(c).get(id) ?: return
+    /** The title when the notification was shown now, otherwise null. */
+    fun show(c: Context, id: Long): String? {
+        val reminder = dao(c).get(id) ?: return null
         val manager = c.getSystemService(NotificationManager::class.java)
-        if (!manager.areNotificationsEnabled() || dao(c).claim(id) != 1) return
+        if (!manager.areNotificationsEnabled() || dao(c).claim(id) != 1) return null
         manager.createNotificationChannel(NotificationChannel(CHANNEL, "Reminders", NotificationManager.IMPORTANCE_HIGH))
         val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         manager.notify(
@@ -59,6 +60,19 @@ object Reminders {
             NotificationCompat.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_logo).setContentTitle("Reminder")
                 .setContentText(reminder.title).setContentIntent(open).setAutoCancel(true).build()
         )
+        return reminder.title
+    }
+
+    /**
+     * Says a reminder aloud when you switched that on. Never on a silent or vibrating phone, and the speaker itself
+     * stays quiet in quiet hours, without headphones when asked, and while the microphone is open.
+     */
+    fun speak(c: Context, title: String) {
+        val speaker = savah.assistant.speech.AndroidSpeaker.get(c)
+        if (!speaker.store.settings().speakReminders) return
+        if (c.getSystemService(android.media.AudioManager::class.java).ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL) return
+        // A receiver only gets a few seconds.
+        kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(8_000) { speaker.say("Reminder. $title") } }
     }
 }
 
@@ -70,7 +84,8 @@ class ReminderReceiver : BroadcastReceiver() {
         Thread {
             try {
                 val id = intent.data?.lastPathSegment?.toLongOrNull()
-                if (id != null) Reminders.show(app, id) else Reminders.restore(app)
+                // Only a ringing alarm is spoken, never the missed ones shown after a restart.
+                if (id != null) Reminders.show(app, id)?.let { Reminders.speak(app, it) } else Reminders.restore(app)
             } catch (e: Exception) {
                 android.util.Log.e("Reminders", "Reminder failed", e)
             } finally {

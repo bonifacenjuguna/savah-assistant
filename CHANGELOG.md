@@ -1,6 +1,20 @@
 # Changelog
 
-## 0.0.21-beta.1 (built, waiting for check)
+## 0.0.21-beta.2 (built, waiting for check)
+
+### App
+- Voice Control Center (Home > Talk to Savah): a talk button that moves with your voice, the conversation, Do it and Cancel, typing.
+- Tabs: Talk, Say (searchable examples you can tap), Shortcuts (your own phrases), Settings, Status (what to fix).
+- One-tap modes: Everyday, Careful, Hands free, Silent. Trust level, quiet hours, voice, speed and pitch.
+- A phrase's name alone runs it ("good night"), and its steps can use everyday wording.
+- "good morning" gives your day; "speak slower" and "speak faster" change the speed.
+- Reminders can be spoken when they ring (off by default; never on a silent phone or in quiet hours).
+- "Talk" Quick Settings tile and a shortcut when you hold the Savah icon.
+
+### Docs and tests
+- New ControlCenterTest, three more voice checks, smoke taps S91 to S99.
+
+## 0.0.21-beta.1 (quality gates passed)
 
 ### App
 - Step 5.3 + 5.4, part 1: say a command, Savah does it and answers aloud (offline voice).

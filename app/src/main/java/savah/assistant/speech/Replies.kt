@@ -2,7 +2,7 @@ package savah.assistant.speech
 
 /** Spoken words that steer the conversation itself, in English and a little Swahili and Sheng. Whole sentences only. */
 object Replies {
-    enum class Control { STOP, REPEAT, HELP, BYE }
+    enum class Control { STOP, REPEAT, HELP, BYE, SLOWER, FASTER }
 
     private val strongYes = setOf("yes", "yeah", "yep", "yup", "sure", "ok", "okay", "confirm", "confirmed", "proceed", "correct", "ndio", "ndiyo", "sawa", "poa", "endelea", "fanya")
     private val yesPhrases = listOf("do it", "go ahead", "go on")
@@ -24,6 +24,8 @@ object Replies {
     fun control(text: String): Control? = when (words(text).joinToString(" ")) {
         "stop", "cancel", "never mind", "nevermind", "stop listening", "stop talking", "be quiet", "wacha", "acha", "cancel that" -> Control.STOP
         "repeat", "repeat that", "say that again", "say again", "pardon", "what did you say", "rudia" -> Control.REPEAT
+        "speak slower", "talk slower", "slower", "slow down", "ongea polepole" -> Control.SLOWER
+        "speak faster", "talk faster", "faster", "speed up", "ongea haraka" -> Control.FASTER
         "help", "what can i say", "what can you do", "help me" -> Control.HELP
         "goodbye", "bye", "bye bye", "that's all", "thats all", "that is all", "thank you", "thanks", "asante", "kwaheri" -> Control.BYE
         else -> null

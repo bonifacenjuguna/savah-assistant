@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Step 5.3 + 5.4: Savah never hears itself, never does high-risk things by voice, stays offline and private."""
+"""Step 5.3 + 5.4 and the Control Center: Savah never hears itself, never does high-risk things by voice, stays offline and private."""
 import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -48,10 +48,31 @@ def backed_up():
     if "TalkStore" not in b or '"talk"' not in b: return "voice settings must travel with the backup"
 
 
+def doorways():
+    manifest = read(ROOT / "app/src/main/AndroidManifest.xml")
+    if not re.search(r'\.tiles\.TileActionActivity"\s+android:exported="false"', manifest): return "the talk tile's screen must not be exported"
+    if "TileActionActivity" not in read(ROOT / "app/src/main/res/xml/shortcuts.xml"): return "the shortcut must go through the private tile screen"
+    if 'getStringExtra("talk")' in read(SRC / "ui/MainActivity.kt"): return "another app must not be able to start the microphone"
+    page = read(SRC / "ui/VoiceControlScreen.kt")
+    if "onDispose" not in page or "speech.cancel()" not in page: return "leaving the page must close the microphone"
+
+
+def reminders():
+    if "val speakReminders: Boolean = false" not in read(SRC / "speech/TalkSettings.kt"): return "spoken reminders must be off by default"
+    if "RINGER_MODE_NORMAL" not in read(SRC / "reminders/Reminders.kt"): return "a silent phone must stay silent"
+
+
+def memory_only():
+    s = read(SRC / "ui/VoiceSession.kt")
+    if re.search(r"File\(|writeText|SharedPreferences", s): return "the conversation must not be saved"
+
+
 failed = 0
 checks = [("Savah never records its own voice", no_echo), ("the conversation always ends", bounded),
           ("voice never runs high-risk tools", high_risk), ("offline voices, engine visible", offline),
-          ("spoken words stay out of history and log", private), ("voice settings are in the backup", backed_up)]
+          ("spoken words stay out of history and log", private), ("voice settings are in the backup", backed_up),
+          ("tile and shortcut are safe doorways", doorways), ("spoken reminders are careful", reminders),
+          ("the conversation is kept in memory only", memory_only)]
 for name, fn in checks:
     why = fn()
     print(f"PASS  voice: {name}" if why is None else f"FAIL  voice: {name}\n      -> {why}")

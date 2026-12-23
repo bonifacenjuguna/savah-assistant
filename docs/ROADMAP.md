@@ -1,6 +1,6 @@
 # Savah Roadmap: Build Visible, Catch Errors Early
 
-> ## 🟢 0.0.21-beta.1 (5.3 + 5.4, batch 1 of 2: voice engine) built, waiting for check (S83 to S90). ➡️ Next: batch 2, the Voice Control Center.
+> ## 🟢 0.0.21-beta.2 (5.3 + 5.4, batch 2: Voice Control Center) built, waiting for check (S91 to S99). 0.0.21-beta.1 ✅ gates passed. ➡️ Next: confirm, then Step 6.2.
 
 
 > Rule of this roadmap: **every step ends with something you can see or run**, and **every step has a check that catches errors before the next step begins**.
@@ -12,10 +12,10 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-> ## ➡️ NEXT STEP: 5.3 + 5.4, batch 2 (Voice Control Center)
-> Done last: 5.2c ✅
+> ## ➡️ NEXT STEP: check 5.3 + 5.4 batch 2, then 6.2 Model benchmark
+> Done last: 5.3 + 5.4 batch 1 ✅ (gates)
 
-**Current version: 0.0.21-beta.1** 🟢 built, 🔲 your check (S83 to S90). 0.0.20-beta.2 (learning from edits fix). 0.0.20-beta.1 ✅ all checks passed. 0.0.19-beta.1 ✅ gates passed. 0.0.18-beta.1 ✅ gates passed. Voice page seen working (S62, S63). S64 to S68 🔲. **Next: 5.3 + 5.4 batch 2.**
+**Current version: 0.0.21-beta.2** 🟢 built, 🔲 your check (S91 to S99). 0.0.21-beta.1 ✅ gates passed; phone taps S83 to S90 🔲. 0.0.20-beta.2 (learning from edits fix). 0.0.20-beta.1 ✅ all checks passed. 0.0.19-beta.1 ✅ gates passed. 0.0.18-beta.1 ✅ gates passed. Voice page seen working (S62, S63). S64 to S68 🔲. **Next: 6.2.**
 
 0.0.16-beta.1 ✅ quality gates passed (owner). Phone reported good; taps not reported one by one stay 🔲. 
 
@@ -75,7 +75,7 @@ The remaining steps are built in this order. This replaces the one-step-per-day 
 | 7 | 5.2 Speech-to-text | ✅ 0.0.18-beta.1, gates passed |
 | 7b | 5.2b Speech accuracy | ✅ 0.0.19-beta.1, gates passed |
 | 7c | 5.2c Learning, recording controls | ✅ 0.0.20-beta.1, checks passed |
-| 8 | 5.3 + 5.4 Voice in and out | ⚠️ 0.0.21-beta.1: engine and tools built, waiting for check. Batch 2: Control Center, Home, shortcut, tile, spoken reminders |
+| 8 | 5.3 + 5.4 Voice in and out | 🟢 0.0.21-beta.1 ✅ gates passed. 0.0.21-beta.2 (Control Center, tile, shortcut, spoken reminders) built, waiting for check |
 | 9 | 6.2 Model benchmark | ⏳ |
 | 10 | 6.3 Local AI | ⏳ |
 | 11 | 6.4 Agent loop | ⏳ |

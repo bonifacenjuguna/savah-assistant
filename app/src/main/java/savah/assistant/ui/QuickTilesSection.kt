@@ -31,13 +31,15 @@ import savah.assistant.core.Core
 import savah.assistant.tiles.OverlayTile
 import savah.assistant.tiles.RecordTile
 import savah.assistant.tiles.ScreenshotTile
+import savah.assistant.tiles.TalkTile
 
 private class TileInfo(val name: String, val title: String, val about: String, val cls: Class<*>, val icon: Int)
 
 private val tileList = listOf(
     TileInfo("ScreenshotTile", "Screenshot", "One tap", ScreenshotTile::class.java, R.drawable.ic_camera),
     TileInfo("RecordTile", "Record", "Start and stop", RecordTile::class.java, R.drawable.ic_video),
-    TileInfo("OverlayTile", "Overlay", "On or off", OverlayTile::class.java, R.drawable.ic_float)
+    TileInfo("OverlayTile", "Overlay", "On or off", OverlayTile::class.java, R.drawable.ic_float),
+    TileInfo("TalkTile", "Talk", "To Savah", TalkTile::class.java, R.drawable.ic_mic)
 )
 
 /**

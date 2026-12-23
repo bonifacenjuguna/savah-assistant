@@ -43,12 +43,18 @@ object ActionCommands {
         return null
     }
 
+    /** A step may also be worded any way the everyday rules understand, such as "set volume to 0 percent". */
+    private fun ruled(part: String, now: LocalDateTime): ToolCall? =
+        savah.assistant.brain.RuleBrain().think(part.trim(), now).let { plan ->
+            plan.steps.singleOrNull()?.takeIf { plan.question == null }?.let { ToolCall(it.tool, it.args) }
+        }
+
     const val PREFIX = "Routine: "
 
     /** Every part of "a then b" as a call, or null when any part is not understood. */
     fun steps(text: String, now: LocalDateTime = LocalDateTime.now()): List<ToolCall>? {
         val parts = text.split(Regex("""\s+(?:and )?then\s+""", RegexOption.IGNORE_CASE))
-        val calls = parts.mapNotNull { p -> one(p, now) ?: CommandParser.parse(p)?.let { ToolCall(it.first, it.second) } }
+        val calls = parts.mapNotNull { p -> one(p, now) ?: CommandParser.parse(p)?.let { ToolCall(it.first, it.second) } ?: ruled(p, now) }
         return calls.takeIf { it.size == parts.size }
     }
 
@@ -65,6 +71,8 @@ object ActionCommands {
         Regex("""run (.+)""", RegexOption.IGNORE_CASE).matchEntire(t)?.let { m ->
             routines[m.groupValues[1].trim().lowercase()]?.let { return steps(it, now) }
         }
+        // A routine's own name is enough: "good night".
+        routines[t.lowercase().trimEnd('.', '!')]?.let { return steps(it, now) }
         val all = steps(t, now)
         if (all != null && all.size > 1) return all
         return one(t, now)?.let { listOf(it) }

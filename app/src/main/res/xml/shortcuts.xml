@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Hold the Savah icon: Talk. Goes through the tile's screen, which other apps cannot start. -->
+    <shortcut
+        android:shortcutId="talk"
+        android:enabled="true"
+        android:icon="@drawable/ic_mic"
+        android:shortcutShortLabel="@string/shortcut_talk"
+        android:shortcutLongLabel="@string/shortcut_talk_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="savah.assistant"
+            android:targetClass="savah.assistant.tiles.TileActionActivity">
+            <extra android:name="do" android:value="talk" />
+        </intent>
+    </shortcut>
+</shortcuts>

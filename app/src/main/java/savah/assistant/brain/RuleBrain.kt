@@ -17,6 +17,7 @@ class RuleBrain : Brain {
     private val rules = listOf(
         Rule("""(?:show |check |my )?notifications""") { _, _ -> one("notification_center") },
         Rule("""(?:clear|sweep|clean)(?: up)?(?: my| the)? notifications""") { _, _ -> one("clear_notifications") },
+        Rule("""(?:brief me|good morning|what(?:'?s| is) my day(?: like)?)""") { _, _ -> one("daily_briefing") },
         Rule("""(?:say|speak) (.+)""") { g, _ -> one("speak", "text" to g[1].take(300)) },
         Rule("""(?:stop talking|stop speaking|be quiet|shut up)""") { _, _ -> one("stop_speaking") },
         Rule("""mute(?: the)?(?: volume| phone)?""") { _, _ -> one("set_volume", "percent" to 0L) },

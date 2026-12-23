@@ -227,3 +227,14 @@ First, once: in the phone browser open alphacephei.com/vosk/models and download 
 - S88: `{"tool": "set_voice_replies", "args": {"headphones_only": true}}`, then speak without headphones: silent, with the reason. Set it back to false.
 - S89: In aeroplane mode repeat S83: it still speaks.
 - S90: Home box: `say good night` is offered and spoken after Do it; `be quiet` stops it.
+
+## Voice Control Center (Home > Talk to Savah)
+- S91: Status tab says "Ready to talk". Talk tab: tap the circle, say "good morning": you hear your day.
+- S92: Say "add task buy milk". A "Waiting for you" card appears. Tap Do it: the task is in Tasks.
+- S93: Say tab: search "timer", tap a line: it runs and shows in the conversation.
+- S94: Shortcuts tab: "When I say" = good night, "Do this" = torch off then set volume to 0 percent. Save. Say "good night".
+- S95: Settings: pick Hands free on the Talk tab, say "battery", then "what next" without tapping. Say "stop".
+- S96: Type "speak slower", then tap Test voice in Settings: slower.
+- S97: Settings > Speak reminders on. Type "remind me in 2 minutes to stretch", tap Do it, wait: you hear it. On silent you do not.
+- S98: Status tab > add the Talk tile. Pull the shade and tap it: Savah opens and listens.
+- S99: Hold the Savah icon > Talk: same. While listening, press Back: the recording stops.

@@ -161,6 +161,7 @@ enum class Dest(val title: String, val icon: ImageVector, val tab: Boolean) {
     TASKS("Tasks", Icons.Outlined.TaskAlt, false),
     NOTES("Notes", Icons.Outlined.StickyNote2, false),
     TOOLBOX("Toolbox", Icons.Outlined.Calculate, false),
+    VOICE_CONTROL("Voice Control", Icons.Outlined.RecordVoiceOver, false),
     VOICE("Voice", Icons.Outlined.Mic, false),
     DICTIONARY("Dictionary", Icons.Outlined.MenuBook, false),
     LEARNING("Learning", Icons.Outlined.Insights, false)
@@ -374,6 +375,7 @@ fun SavahApp(vm: LibraryViewModel, requested: String?, consumed: () -> Unit) {
                     Dest.PRIVILEGE -> PrivilegeStatusScreen(back)
                     Dest.TOOLS -> ToolsScreen(back)
                     Dest.TOOLBOX -> ToolboxScreen(back)
+                    Dest.VOICE_CONTROL -> VoiceControlScreen(requestPerm, { go(it) }, back)
                     Dest.VOICE -> VoiceScreen(requestPerm, { go(Dest.DICTIONARY) }, { go(Dest.LEARNING) }, back)
                     Dest.LEARNING -> LearningScreen(back)
                     Dest.DICTIONARY -> DictionaryScreen(back)

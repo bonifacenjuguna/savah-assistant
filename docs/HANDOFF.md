@@ -1,6 +1,6 @@
 # Handoff: read this first in a new chat
 
-> ## 🟢 0.0.21-beta.1 (5.3 + 5.4, batch 1 of 2: voice engine) built, waiting for check (S83 to S90). ➡️ Next: batch 2, the Voice Control Center.
+> ## 🟢 0.0.21-beta.2 (5.3 + 5.4, batch 2: Voice Control Center) built, waiting for check (S91 to S99). 0.0.21-beta.1 ✅ gates passed. ➡️ Next: confirm, then Step 6.2.
 
 
 This file is the memory of the project. A new chat does not remember earlier chats, so everything it needs is here, in `ROADMAP.md`,
@@ -13,6 +13,8 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
+- **➡️ NEXT: confirm 0.0.21-beta.2 (S91 to S99), then Step 6.2.** This replaces older "Next" notes below.
+- **0.0.21-beta.2: 5.3 + 5.4 batch 2 built, waiting for check.** 0.0.21-beta.1 ✅ gates passed (owner); S83 to S90 not reported one by one. Code: `ui/VoiceControlScreen.kt`, `ui/VoiceSession.kt` (conversation lives here, memory only), `speech/VoiceModes.kt`, `VoiceGuide.kt`, `VoiceHealth.kt`, `TalkTile`, `res/xml/shortcuts.xml`, `Reminders.speak`. The screen and all Android code were **not** compiled here. Rules: the tile and shortcut reach the microphone only through the non-exported `TileActionActivity`; leaving the page closes the microphone; tools cannot change the trust level. A new example in `VoiceGuide` must be understood (unit test). Gaps: no wake word, listening only while Savah is on screen, no widget.
 - **➡️ NEXT: 5.3 + 5.4 batch 2, only after the owner says go.** This replaces older "Next" notes below.
 - **0.0.21-beta.1: 5.3 + 5.4 batch 1 built, waiting for check (S83 to S90).** Plain Kotlin and all the unit tests were compiled and run in the chat with stand-ins for Android; the Android code (`speech/AndroidSpeaker.kt`, the change in `AndroidSpeech.kt`, wiring, backup, Home, manifest) was **not** compiled. Code: `speech/Talker.kt`, `TalkSettings.kt`, `Replies.kt`, `Speakable.kt`; `tools/VoiceAgent.kt` (the conversation), `VoicePolicy.kt` (what runs, asks or needs a tap), `Understand.kt` (now also used by the Home box), one file per new tool. Settings are in `filesDir/words/talk.txt`, in backups. Check: `tools/voice-checks`.
 - **Batch 2 (not built):** Voice Control Center page, Home button, drawer and search entry, launcher shortcut, Quick Settings tile, spoken reminders (off by default), trust level choice (today it stays Balanced), respect "I tap Send" in that page.
