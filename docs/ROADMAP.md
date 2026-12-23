@@ -1,6 +1,8 @@
 # Savah Roadmap: Build Visible, Catch Errors Early
 
-> ## 🟢 0.0.23-beta.1: UI/UX pass (all batches in one) built, waiting for your check (S116 to S126). Next: 6.2.
+> ## 🟢 0.0.24-beta.1: Step 6.2 (model benchmark) built, waiting for your check (S127 to S135). Next: 6.3.
+
+> ## ✅ 2026-12-23: 0.0.23-beta.1 confirmed by the owner, everything passed. Leftovers stay open.
 
 > ## ✅ Confirmed by the owner (2026-12-23): 0.0.22-beta.2 (Step 6.1b complete), everything passed. ➡️ Next: UI/UX changes and fixes, then Step 6.2.
 
@@ -14,10 +16,10 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-> ## ➡️ NOW: check the UI/UX pass (0.0.23-beta.1), then 6.2 Model benchmark
-> Done last: 6.1b ✅
+> ## ➡️ NOW: check 0.0.24-beta.1 (6.2), then 6.3
+> Done last: UI/UX pass ✅
 
-**Current version: 0.0.22-beta.2** ✅ (confirmed). **2026-12-23: the owner confirmed everything built up to 0.0.21-beta.2 passed: quality gates and phone checks, including every earlier tap listed as still to do (N1 to N10, S41 to S99).** This replaces any older "waiting", 🔲 or "still to do" note about them. Open: detekt and ktlint (not added yet); accuracy and OCR scores were not written down.
+**Current version: 0.0.24-beta.1** 🟢 (waiting for your check). **2026-12-23: the owner confirmed everything built up to 0.0.21-beta.2 passed: quality gates and phone checks, including every earlier tap listed as still to do (N1 to N10, S41 to S99).** This replaces any older "waiting", 🔲 or "still to do" note about them. Open: detekt and ktlint (not added yet); accuracy and OCR scores were not written down.
 
 ### Integration phase (added 2026-12-22, before 4.1)
 
@@ -56,7 +58,8 @@ Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your ch
 | 3.2 Screen reading | ✅ | Built in 0.0.11-beta.1, `read_screen`, confirmed by the owner. |
 | 3.3 Shizuku | ✅ | Built in 0.0.12-beta.1, confirmed by the owner. |
 | 4.1 + 4.2 | ✅ | Built in 0.0.15-beta.1, gates and phone taps passed. |
-| UI/UX pass (0.0.23-beta.1) | 🟢 | Built, waiting for your check: shorter Home, menu groups, New reminder, task times, clear and remove ask first, friendly dates, search finds reminders. |
+| UI/UX pass (0.0.23-beta.1) | ✅ | Confirmed: shorter Home, menu groups, New reminder, task times, clear and remove ask first, friendly dates, search finds reminders. |
+| 6.2 Model benchmark | 🟢 | Built (0.0.24-beta.1), waiting for your check: Model test page. |
 | 4.3 to 8.x | ⏳ | See the combined build plan below. |
 
 ### Combined build plan (decided 2026-12-21)

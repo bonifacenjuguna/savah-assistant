@@ -41,6 +41,18 @@ def check_version_in_roadmap():
     if v not in read("docs/ROADMAP.md"): return f"docs/ROADMAP.md progress table does not mention {v}"
 
 
+def check_local_model_library_pinned():
+    g = read("app/build.gradle.kts")
+    if not re.search(r'litertlm-android:\d+\.\d+\.\d+"', g): return "litertlm-android needs an exact version, not latest.release"
+    k = re.search(r'kotlin\.android"\)\s*version\s*"(\d+)\.(\d+)', read("build.gradle.kts"))
+    if not k or (int(k.group(1)), int(k.group(2))) < (2, 2): return "LiteRT-LM needs Kotlin 2.2 or newer"
+
+
+def check_local_model_uses_callback():
+    k = read("app/src/main/java/savah/assistant/llm/LiteRtRunner.kt")
+    if "MessageCallback" not in k or ".collect" in k: return "use the callback form of sendMessageAsync: the Flow form crashes on LiteRT-LM 0.16.1"
+
+
 def check_version_code_is_number():
     c = gradle_value("versionCode")
     if not (c and c.isdigit() and int(c) > 0): return f"versionCode is '{c}'"
@@ -187,6 +199,8 @@ def check_test_fixtures_are_reproducible():
 
 
 CHECKS = [
+    ("model: the answer is read through the callback, not the Flow", check_local_model_uses_callback),
+    ("model: the local AI library is pinned and Kotlin is new enough", check_local_model_library_pinned),
     ("branding: the splash logo has no background disc and shows on every splash", check_splash_logo_has_no_background),
     ("accessibility: the keeper is wired (receiver, app start, permission, test)", check_accessibility_keeper_is_wired),
     ("version: build.gradle.kts matches the newest CHANGELOG entry", check_version_in_changelog),

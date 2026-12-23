@@ -21,7 +21,7 @@
   <a href="#where-it-is-going">Roadmap</a>
 </p>
 
-<p align="center">Version 0.0.23-beta.1</p>
+<p align="center">Version 0.0.24-beta.1</p>
 
 | **166** | **12** | **3** | **0** |
 |:---:|:---:|:---:|:---:|

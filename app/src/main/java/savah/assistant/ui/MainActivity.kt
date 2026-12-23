@@ -166,7 +166,8 @@ enum class Dest(val title: String, val icon: ImageVector, val tab: Boolean) {
     VOICE_CONTROL("Voice Control", Icons.Outlined.RecordVoiceOver, false),
     VOICE("Voice", Icons.Outlined.Mic, false),
     DICTIONARY("Dictionary", Icons.Outlined.MenuBook, false),
-    LEARNING("Learning", Icons.Outlined.Insights, false)
+    LEARNING("Learning", Icons.Outlined.Insights, false),
+    BENCHMARK("Model test", Icons.Outlined.Speed, false)
 }
 
 /** Returns a function that asks for runtime permissions and reports whether all were granted. */
@@ -380,6 +381,7 @@ fun SavahApp(vm: LibraryViewModel, requested: String?, consumed: () -> Unit) {
                     Dest.VOICE_CONTROL -> VoiceControlScreen(requestPerm, { go(it) }, back)
                     Dest.VOICE -> VoiceScreen(requestPerm, { go(Dest.DICTIONARY) }, { go(Dest.LEARNING) }, back)
                     Dest.LEARNING -> LearningScreen(back)
+                    Dest.BENCHMARK -> BenchmarkScreen(back)
                     Dest.DICTIONARY -> DictionaryScreen(back)
                     Dest.TODAY -> TodayScreen(requestPerm, { go(it) }, back)
                     Dest.TASKS -> TasksScreen(back)

@@ -1,6 +1,8 @@
 # Handoff: read this first in a new chat
 
-> ## 🟢 0.0.23-beta.1: UI/UX pass (all batches in one) built, waiting for your check (S116 to S126). Next: 6.2.
+> ## 🟢 0.0.24-beta.1: Step 6.2 (model benchmark) built, waiting for your check (S127 to S135). Next: 6.3.
+
+> ## ✅ 2026-12-23: 0.0.23-beta.1 confirmed by the owner, everything passed. Leftovers stay open.
 
 > ## ✅ Confirmed by the owner (2026-12-23): 0.0.22-beta.2 (Step 6.1b complete), everything passed. ➡️ Next: UI/UX changes and fixes, then Step 6.2.
 
@@ -15,6 +17,7 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
+- **0.0.24-beta.1: Step 6.2, both batches, not compiled.** Kotlin 2.2.21, KSP 2.2.21-2.0.5, Room 2.8.5, `litertlm-android:0.16.1` (0.17+ needs Kotlin 2.3). `llm/` (ModelStore, BenchLog in `filesDir/words/bench.tsv`, LiteRtRunner), `ui/BenchmarkScreen.kt`, tools `benchmark_model`, `benchmark_results`. Model files are in `filesDir/llm`, not in backups. A test from a flow or Tools stops waiting after 120 s. Commit `app/schemas` if it changes. **Next: owner check and his speed numbers, then 6.3.**
 - **0.0.23-beta.1: UI/UX pass, all batches in one build (the owner asked), waiting for check (S116 to S126). Not compiled.** `ShortcutGrid` on Home and matching menu groups, `ui/ConfirmDelete.kt` (`ConfirmDelete`, `rememberConfirm`) for every clear or remove outside editors, New reminder and task time (run `set_reminder`, `create_task`), `data/FriendlyDate.kt`, reminders in search, Today buttons. Menu paths: Phrases, Voice, Dictionary, Learning are now under Menu > Voice; Toolbox under More. Left as they are: removing one list item, Clear done, edits inside the flow and variable editors (they have undo or a save step), Developer console Clear. Notes still cannot be edited. **Next: owner check, then 6.2.** This replaces older "Next" notes below.
 - **2026-12-23: ✅ 0.0.22-beta.2 passed (owner: "everything passed on the second batch"). Step 6.1b is done.** This replaces the "waiting" notes about 0.0.22 below. **Next: the owner's UI/UX changes and fixes, then 6.2 (when he says go).**
 - **GitHub (added after 0.0.22-beta.2):** the owner is setting up a private repo `savah-assistant`. `.github/workflows/ci.yml` runs `scripts/quality.sh` and keeps a debug APK on every push; `release.yml` publishes a pre-release for every `v*` tag. First run not reported yet. The CI APK is signed with a different debug key, so it cannot be installed over the phone's build.
@@ -136,7 +139,7 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Windows PC, **Windows PowerShell 5.1** (keep `.ps1` files ASCII only), Android Studio, Python 3.14 installed with `cryptography` and `tzdata`.
 - Project folder (the repo): `C:\Users\Boniface\Desktop\GitHub\savah-assistant`. This is the folder that goes after `cd` in the commit block (`COMMITS.md`).
 - adb folder: `C:\Users\Boniface\Desktop\tools\platform-tools` (adb is on PATH when run from there; the scripts in the project need adb on PATH).
-- Phone: Android 13 (API 33), serial `1113955431006031`. minSdk 26, compileSdk and targetSdk 34, Kotlin 2.0.20, Gradle 8.14.3.
+- Phone: Android 13 (API 33), serial `1113955431006031`. minSdk 26, compileSdk and targetSdk 34, Kotlin 2.2.21, Gradle 8.14.3.
 - The owner uses the **Claude phone app**. Keep replies short, lead with the answer, give exact PowerShell commands and say which folder.
 - The owner had never run tests before this project: explain what a result means in one line, no jargon.
 

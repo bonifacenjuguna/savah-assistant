@@ -25,6 +25,8 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | `tick_item` | medium | Ticks or unticks an item. |
 | `remove_list_item` | medium | Removes one item. |
 | `clear_list` | medium | Empties a list, or only ticked items (`done_only`). |
+| `benchmark_model` | medium | Tests how fast an imported model runs (`model`, `gpu`). |
+| `benchmark_results` | low | Shows saved model tests. |
 | `ask_data` | low | Answers questions about tasks, notes, reminders, events and lists. Try `{"tool":"ask_data","args":{"question":"what's due tomorrow"}}`. |
 | `teach_phrase` | medium | Teaches a phrase and what it means. Try `{"tool":"teach_phrase","args":{"phrase":"movie time","means":"volume 80"}}`. |
 | `forget_phrase` | medium | Forgets a taught phrase. |

@@ -279,3 +279,12 @@ First, once: in the phone browser open alphacephei.com/vosk/models and download 
 | S124 | Search Home for `drink` (after S117) | A Reminders hit that opens Reminders |
 | S125 | Today: tap Tasks, go back, tap Reminders | Each opens its page |
 | S126 | Activity > Clear, then Cancel. Dictionary: tap a bin on a word of yours | Both ask first, Cancel keeps everything |
+| S127 | Install over the old build, open Savah | It opens; tasks, notes and reminders are all still there |
+| S128 | Tasks: add `upgrade test`, close Savah fully, open again | The task is still there |
+| S129 | Talk to Savah: say or type `what's due tomorrow` | It answers as before |
+| S130 | Home > Model test > Add model file, pick a small `.litertlm` | It copies, then the file is listed |
+| S131 | Processor selected, tap the model | A result with load time, first word, speed and memory |
+| S132 | Developer > History | benchmark_model is listed |
+| S133 | Graphics chip selected, tap the model | A result, or a plain error. Note if the app closes |
+| S134 | Tap the model's bin, Cancel | The model stays |
+| S135 | Add all three models, tap Test all | Three results, then `Fastest so far` |

@@ -186,6 +186,7 @@ fun HomeScreen(vm: LibraryViewModel, go: (Dest) -> Unit, onMenu: () -> Unit, ope
             listOf(
                 Shortcut(Icons.Outlined.History, "Activity", "Events, runs, captures") { go(Dest.ACTIVITY) },
                 Shortcut(Dest.TOOLBOX.icon, "Toolbox", "Maths, text, dates") { go(Dest.TOOLBOX) },
+                Shortcut(Dest.BENCHMARK.icon, "Model test", "Speed of AI models") { go(Dest.BENCHMARK) },
                 Shortcut(Dest.TOOLS.icon, "Tools", "All Savah can do") { go(Dest.TOOLS) },
                 Shortcut(Icons.Outlined.Lightbulb, "Help", "Getting started") { go(Dest.HELP) }
             )

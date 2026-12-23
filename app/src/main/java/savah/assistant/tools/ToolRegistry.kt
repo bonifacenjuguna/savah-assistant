@@ -38,7 +38,7 @@ object Tools {
 
     fun get(context: android.content.Context): ToolRegistry = instance ?: synchronized(this) {
         instance ?: ToolRegistry().apply {
-            BuiltInTools.all(AndroidAppLauncher(context.applicationContext), AndroidDataAccess(context.applicationContext), savah.assistant.screen.AndroidScreenReader(context.packageName), savah.assistant.shizuku.AndroidShell(context.applicationContext), AndroidPhoneControl(context.applicationContext), { ActionLogs.get(context.applicationContext) }, savah.assistant.speech.AndroidSpeech.get(context.applicationContext), savah.assistant.speech.AndroidWords.get(context.applicationContext), savah.assistant.speech.AndroidSpeaker.get(context.applicationContext).let { savah.assistant.speech.VoiceKit(it, it.store) }).forEach { register(it) }
+            BuiltInTools.all(AndroidAppLauncher(context.applicationContext), AndroidDataAccess(context.applicationContext), savah.assistant.screen.AndroidScreenReader(context.packageName), savah.assistant.shizuku.AndroidShell(context.applicationContext), AndroidPhoneControl(context.applicationContext), { ActionLogs.get(context.applicationContext) }, savah.assistant.speech.AndroidSpeech.get(context.applicationContext), savah.assistant.speech.AndroidWords.get(context.applicationContext), savah.assistant.speech.AndroidSpeaker.get(context.applicationContext).let { savah.assistant.speech.VoiceKit(it, it.store) }, savah.assistant.llm.AndroidModelBench(context.applicationContext)).forEach { register(it) }
         }.also { instance = it }
     }
 }
