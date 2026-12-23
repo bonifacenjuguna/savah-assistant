@@ -1,61 +1,85 @@
-# Savah
+<p align="center">
+  <img src="branding/savah-icon-preview-512.png" alt="Savah logo" width="140">
+</p>
 
-> ## ✅ All confirmed by the owner (2026-12-23): 0.0.21-beta.2 (5.3 + 5.4 and the Voice Control Center), quality gates and phone taps up to S99. ➡️ Next: Step 6.2.
+<h1 align="center">Savah</h1>
 
+<p align="center"><b>Your phone, on your terms.</b><br>
+An offline-first AI assistant for Android that listens, understands and acts.</p>
 
-An advanced on-device phone-control assistant for Android. Personal use, sideloaded, works offline.
+<p align="center">
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84" alt="Android 8.0 or newer">
+  <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF" alt="Kotlin and Jetpack Compose">
+  <img src="https://img.shields.io/badge/network-offline--first-blue" alt="Offline first">
+  <img src="https://img.shields.io/badge/license-private-lightgrey" alt="Private licence">
+</p>
 
-**Version 0.0.22-beta.2** (started from 0.0.0-base). Steps 1.1 to 1.6, 2.1 to 2.5, 3.1 to 3.3, 4.0 to 4.2 are in: every app on by default in Supported Apps (system apps too, with filters and sorting), screen actions that check their own result (`tap`, `type_text`, `scroll`, `press_key`, `wait_for`, `find_element`), screen reading (`read_screen`), Shizuku commands (`shizuku_command`, optional), a per-job privilege list on Privilege Status, reminders (`set_reminder`, Menu > Plan > Reminders), the phone calendar (`create_event`, `list_events`) and a Today page that merges events, tasks and reminders (Menu > Plan > Today), and the task and note tools (`create_task`, `update_task`, `create_note`, `search_notes`) with a Notes screen (Menu > Plan > Notes), and a database (Room: tasks, notes, reminders and the action log) with a simple Tasks screen (Menu > Plan > Tasks), and a tool contract (registry, schemas, risk levels, argument checks), the first real tool, `open_app`, the risk gate (a high-risk tool only runs after you confirm it in a dialog), the executor (retries, outcome check, step-by-step trace), the action log with a Replay button (Developer > History), and Leak Watch (debug builds: a destroyed screen or service still in memory shows as an amber line in Developer > Console). The base the assistant is built on: a working automation engine (flows, triggers,
-scheduler, notification rules, scripts, overlay, capture, backups, app lock) with its website, accounts and updater removed.
+Version 0.0.22-beta.2
 
-Dictionary (Menu > Plan > Dictionary): teach Savah your words; fixes are shown and can be undone.
+---
 
-Voice (Menu > Plan > Voice, offline): import a small Vosk model once, then tap Speak on Home. The words are put in the box; nothing runs until you tap Go.
+## Just say it
 
-- Package and application ID: `savah.assistant`
-- Android 8.0+ (minSdk 26), Kotlin, Jetpack Compose, Gradle (Kotlin DSL)
-
-## Build
-
-1. Open the folder in Android Studio (or create `local.properties` with `sdk.dir=...`).
-2. Run `./gradlew assembleDebug` (Windows: `gradlew.bat assembleDebug`). The APK is in `app/build/outputs/apk/debug/`.
-3. Tests: `./gradlew test`. Reference checks (Python 3, plus `cryptography` for the backup one):
-   `python tools/backup-checks/run_checks.py`, `python tools/schedule-checks/run_checks.py`, `python tools/notif-checks/run_checks.py`, `python tools/tool-checks/run_checks.py`.
-4. Release signing is optional; see the comment at the top of `app/build.gradle.kts`.
-
-## Give it the extra permissions (ADB)
-
-Install the app, connect the phone with USB or wireless debugging, then run one of:
-
-```
-scripts/setup_adb.ps1 -EnableAccessibility     # Windows PowerShell
-scripts/setup_adb.sh --enable-accessibility    # macOS / Linux / Git Bash
-```
-
-It grants the special permissions, then **reads each one back** from the phone and prints `[ OK ]` or `[FAIL]`. Run it again any time; it is
-safe to repeat. `-VerifyOnly` / `--verify-only` changes nothing and only reports. The same result is shown in the app under
-Menu > Your data and safety > **Privilege Status**. If PowerShell refuses to run the file: `Set-ExecutionPolicy -Scope Process Bypass`.
-
-## Quality gate
-
-```
-scripts/quality.ps1              # Windows: unit tests, Android Lint, reference checks, script syntax, one pass/fail table
-scripts/quality.sh               # macOS / Linux / Git Bash
-scripts/quality.ps1 -SelfTest    # proves the gate fails when it should (adds a bad line, expects failure, removes it)
-```
-
-`quality.ps1` is the only command to remember: it finds and runs every check, including any new `tools/<name>-checks/run_checks.py` you add. Use `-Fast` after small changes, the plain command before a commit, and `-Device` before a tag (it also builds, installs and prints the phone smoke test, `docs/SMOKE_TEST.md`). `-List` shows what would run.
-
-Debug builds also run StrictMode (problems are written once to the log) and LeakCanary. Open **Menu > More > Developer > Console** to watch the log live (coloured by level).
-
-## Layout
-
-| Folder | What is in it |
+| You say | Savah does |
 |---|---|
-| `app/src/main/java/savah/assistant/` | The app: `accessibility`, `automation`, `overlay`, `capture`, `schedule`, `notifrules`, `script`, `vars`, `logic`, `debug`, `aai` (Smart Analysis), `backup`, `security`, `ui` and more |
-| `docs/` | How each part works |
-| `tools/` | Python checks, one folder per area (`*-checks`): reference implementations for backups, schedules and notification rules, plus repo hygiene. All run by `scripts/quality.*` |
-| `scripts/` | ADB setup (`setup_adb.*`), the quality gate (`quality.*`) and Python setup (`setup_python_checks.*`) |
-| `branding/` | Logo files |
+| "It's too dark in here" | Turns on the torch |
+| "Don't let me forget to call mum tomorrow at 5pm" | Sets a reminder |
+| "Add milk and eggs to my shopping list" | Updates the list |
+| "What's due tomorrow?" | Answers from your own data |
+| "When I say movie time, I mean volume 80" | Learns your wording |
+| "Timer 10 minutes and torch off" | Does both |
 
-See [CHANGELOG.md](CHANGELOG.md), [NOTICES.md](NOTICES.md) and [docs/README.md](docs/README.md).
+## What's inside
+
+| | |
+|---|---|
+| 🎙️ **Voice** | Offline speech-to-text, spoken replies, your own dictionary |
+| 🗓️ **Planner** | Tasks, notes, lists, reminders, calendar and a Today page |
+| 📱 **Phone control** | Open apps, read the screen, tap, type and scroll |
+| ⚙️ **Automation** | Flows triggered by apps, screen text, power, networks, places and schedules |
+| 🧰 **166 tools** | One safe, checked way to do everything |
+| 🔒 **Privacy** | No internet permission, app lock, encrypted backups |
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Voice, text or trigger] --> B[Brain]
+    B --> C{Check and risk gate}
+    C -->|safe or confirmed| D[Tool]
+    D --> E[Verify]
+    E --> F[History]
+```
+
+The app owns every ability. The brain is replaceable and can only ask for tools the app offers. Risky actions wait for your confirmation.
+
+## Quick start
+
+You need Android Studio (JDK 17), Python 3 and a phone with USB debugging on.
+
+```powershell
+git clone https://github.com/YOUR-USERNAME/savah-assistant.git
+cd savah-assistant
+.\gradlew.bat installDebug
+.\scripts\setup_adb.ps1
+```
+
+This builds and installs the app, then grants the permissions Savah needs.
+
+## Quality
+
+| Command | What it does |
+|---|---|
+| `.\scripts\quality.ps1 -Fast` | Unit tests and project checks |
+| `.\scripts\quality.ps1` | Adds Android Lint |
+| `.\scripts\quality.ps1 -Device` | Adds install and permission checks on the phone |
+
+GitHub Actions runs the gate on every push and publishes a pre-release for every version tag.
+
+## Documentation
+
+[Specification](docs/PROJECT_SPEC.md) · [Roadmap](docs/ROADMAP.md) · [Tools](docs/TOOLS.md) · [Security](docs/SECURITY_AND_LOCK.md) · [Changelog](CHANGELOG.md)
+
+---
+
+<p align="center">All rights reserved. See <a href="LICENSE">LICENSE</a> and <a href="NOTICES.md">NOTICES</a>.</p>
