@@ -250,3 +250,16 @@ First, once: in the phone browser open alphacephei.com/vosk/models and download 
 - S105: "blorp", then "torch off", then tap Remember (Home). Then "blorp" offers torch off. Then "forget the phrase blorp".
 - S106: "torch onn": previews torch on.
 - S107: Tools: {"tool":"fix_grammar","args":{"text":"i dont have a apple on monday"}} gives "I don't have an apple on Monday".
+
+## 0.0.22-beta.2: lists, dates, questions, phrases
+
+| # | Do this | You should see |
+|---|---|---|
+| S108 | Home box: `add milk, eggs and bread to my shopping list`, Go, Do it | Added to shopping: milk, eggs, bread. |
+| S109 | `got the milk`, Go, Do it | Ticked milk. |
+| S110 | Menu > Plan > Lists. Tick, untick, Clear done | The list changes each time |
+| S111 | `remind me to pay rent on 5 january`, Go, Do it | A reminder for 5 January 09:00 |
+| S112 | `what's due tomorrow` and `when is my next reminder` | An answer straight away |
+| S113 | Menu > Plan > Phrases: teach `movie time` = `volume 80`, then try `movie time` | set volume: 80, nothing runs |
+| S114 | Search Home for `milk`, then `movie` | A Lists hit, then a Phrases hit |
+| S115 | Back up, then restore | Lists and phrases are still there |

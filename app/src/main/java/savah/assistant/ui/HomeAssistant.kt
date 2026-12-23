@@ -27,6 +27,7 @@ fun HomeAssistant(go: (Dest) -> Unit) {
     var asked by remember { mutableStateOf("") }
     var taught by remember { mutableStateOf(emptyList<savah.assistant.understand.PhraseBook.Entry>()) }
     var done by remember { mutableStateOf(emptyList<ToolCall>()) }
+    var listed by remember { mutableStateOf(emptyList<savah.assistant.lists.ListBook.Item>()) }
     var missed by remember { mutableStateOf("") }
     var offer by remember { mutableStateOf<ToolCall?>(null) }
     var live by remember { mutableStateOf(emptyList<ToolCall>()) }
@@ -39,6 +40,7 @@ fun HomeAssistant(go: (Dest) -> Unit) {
     LaunchedEffect(changes) {
         today = call(ToolCall("daily_briefing", emptyMap()), record = false)
         taught = withContext(Dispatchers.IO) { runCatching { savah.assistant.speech.AndroidWords.get(ctx).phrases.entries() }.getOrDefault(emptyList()) }
+        listed = withContext(Dispatchers.IO) { runCatching { savah.assistant.speech.AndroidWords.get(ctx).lists.items() }.getOrDefault(emptyList()) }
         routines = withContext(Dispatchers.IO) {
             runCatching {
                 AndroidDataAccess(ctx.applicationContext).notes.list().filter { it.title.startsWith(ActionCommands.PREFIX) }.sortedBy { it.id }
@@ -76,7 +78,7 @@ fun HomeAssistant(go: (Dest) -> Unit) {
         pending = emptyList()
         live = emptyList()
         offer = null
-        val read = Understand.read(input, savah.assistant.brain.Brains.active(), routines, asked, context = Understand.Context(taught, done))
+        val read = Understand.read(input, savah.assistant.brain.Brains.active(), routines, asked, context = Understand.Context(taught, done, listed))
         asked = read.asked
         if (read.unknown) missed = input
         else if (read.calls.isNotEmpty() && read.calls.none { it.tool.endsWith("_phrase") }) {

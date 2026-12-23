@@ -160,6 +160,8 @@ enum class Dest(val title: String, val icon: ImageVector, val tab: Boolean) {
     TODAY("Today", Icons.Outlined.Today, false),
     TASKS("Tasks", Icons.Outlined.TaskAlt, false),
     NOTES("Notes", Icons.Outlined.StickyNote2, false),
+    LISTS("Lists", Icons.Outlined.Checklist, false),
+    PHRASES("Phrases", Icons.Outlined.Forum, false),
     TOOLBOX("Toolbox", Icons.Outlined.Calculate, false),
     VOICE_CONTROL("Voice Control", Icons.Outlined.RecordVoiceOver, false),
     VOICE("Voice", Icons.Outlined.Mic, false),
@@ -382,6 +384,8 @@ fun SavahApp(vm: LibraryViewModel, requested: String?, consumed: () -> Unit) {
                     Dest.TODAY -> TodayScreen(requestPerm, back)
                     Dest.TASKS -> TasksScreen(back)
                     Dest.NOTES -> NotesScreen(back)
+                    Dest.LISTS -> ListsScreen(back)
+                    Dest.PHRASES -> PhrasesScreen(back)
                     Dest.REMINDERS -> RemindersScreen(back)
                     Dest.DEVELOPER, Dest.CONSOLE -> DeveloperScreen(back) { go(Dest.TOOLS) }   // the console now lives in the Developer page
                     Dest.BACKUP -> BackupRestoreScreen(back)

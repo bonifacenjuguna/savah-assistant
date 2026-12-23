@@ -62,3 +62,5 @@ fungua chrome => open chrome => open_app
 bring up spotify => open spotify => open_app
 blorp the zib => blorp the zib => -
 open chrome => open chrome => -
+remind me to pay rent on 5 january => remind me @on 5 january@ to pay rent => set_reminder
+don't let me forget to call the bank jan 12 at 10am => remind me @jan 12 at 10am@ to call the bank => set_reminder

@@ -36,6 +36,11 @@ object FollowUps {
             val now0 = (one.args["percent"] as? Number)?.toLong() ?: return null
             return listOf(ToolCall("set_volume", mapOf("percent" to (now0 + step).coerceIn(0L, 100L))))
         }
+        if (one.tool == "add_to_list") {
+            val more = match("(?:and )?also (?:add )?(.+)")?.get(1) ?: match("(?:and )?(?:add )?(.+?) (?:too|as well)")?.get(1)
+                ?: match("and (.+)")?.get(1)
+            if (more != null && !isCommand(more)) return listOf(ToolCall("add_to_list", one.args + ("items" to more)))
+        }
         if (one.tool == "create_task") {
             val more = match("(?:and )?also (?:add )?(.+)")?.get(1) ?: match("(?:and )?(?:add )?(.+?) (?:too|as well)")?.get(1)
             if (more != null && !isCommand(more)) return listOf(ToolCall("create_task", mapOf("title" to more)))

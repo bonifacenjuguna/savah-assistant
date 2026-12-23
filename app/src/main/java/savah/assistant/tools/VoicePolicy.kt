@@ -9,12 +9,13 @@ object VoicePolicy {
     /** Easy to see and to undo. */
     private val harmless = setOf(
         "flashlight", "set_volume", "media_control", "set_timer", "set_alarm", "open_map", "web_search",
-        "open_settings_page", "dial_number", "compose_sms", "compose_email", "log_note", "speak"
+        "open_settings_page", "dial_number", "compose_sms", "compose_email", "log_note", "speak", "add_to_list", "tick_item"
     )
 
     /** Removes something, or can press anything on screen. Asked even when the person chose the boldest setting. */
     private val alwaysAsk = setOf(
         "cancel_reminder", "clear_notifications", "clear_shown_reminders", "learning_forget", "dictionary_remove", "teach_phrase", "forget_phrase",
+        "remove_list_item", "clear_list",
         "shizuku_command", "tap", "type_text", "press_key", "run_scenarios", "quick_command", "voice_turn"
     )
 

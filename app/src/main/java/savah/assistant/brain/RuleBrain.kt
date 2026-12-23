@@ -32,6 +32,9 @@ class RuleBrain : Brain {
         Rule("""(?:open|launch|start) (?:the )?(?:app )?(?!timer\b)(.+?)(?: app)?""") { g, _ -> one("open_app", "name" to g[1]) },
         Rule("""(?:add?|create|new)(?: a)? (?:task|todo|to-do)(?: to)? (.+)""") { g, _ -> one("create_task", "title" to g[1]) },
         Rule("""(?:add|create|new|take)(?: a)? note(?: that)? (.+)""") { g, _ -> one("create_note", "title" to g[1].take(80), "body" to g[1]) },
+        Rule("""remind me (?:to )?(.+?),? ((?:on )?${savah.assistant.understand.DateWords.PATTERN}(?:,? (?:at )?\d{1,2}(?:[:.]\d\d)? ?(?:am|pm)?)?)""") { g, now ->
+            WhenParser.parse(g[2], now)?.let { one("set_reminder", "title" to g[1], "at" to it) } ?: ask("When exactly should I remind you to ${g[1]}?")
+        },
         Rule("""remind me (?:to )?(.+?) ((?:in \d|at \d|today |tomorrow |tonight |on |next |monday |tuesday |wednesday |thursday |friday |saturday |sunday ).*)""") { g, now ->
             WhenParser.parse(g[2], now)?.let { one("set_reminder", "title" to g[1], "at" to it) } ?: ask("When exactly should I remind you to ${g[1]}?")
         },

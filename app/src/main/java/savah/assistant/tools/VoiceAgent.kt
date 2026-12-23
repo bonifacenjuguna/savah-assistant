@@ -24,6 +24,8 @@ interface VoiceIo {
     suspend fun routines(): Map<String, String>
     /** Phrases the person taught. */
     suspend fun taught(): List<savah.assistant.understand.PhraseBook.Entry> = emptyList()
+    /** List items, so "got the milk" is understood. */
+    suspend fun listed(): List<savah.assistant.lists.ListBook.Item> = emptyList()
     suspend fun run(call: ToolCall, approver: Approver): RunReport
     fun risk(tool: String): RiskLevel?
     fun count(edit: (TalkNumbers) -> TalkNumbers) {}
@@ -211,7 +213,7 @@ class VoiceAgent(private val io: VoiceIo, private val onState: (VoiceState) -> U
             return execute(listOf(ToolCall("teach_phrase", mapOf("phrase" to said, "means" to meant))), Approver.DenyAll)
         }
         val recent = if ((io.nanoTime() - lastAt) / 1_000_000 > FOLLOW_MS) emptyList() else last
-        val read = Understand.read(text, io.brain(), io.routines(), asked, io.now(), Understand.Context(io.taught(), recent))
+        val read = Understand.read(text, io.brain(), io.routines(), asked, io.now(), Understand.Context(io.taught(), recent, io.listed()))
         if (read.unknown && waiting.isEmpty()) { missed = text; missedAt = io.nanoTime() } else if (read.calls.isNotEmpty()) meaning = text
         val routeMs = (io.nanoTime() - start) / 1_000_000
         io.count { it.copy(turns = it.turns + 1, routeMs = it.routeMs + routeMs, routed = it.routed + 1) }

@@ -20,6 +20,12 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | Tool | Risk | What it does |
 |---|---|---|
 | `echo` | low | Repeats a text (1 to 5 times, optionally in capitals). Changes nothing. A weak tree, or `use_ocr: true`, adds the words read by OCR (Android 11+, 500 characters). |
+| `add_to_list` | medium | Adds items to a list. Try `{"tool":"add_to_list","args":{"items":"milk, eggs and bread"}}`. |
+| `show_list` | low | Shows one list, or `all`. |
+| `tick_item` | medium | Ticks or unticks an item. |
+| `remove_list_item` | medium | Removes one item. |
+| `clear_list` | medium | Empties a list, or only ticked items (`done_only`). |
+| `ask_data` | low | Answers questions about tasks, notes, reminders, events and lists. Try `{"tool":"ask_data","args":{"question":"what's due tomorrow"}}`. |
 | `teach_phrase` | medium | Teaches a phrase and what it means. Try `{"tool":"teach_phrase","args":{"phrase":"movie time","means":"volume 80"}}`. |
 | `forget_phrase` | medium | Forgets a taught phrase. |
 | `list_phrases` | low | Lists taught phrases. |

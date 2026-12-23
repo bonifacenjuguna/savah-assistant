@@ -29,6 +29,8 @@ class Hit(val group: String, val title: String, val subtitle: String?, val icon:
 private class PageEntry(val dest: Dest, val title: String, val subtitle: String, val keywords: String)
 
 private val pages = listOf(
+    PageEntry(Dest.LISTS, "Lists", "Shopping and other lists", "list lists shopping grocery groceries buy items tick packing"),
+    PageEntry(Dest.PHRASES, "Phrases", "Teach Savah your own wording", "phrase phrases teach meaning say understand wording alias"),
     PageEntry(Dest.VOICE_CONTROL, "Voice Control", "Talk, what to say, your phrases, voice settings", "voice control center centre talk assistant command phrase routine shortcut reply speak speed pitch quiet hours hands free mode careful reminders"),
     PageEntry(Dest.VOICE, "Voice", "Speak commands, speech model, accuracy test", "voice speech speak talk mic microphone listen dictate vosk model offline transcript accuracy"),
     PageEntry(Dest.LEARNING, "Learning", "What Savah learned, recording settings, export", "learning learn predict autocomplete suggestions statistics export import record send pause voice settings boost quiet"),
@@ -79,7 +81,8 @@ private fun matches(q: String, text: String): Boolean {
 }
 
 fun buildHits(q: String, workflows: List<Workflow>, items: List<MediaItem>, activity: List<ActivityEntry>, go: (Dest) -> Unit, open: (MediaItem) -> Unit,
-    tasks: List<savah.assistant.data.TaskEntity> = emptyList(), notes: List<savah.assistant.data.NoteEntity> = emptyList()): List<Hit> {
+    tasks: List<savah.assistant.data.TaskEntity> = emptyList(), notes: List<savah.assistant.data.NoteEntity> = emptyList(),
+    phrases: List<savah.assistant.understand.PhraseBook.Entry> = emptyList(), listItems: List<savah.assistant.lists.ListBook.Item> = emptyList()): List<Hit> {
     val query = q.trim()
     if (query.isEmpty()) return emptyList()
     val out = ArrayList<Hit>()
@@ -96,6 +99,12 @@ fun buildHits(q: String, workflows: List<Workflow>, items: List<MediaItem>, acti
     }
     notes.filter { matches(query, it.title + " " + it.body) }.take(5).forEach { n ->
         out += Hit("Notes", n.title, n.body.take(60).ifEmpty { null }, Dest.NOTES.icon) { go(Dest.NOTES) }
+    }
+    phrases.filter { matches(query, it.said + " " + it.meant) }.take(5).forEach { p ->
+        out += Hit("Phrases", p.said, p.meant, Dest.PHRASES.icon) { go(Dest.PHRASES) }
+    }
+    listItems.filter { matches(query, it.name + " " + it.list) }.take(5).forEach { i ->
+        out += Hit("Lists", i.name, i.list + if (i.done) " · done" else "", Dest.LISTS.icon) { go(Dest.LISTS) }
     }
     activity.filter { matches(query, it.message) }.take(4).forEach { a ->
         out += Hit("Activity", a.message, "${a.engine.label} · ${fmtTime(a.time)}", Icons.Outlined.History) { go(Dest.ACTIVITY) }

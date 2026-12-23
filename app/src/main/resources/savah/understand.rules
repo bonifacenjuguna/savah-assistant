@@ -8,7 +8,9 @@
 
 D day => (?:today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)
 D clock => \d{1,2}(?:[:.]\d\d)?(?: ?[ap]m)?
-D when => (?:in \d{1,4} ?(?:minutes?|mins?|hours?|days?)|(?:{day} )?at {clock})
+D month => (?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)
+D date => (?:\d{1,2}(?:st|nd|rd|th)? (?:of )?{month}(?: \d{4})?|{month} \d{1,2}(?:st|nd|rd|th)?(?:,? \d{4})?|the \d{1,2}(?:st|nd|rd|th)|next week)
+D when => (?:in \d{1,4} ?(?:minutes?|mins?|hours?|days?)|(?:{day} )?at {clock}|(?:on )?{date}(?: at {clock})?)
 D num => (?:\+?\d[\d ]{2,})
 
 F ^(?:(?:hey|hi|ok|okay|yo|niaje|sasa) )?savah,? 
@@ -48,10 +50,9 @@ T \bthis afternoon\b => today at 15:00
 T \bthis evening\b => today at 18:00
 T \btonight at (\d{1,2}(?:[:.]\d\d)?)(?![\d:.]| ?[ap]m) => today at ${1} pm
 T \btonight\b => today at 21:00
-T \bnext week\b => monday at 9:00
 T \b(?:on |next )(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b => ${1}
 T \bat ({clock}) (today|tomorrow)\b => ${2} at ${1}
-T \b(tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b(?! at \d) => ${1} at 9:00
+T \b(tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b(?! at \d|,? \d{1,2}(?:st|nd|rd|th)? (?:of )?{month}|,? {month} \d) => ${1} at 9:00
 
 # ---- torch ----
 R ^(?:it'?s|it is) (?:so |too |very |really )?dark(?: in here)?$ => torch on

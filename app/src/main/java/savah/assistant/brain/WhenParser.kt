@@ -1,5 +1,6 @@
 package savah.assistant.brain
 
+import savah.assistant.understand.DateWords
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -15,8 +16,24 @@ object WhenParser {
         return parse(text, LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(nowMs), zone)) ?: text
     }
 
+    private const val CLOCK = """\d{1,2}(?:[:.]\d{2})? ?(?:am|pm)?"""
+    private val dateFirst = Regex("""(?:on )?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,? )?(${DateWords.PATTERN})(?:,? (?:at )?($CLOCK))?""", RegexOption.IGNORE_CASE)
+    private val timeFirst = Regex("""(?:at )?($CLOCK) (?:on )?(${DateWords.PATTERN})""", RegexOption.IGNORE_CASE)
+
+    /** "5 January", "on Jan 5 at 3pm", "at 9 on the 12th". A date without a time means 9:00. */
+    private fun dated(s: String, now: LocalDateTime): String? {
+        val (date, time) = dateFirst.matchEntire(s)?.let { it.groupValues[1] to it.groupValues[2] }
+            ?: timeFirst.matchEntire(s)?.let { it.groupValues[2] to it.groupValues[1] }
+            ?: return null
+        val day = DateWords.day(date, now.toLocalDate()) ?: return null
+        val clockTime = if (time.isEmpty()) "09:00" else parse("at $time", day.atStartOfDay())?.substring(11) ?: return null
+        val at = "$day $clockTime"
+        return if (LocalDateTime.parse(at, format).isAfter(now)) at else null
+    }
+
     fun parse(text: String, now: LocalDateTime): String? {
         val s = text.trim()
+        dated(s, now)?.let { return it }
         relative.matchEntire(s)?.let {
             val n = it.groupValues[1].toLong()
             val at = when (it.groupValues[2].first().lowercaseChar()) { 'm' -> now.plusMinutes(n); 'h' -> now.plusHours(n); else -> now.plusDays(n) }

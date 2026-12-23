@@ -2,6 +2,10 @@ package savah.assistant.tools
 
 import savah.assistant.brain.Brain
 import savah.assistant.brain.WhenParser
+import savah.assistant.lists.ListBook
+import savah.assistant.understand.DateWords
+import savah.assistant.understand.ListWords
+import savah.assistant.understand.Questions
 import savah.assistant.understand.FollowUps
 import savah.assistant.understand.Grammar
 import savah.assistant.understand.Guess
@@ -21,7 +25,7 @@ object Understand {
     }
 
     /** What the person taught, and what was done just before. */
-    class Context(val taught: List<PhraseBook.Entry> = emptyList(), val last: List<ToolCall> = emptyList())
+    class Context(val taught: List<PhraseBook.Entry> = emptyList(), val last: List<ToolCall> = emptyList(), val listed: List<ListBook.Item> = emptyList())
 
     /** Tools whose words are free text, so they are never pieced together from a chain. */
     private val freeText = setOf("create_task", "create_note", "set_reminder", "web_search", "speak")
@@ -51,6 +55,9 @@ object Understand {
         about(input)?.let { return Result(listOf(it), command = true) }
         val text = PhraseBook.apply(context.taught, input) ?: input
         fun exact(t: String, before: String = "") = plain(t, brain, routines, before, now)
+
+        ListWords.read(text, context.listed)?.let { return Result(listOf(it.call), repaired = it.guess, command = it.call.tool != "show_list") }
+        if (Questions.parse(text, now.toLocalDate()) != null) return Result(listOf(ToolCall("ask_data", mapOf("question" to text))))
 
         FollowUps.read(text, context.last, now) { exact(it).calls.isNotEmpty() || Rewriter.rewrite(it).changed }?.let {
             return Result(it)
@@ -100,8 +107,13 @@ object Understand {
         else ToolCall(c.tool, c.args.mapValues { (k, v) -> if ((k == "title" || k == "body") && v is String) Grammar.tidy(v) else v })
     }
 
+    private const val CLOCK = """\d{1,2}(?:[:.]\d\d)?(?: ?[ap]m)?"""
+    private const val WEEKDAY = "(?:today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
+
+    /** A title, then when: "pay rent friday at 5", "pay rent on 5 january". */
     private val ending = Regex(
-        """(.{2,}?),? (?:by |due |on |before )?((?:in \d{1,3} ?(?:minutes?|hours?|days?))|(?:(?:today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday) )?at \d{1,2}(?:[:.]\d\d)?(?: ?[ap]m)?)""",
+        """(.{2,}?),? (?:by |due |on |before )?""" +
+            """((?:in \d{1,3} ?(?:minutes?|hours?|days?))|(?:(?:$WEEKDAY )?at $CLOCK)|(?:${DateWords.PATTERN}(?:,? at $CLOCK)?))""",
         RegexOption.IGNORE_CASE
     )
 

@@ -66,8 +66,13 @@ fun HomeScreen(vm: LibraryViewModel, go: (Dest) -> Unit, onMenu: () -> Unit, ope
             val plan by androidx.compose.runtime.produceState(emptyList<savah.assistant.data.TaskEntity>() to emptyList<savah.assistant.data.NoteEntity>()) {
                 value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { savah.assistant.data.Databases.tasks(ctx).list() to savah.assistant.data.Databases.notes(ctx).list() }
             }
-            val hits = remember(query, workflows, lib.items, activity, plan) {
-                buildHits(query, workflows, lib.items, activity, go, openItem, plan.first, plan.second)
+            val own by androidx.compose.runtime.produceState(emptyList<savah.assistant.understand.PhraseBook.Entry>() to emptyList<savah.assistant.lists.ListBook.Item>()) {
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    runCatching { savah.assistant.speech.AndroidWords.get(ctx).let { it.phrases.entries() to it.lists.items() } }.getOrDefault(value)
+                }
+            }
+            val hits = remember(query, workflows, lib.items, activity, plan, own) {
+                buildHits(query, workflows, lib.items, activity, go, openItem, plan.first, plan.second, own.first, own.second)
             }
             SearchPanel(query, hits, recents,
                 onPick = { query = it },
@@ -152,6 +157,8 @@ fun HomeScreen(vm: LibraryViewModel, go: (Dest) -> Unit, onMenu: () -> Unit, ope
                 Shortcut(Dest.TODAY.icon, "Today", "Events, tasks and reminders") { go(Dest.TODAY) },
                 Shortcut(Dest.TASKS.icon, "Tasks", "Add and tick off") { go(Dest.TASKS) },
                 Shortcut(Dest.NOTES.icon, "Notes", "Read and search") { go(Dest.NOTES) },
+                Shortcut(Dest.LISTS.icon, "Lists", "Shopping and other lists") { go(Dest.LISTS) },
+                Shortcut(Dest.PHRASES.icon, "Phrases", "Your own wording") { go(Dest.PHRASES) },
                 Shortcut(Dest.REMINDERS.icon, "Reminders", "What will ring, and when") { go(Dest.REMINDERS) }
             )
         )

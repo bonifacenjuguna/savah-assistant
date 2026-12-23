@@ -1,6 +1,20 @@
 # Changelog
 
-## 0.0.22-beta.1 (built, waiting for check)
+## 0.0.22-beta.2 (built, waiting for check)
+
+### App
+- Step 6.1b, batch 2.
+- Shopping and named lists by voice, typing or the new Lists page. In backups.
+- Calendar dates: "5 January", "Jan 12 at 10am", "the 5th", "next week", "in 2 weeks".
+- Questions about your own data: "what's due tomorrow", "am I free on Friday", "when is my next reminder".
+- New Phrases page with a "try a sentence" box.
+- Lists and phrases are on Home, in the menu and in search. Changes from the pages appear in History.
+- Tools: add_to_list, show_list, tick_item, remove_list_item, clear_list, ask_data.
+
+### Docs and tests
+- New BatchTwoTest, two more vectors, smoke taps S108 to S115. 0.0.22-beta.1 marked confirmed.
+
+## 0.0.22-beta.1
 
 ### App
 - Step 6.1b, batch 1: Savah understands everyday wording offline ("it's too dark", "don't let me forget to call mum tomorrow at 5", some Swahili).
