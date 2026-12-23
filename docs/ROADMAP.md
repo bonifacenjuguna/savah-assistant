@@ -1,6 +1,6 @@
 # Savah Roadmap: Build Visible, Catch Errors Early
 
-> ## 🟢 0.0.24-beta.1: Step 6.2 (model benchmark) built, waiting for your check (S127 to S137). Next: 6.3.
+> ## ✅ 2026-12-23: 0.0.24-beta.1 confirmed by the owner, everything passed (Step 6.2 done). Leftovers stay open. ➡️ Next: Step 6.3 LocalLlmBrain, ready, not started.
 
 > ## ✅ 2026-12-23: 0.0.23-beta.1 confirmed by the owner, everything passed. Leftovers stay open.
 
@@ -16,10 +16,10 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-> ## ➡️ NOW: check 0.0.24-beta.1 (6.2), then 6.3
-> Done last: UI/UX pass ✅
+> ## ➡️ NOW: 6.3 LocalLlmBrain (ready, not started)
+> Done last: 6.2 ✅
 
-**Current version: 0.0.24-beta.1** 🟢 (waiting for your check). **2026-12-23: the owner confirmed everything built up to 0.0.21-beta.2 passed: quality gates and phone checks, including every earlier tap listed as still to do (N1 to N10, S41 to S99).** This replaces any older "waiting", 🔲 or "still to do" note about them. Open: detekt and ktlint (not added yet); accuracy and OCR scores were not written down.
+**Current version: 0.0.24-beta.1** ✅ (confirmed). **2026-12-23: the owner confirmed everything built up to 0.0.21-beta.2 passed: quality gates and phone checks, including every earlier tap listed as still to do (N1 to N10, S41 to S99).** This replaces any older "waiting", 🔲 or "still to do" note about them. Open: detekt and ktlint (not added yet); accuracy and OCR scores were not written down.
 
 ### Integration phase (added 2026-12-22, before 4.1)
 
@@ -59,7 +59,8 @@ Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your ch
 | 3.3 Shizuku | ✅ | Built in 0.0.12-beta.1, confirmed by the owner. |
 | 4.1 + 4.2 | ✅ | Built in 0.0.15-beta.1, gates and phone taps passed. |
 | UI/UX pass (0.0.23-beta.1) | ✅ | Confirmed: shorter Home, menu groups, New reminder, task times, clear and remove ask first, friendly dates, search finds reminders. |
-| 6.2 Model benchmark | 🟢 | Built (0.0.24-beta.1), waiting for your check: Model test page. |
+| 6.2 Model benchmark | ✅ | Confirmed (0.0.24-beta.1): Model test page. |
+| 6.3 LocalLlmBrain | ⚠️ | Ready to start. |
 | 4.3 to 8.x | ⏳ | See the combined build plan below. |
 
 ### Combined build plan (decided 2026-12-21)
@@ -79,7 +80,7 @@ The remaining steps are built in this order. This replaces the one-step-per-day 
 | 7c | 5.2c Learning, recording controls | ✅ 0.0.20-beta.1, checks passed |
 | 8 | 5.3 + 5.4 Voice in and out | ✅ 0.0.21-beta.1 and beta.2: gates and phone checks passed (owner) |
 | 8b | 6.1b Smarter understanding, no AI | ✅ 0.0.22-beta.1 and beta.2: passed (owner) |
-| 9 | 6.2 Model benchmark | ⏳ |
+| 9 | 6.2 Model benchmark | ✅ |
 | 10 | 6.3 Local AI | ⏳ |
 | 11 | 6.4 Agent loop | ⏳ |
 | 12 | 7.1 + 7.2 Watchdog, safe mode | ⏳ |

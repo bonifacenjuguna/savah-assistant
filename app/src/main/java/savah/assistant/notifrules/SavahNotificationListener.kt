@@ -110,7 +110,7 @@ class SavahNotificationListener : NotificationListenerService() {
                     val app = runCatching { s.packageManager.getApplicationLabel(s.packageManager.getApplicationInfo(n.packageName, 0)).toString() }.getOrDefault(n.packageName)
                     Inbox.Item(n.key, app, x.getCharSequence("android.title")?.toString().orEmpty(), x.getCharSequence("android.text")?.toString().orEmpty(), n.postTime, n.isClearable, n.notification.category == android.app.Notification.CATEGORY_MESSAGE,
                         // An app that updates a notification resets postTime, so its own earlier time is used when it gives one.
-                        n.notification.`when`.takeIf { it in 1..n.postTime } ?: n.postTime)
+                        n.notification.`when`.takeIf { it in 1..n.postTime } ?: n.postTime, n.packageName)
                 }
             }.getOrNull()
         }

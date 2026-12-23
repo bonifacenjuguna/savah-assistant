@@ -3,7 +3,7 @@ package savah.assistant.notifrules
 /** The bell's brain: sorts live notifications. Nothing is stored. */
 object Inbox {
     enum class Kind(val label: String) { CODE("Codes"), PERSON("People"), ALERT("Alerts"), NOISE("Other") }
-    data class Item(val key: String, val app: String, val title: String, val text: String, val time: Long, val clearable: Boolean, val message: Boolean, val since: Long = time)
+    data class Item(val key: String, val app: String, val title: String, val text: String, val time: Long, val clearable: Boolean, val message: Boolean, val since: Long = time, val pkg: String = "")
 
     private val codeWords = Regex("""\b(otp|code|passcode|pin|verification)\b""", RegexOption.IGNORE_CASE)
     private val digits = Regex("""(?<![\d.,])\d{4,8}(?![\d.,]*\d)""")

@@ -290,3 +290,5 @@ First, once: in the phone browser open alphacephei.com/vosk/models and download 
 | S135 | Add all three models, tap Test all | Three results, then `Fastest so far` |
 | S136 | Model test > Graphics chip, tap a model and wait | Within 2 minutes a result or a plain error, never an endless bar |
 | S137 | Tap the bell | Each notification shows `just now`, `10 min ago` and so on |
+| S138 | Tap the bell | Cards with app icons. Tap one: Open, Snooze 1h, Make task appear |
+| S139 | Swipe one card away, then Clear all > Clear | Both leave the list and the phone's shade. Ongoing ones stay |

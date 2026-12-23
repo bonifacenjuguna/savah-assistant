@@ -5,14 +5,14 @@
 ### App
 - Step 6.2: Model test page (Home, menu, search). Lists FunctionGemma 270M, Gemma 3 1B and Gemma 4 E2B, with Test all and the fastest so far. Add a .litertlm file, test it on the processor or graphics chip, compare results.
 - Gradle downloads from Google's copy of Maven Central first.
-- Each notification in the bell shows how long it has been there.
+- Redesigned notification bell: app icons, cards, Clear all, swipe to dismiss, tap for actions, age on each.
 - A model test that hangs (seen on the graphics chip) now gives up and says so.
 - Fixed a crash when a model finished answering. Lint 8.13.2, so Lint can read the new library.
 - The local AI library is LiteRT-LM 0.16.1. Tools benchmark_model and benchmark_results, usable in flows. Results are in backups; model files are not.
 - Kotlin 2.2.21, KSP 2.2.21-2.0.5 and Room 2.8.5, needed by that library.
 
 ### Docs and tests
-- New BenchResultTest and ModelStoreTest, a repo check for the pinned library, smoke taps S127 to S137.
+- New BenchResultTest and ModelStoreTest, a repo check for the pinned library, smoke taps S127 to S139.
 - 0.0.23-beta.1 marked confirmed.
 
 ## 0.0.23-beta.1
