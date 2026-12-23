@@ -1,6 +1,6 @@
 # Handoff: read this first in a new chat
 
-> ## 🟢 0.0.24-beta.1: Step 6.2 (model benchmark) built, waiting for your check (S127 to S135). Next: 6.3.
+> ## 🟢 0.0.24-beta.1: Step 6.2 (model benchmark) built, waiting for your check (S127 to S137). Next: 6.3.
 
 > ## ✅ 2026-12-23: 0.0.23-beta.1 confirmed by the owner, everything passed. Leftovers stay open.
 
@@ -17,6 +17,7 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
+- **2026-12-23, owner:** Lint passes and the processor test runs fast without crashing. The graphics test hung; it now gives up (S136). Bell shows each notification's age (S137). Other taps not reported.
 - **0.0.24-beta.1: Step 6.2, both batches, not compiled.** Kotlin 2.2.21, KSP 2.2.21-2.0.5, Room 2.8.5, `litertlm-android:0.16.1` (0.17+ needs Kotlin 2.3). `llm/` (ModelStore, BenchLog in `filesDir/words/bench.tsv`, LiteRtRunner), `ui/BenchmarkScreen.kt`, tools `benchmark_model`, `benchmark_results`. Model files are in `filesDir/llm`, not in backups. A test from a flow or Tools stops waiting after 120 s. Commit `app/schemas` if it changes. **Next: owner check and his speed numbers, then 6.3.**
 - **0.0.23-beta.1: UI/UX pass, all batches in one build (the owner asked), waiting for check (S116 to S126). Not compiled.** `ShortcutGrid` on Home and matching menu groups, `ui/ConfirmDelete.kt` (`ConfirmDelete`, `rememberConfirm`) for every clear or remove outside editors, New reminder and task time (run `set_reminder`, `create_task`), `data/FriendlyDate.kt`, reminders in search, Today buttons. Menu paths: Phrases, Voice, Dictionary, Learning are now under Menu > Voice; Toolbox under More. Left as they are: removing one list item, Clear done, edits inside the flow and variable editors (they have undo or a save step), Developer console Clear. Notes still cannot be edited. **Next: owner check, then 6.2.** This replaces older "Next" notes below.
 - **2026-12-23: ✅ 0.0.22-beta.2 passed (owner: "everything passed on the second batch"). Step 6.1b is done.** This replaces the "waiting" notes about 0.0.22 below. **Next: the owner's UI/UX changes and fixes, then 6.2 (when he says go).**

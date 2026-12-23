@@ -71,7 +71,7 @@ private object BenchJobs {
         scope.launch {
             try {
                 models.forEachIndexed { i, model ->
-                    busy = "Testing ${i + 1} of ${models.size}: $model. If it is still going after 3 minutes, close Savah."
+                    busy = "Testing ${i + 1} of ${models.size}: $model. It gives up by itself after 2 minutes."
                     val report = withContext(Dispatchers.Default) {
                         ToolRunner.run(Tools.get(app), ToolCall("benchmark_model", mapOf("model" to model, "gpu" to gpu)), recorder = ActionLogs.get(app))
                     }

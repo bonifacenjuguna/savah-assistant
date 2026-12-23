@@ -288,3 +288,5 @@ First, once: in the phone browser open alphacephei.com/vosk/models and download 
 | S133 | Graphics chip selected, tap the model | A result, or a plain error. Note if the app closes |
 | S134 | Tap the model's bin, Cancel | The model stays |
 | S135 | Add all three models, tap Test all | Three results, then `Fastest so far` |
+| S136 | Model test > Graphics chip, tap a model and wait | Within 2 minutes a result or a plain error, never an endless bar |
+| S137 | Tap the bell | Each notification shows `just now`, `10 min ago` and so on |

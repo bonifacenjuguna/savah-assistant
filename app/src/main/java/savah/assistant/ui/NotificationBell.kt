@@ -31,7 +31,8 @@ fun NotificationBell() {
     var open by remember { mutableStateOf(false) }
     var filter by remember { mutableStateOf<Inbox.Kind?>(null) }
     var tick by remember { mutableStateOf(0) }
-    LiveRefresh(tick, 2000) { items = withContext(Dispatchers.Default) { Listener.inbox() } }
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LiveRefresh(tick, 2000) { items = withContext(Dispatchers.Default) { Listener.inbox() }; now = System.currentTimeMillis() }
 
     IconButton(onClick = { open = true }) {
         BadgedBox(badge = { items?.size?.takeIf { it > 0 }?.let { Badge { Text(if (it > 99) "99+" else "$it") } } }) {
@@ -58,7 +59,7 @@ fun NotificationBell() {
             LazyColumn(Modifier.heightIn(max = 480.dp)) {
                 items(shown, key = { it.key }) { n ->
                     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                        Text("${n.app} - ${Inbox.kind(n).label}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        Text("${n.app} - ${Inbox.kind(n).label} - ${Inbox.age(n.since, now)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                         Text(n.title, style = MaterialTheme.typography.titleSmall)
                         Text(n.text, maxLines = 3)
                         FlowRow {

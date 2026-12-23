@@ -1,6 +1,6 @@
 # Savah Roadmap: Build Visible, Catch Errors Early
 
-> ## 🟢 0.0.24-beta.1: Step 6.2 (model benchmark) built, waiting for your check (S127 to S135). Next: 6.3.
+> ## 🟢 0.0.24-beta.1: Step 6.2 (model benchmark) built, waiting for your check (S127 to S137). Next: 6.3.
 
 > ## ✅ 2026-12-23: 0.0.23-beta.1 confirmed by the owner, everything passed. Leftovers stay open.
 
