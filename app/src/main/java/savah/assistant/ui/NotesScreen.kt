@@ -1,5 +1,7 @@
 package savah.assistant.ui
 
+import java.time.ZoneId
+import savah.assistant.data.FriendlyDate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import savah.assistant.data.NoteAddResult
@@ -31,9 +33,6 @@ import kotlinx.coroutines.withContext
 import savah.assistant.data.Databases
 import savah.assistant.data.NoteEntity
 import savah.assistant.data.NoteSearch
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /**
  * Roadmap Step 2.2: the saved notes, newest first, with a search box that uses the same rules as the `search_notes` tool.
@@ -47,6 +46,7 @@ fun NotesScreen(onBack: () -> Unit) {
     var bump by remember { mutableIntStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
     var openId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deleting by remember { mutableStateOf<NoteEntity?>(null) }
 
     val searching = NoteSearch.words(query).isNotEmpty()
     val all by produceState(emptyList<NoteEntity>(), bump) { value = withContext(Dispatchers.IO) { repo.list() } }
@@ -80,6 +80,13 @@ fun NotesScreen(onBack: () -> Unit) {
         dismissButton = { TextButton(onClick = { adding = false }) { Text("Cancel") } }
     )
 
+    deleting?.let { n ->
+        ConfirmDelete(n.title, { deleting = null }) {
+            deleting = null
+            scope.launch { withContext(Dispatchers.IO) { repo.delete(n.id) }; if (openId == n.id) openId = null; bump++ }
+        }
+    }
+
     Column(Modifier.fillMaxSize()) {
         AvTopBar("Notes", onBack)
         PrimaryButton("New note", Modifier.fillMaxWidth().padding(horizontal = 16.dp), Icons.Outlined.Add) { adding = true }
@@ -97,9 +104,7 @@ fun NotesScreen(onBack: () -> Unit) {
         } else Group(Modifier.weight(1f).padding(horizontal = 16.dp)) {
             LazyColumn {
                 items(shown, key = { it.id }) { n ->
-                    NoteRow(n, open = openId == n.id, onToggle = { openId = if (openId == n.id) null else n.id }, onDelete = {
-                        scope.launch { withContext(Dispatchers.IO) { repo.delete(n.id) }; if (openId == n.id) openId = null; bump++ }
-                    })
+                    NoteRow(n, open = openId == n.id, onToggle = { openId = if (openId == n.id) null else n.id }, onDelete = { deleting = n})
                     RowDivider()
                 }
             }
@@ -110,10 +115,10 @@ fun NotesScreen(onBack: () -> Unit) {
 
 @Composable
 private fun NoteRow(n: NoteEntity, open: Boolean, onToggle: () -> Unit, onDelete: () -> Unit) {
-    val saved = "Saved " + SimpleDateFormat("EEE d MMM yyyy, HH:mm", Locale.getDefault()).format(Date(n.createdAt))
+    val saved = "Saved " + FriendlyDate.show(n.createdAt, System.currentTimeMillis(), ZoneId.systemDefault()) + ", #${n.id}"
     val body = if (open) n.body else n.body.replace(Regex("\\s+"), " ").take(60)
     ListRow(
-        "#${n.id}  ${n.title}", if (open) listOf(body, saved).filter { it.isNotEmpty() }.joinToString("\n") else body.ifEmpty { null },
+        n.title, if (open) listOf(body, saved).filter { it.isNotEmpty() }.joinToString("\n") else body.ifEmpty { null },
         onClick = onToggle,
         trailing = { IconButton(onClick = onDelete) { Icon(Icons.Outlined.Delete, contentDescription = "Delete note") } }
     )

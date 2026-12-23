@@ -85,6 +85,7 @@ fun HeardFixes(text: String, spoken: Spoken, onText: (String) -> Unit) {
 /** Step 5.2b: your dictionary, a word checker and extra word lists. */
 @Composable
 fun DictionaryScreen(onBack: () -> Unit) {
+    val ask = rememberConfirm()
     val ctx = LocalContext.current
     val words = remember { AndroidWords.get(ctx) }
     val scope = rememberCoroutineScope()
@@ -132,7 +133,7 @@ fun DictionaryScreen(onBack: () -> Unit) {
                 Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
                     entries.forEach { e ->
                         ListRow(e.meant, "heard: ${e.heard}", trailing = {
-                            IconButton(onClick = { scope.launch { message = say(ctx, "dictionary_remove", mapOf("heard" to e.heard)); bump++ } }) {
+                            IconButton(onClick = { ask("Remove this word?", "\"${e.heard}\" is no longer corrected to \"${e.meant}\".", "Remove") { scope.launch { message = say(ctx, "dictionary_remove", mapOf("heard" to e.heard)); bump++ } } }) {
                                 Icon(Icons.Outlined.Delete, "Remove ${e.heard}")
                             }
                         }, onClick = { heard = e.heard; meant = e.meant })

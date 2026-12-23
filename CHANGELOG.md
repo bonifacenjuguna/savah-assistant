@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.0.23-beta.1
+
+### App
+- Home is shorter: two tiles to a row, grouped as Plan, Voice, Automate and More. The second "Voice Control" link is gone (Talk to Savah stays).
+- New reminder button on the Reminders page. It understands "tomorrow at 5pm" or "in 20 minutes" and shows in History.
+- Deleting a task, note, reminder or phrase asks first.
+- Dates read like "today, 18:30" or "Tue 5 Jan 2027, 23:59".
+- Developer wording removed from the Tasks, Notes and Reminders pages.
+- Every other one-tap clear or remove now asks first: Activity, events, app log, crash report, backup history, dictionary words, learned items, saved scripts.
+- The side menu uses the same groups as Home (Plan, Voice, ...).
+- Search on Home finds reminders.
+- Today has buttons to Tasks and Reminders.
+- A new task can have a time, for example "tomorrow at 5pm".
+
+### Docs and tests
+- New FriendlyDateTest and tools/ui-checks, smoke taps S116 to S126.
+
 ## 0.0.22-beta.2 (confirmed 2026-12-23)
 
 ### App

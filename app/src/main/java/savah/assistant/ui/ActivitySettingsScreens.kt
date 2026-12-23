@@ -38,6 +38,7 @@ fun appVersionName(ctx: android.content.Context): String =
 
 @Composable
 fun ActivityScreen(vm: LibraryViewModel, onBack: () -> Unit, openItem: (MediaItem) -> Unit, openLibrary: () -> Unit) {
+    val ask = rememberConfirm()
     val mode = themeMode()
     val activity by Core.activity.collectAsStateWithLifecycle()
     val runs by Core.runs.collectAsStateWithLifecycle()
@@ -52,7 +53,10 @@ fun ActivityScreen(vm: LibraryViewModel, onBack: () -> Unit, openItem: (MediaIte
     Column(Modifier.fillMaxSize()) {
         AvTopBar("Activity and History", onBack) {
             if (tab < 3) TextButton(onClick = {
-                when (tab) { 0 -> Core.clearActivity(); 1 -> Core.clearRuns(); else -> Core.clearObservations() }
+                val which = tab
+                ask("Clear ${tabs[which]}?", "Everything in this list is removed. This cannot be undone.", "Clear") {
+                    when (which) { 0 -> Core.clearActivity(); 1 -> Core.clearRuns(); else -> Core.clearObservations() }
+                }
             }) { Text("Clear") }
         }
         ScrollableTabRow(selectedTabIndex = tab, containerColor = Color.Transparent, edgePadding = 8.dp) {

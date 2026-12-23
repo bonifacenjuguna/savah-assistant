@@ -82,7 +82,8 @@ private fun matches(q: String, text: String): Boolean {
 
 fun buildHits(q: String, workflows: List<Workflow>, items: List<MediaItem>, activity: List<ActivityEntry>, go: (Dest) -> Unit, open: (MediaItem) -> Unit,
     tasks: List<savah.assistant.data.TaskEntity> = emptyList(), notes: List<savah.assistant.data.NoteEntity> = emptyList(),
-    phrases: List<savah.assistant.understand.PhraseBook.Entry> = emptyList(), listItems: List<savah.assistant.lists.ListBook.Item> = emptyList()): List<Hit> {
+    phrases: List<savah.assistant.understand.PhraseBook.Entry> = emptyList(), listItems: List<savah.assistant.lists.ListBook.Item> = emptyList(),
+    reminders: List<savah.assistant.data.ReminderEntity> = emptyList()): List<Hit> {
     val query = q.trim()
     if (query.isEmpty()) return emptyList()
     val out = ArrayList<Hit>()
@@ -105,6 +106,9 @@ fun buildHits(q: String, workflows: List<Workflow>, items: List<MediaItem>, acti
     }
     listItems.filter { matches(query, it.name + " " + it.list) }.take(5).forEach { i ->
         out += Hit("Lists", i.name, i.list + if (i.done) " · done" else "", Dest.LISTS.icon) { go(Dest.LISTS) }
+    }
+    reminders.filter { matches(query, it.title) }.take(5).forEach { r ->
+        out += Hit("Reminders", r.title, if (r.done) "Shown" else "Waiting", Dest.REMINDERS.icon) { go(Dest.REMINDERS) }
     }
     activity.filter { matches(query, it.message) }.take(4).forEach { a ->
         out += Hit("Activity", a.message, "${a.engine.label} · ${fmtTime(a.time)}", Icons.Outlined.History) { go(Dest.ACTIVITY) }

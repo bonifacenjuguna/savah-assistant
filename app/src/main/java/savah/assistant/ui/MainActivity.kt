@@ -381,7 +381,7 @@ fun SavahApp(vm: LibraryViewModel, requested: String?, consumed: () -> Unit) {
                     Dest.VOICE -> VoiceScreen(requestPerm, { go(Dest.DICTIONARY) }, { go(Dest.LEARNING) }, back)
                     Dest.LEARNING -> LearningScreen(back)
                     Dest.DICTIONARY -> DictionaryScreen(back)
-                    Dest.TODAY -> TodayScreen(requestPerm, back)
+                    Dest.TODAY -> TodayScreen(requestPerm, { go(it) }, back)
                     Dest.TASKS -> TasksScreen(back)
                     Dest.NOTES -> NotesScreen(back)
                     Dest.LISTS -> ListsScreen(back)

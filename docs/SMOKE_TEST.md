@@ -65,7 +65,7 @@ Tests find logic mistakes. This list finds the things that only look or feel wro
 | 56 | Install, open Savah, wait 5 seconds, Developer > Console | A normal line `Database: Opened savah.db (schema 1): N tasks, 0 notes, 0 reminders, N saved actions`. The first start after the update also has `Database: Moved N saved action(s) from action_log.jsonl into the database ... The old file was removed.` (only that once). An amber `Could not ...` line is a problem: send it to me |
 | 57 | Developer > History | The same entries as before the update, same `#N` numbers, newest first. Tap one: its trace is still there |
 | 58 | History: tap Replay on an echo entry | Green `SAME`. A new entry `replay of #N` appears at the top with a higher number than all old ones |
-| 59 | Menu > Plan > Tasks. Type `Buy milk`, tap Add task | The task is at the top with an empty box, the text field is empty again, the line under the list says `Database: schema 1. 1 tasks, ...` |
+| 59 | Menu > Plan > Tasks. Type `Buy milk`, tap Add task | The task is at the top with an empty box, the text field is empty again, the line under the list says `1 open, 0 done` |
 | 60 | Add `Call the dentist`. Tick the box of `Buy milk` | `Buy milk` moves below `Call the dentist` and is crossed out. The line above the list says `1 open, 1 done` |
 | 61 | Close Savah completely (swipe it away), open it again, Menu > Plan > Tasks. Rotate the phone | Both tasks are still there in the same order. The list scrolls inside its own box (add 12 more tasks to see it); the add box and the buttons do not move |
 | 62 | Clear the text field: the Add task button is grey. Type only spaces: still grey. Paste a text longer than 200 characters | The field stops at 200 characters. Nothing is added by an empty title |
@@ -263,3 +263,19 @@ First, once: in the phone browser open alphacephei.com/vosk/models and download 
 | S113 | Menu > Plan > Phrases: teach `movie time` = `volume 80`, then try `movie time` | set volume: 80, nothing runs |
 | S114 | Search Home for `milk`, then `movie` | A Lists hit, then a Phrases hit |
 | S115 | Back up, then restore | Lists and phrases are still there |
+
+## 0.0.23-beta.1: UI/UX pass
+
+| # | Do this | You should see |
+|---|---|---|
+| S116 | Open Home and scroll | Tiles two to a row under Plan, Voice, Automate, More. Nothing cut off. Check light and dark |
+| S117 | Reminders > New reminder: `drink water`, when `in 20 minutes`, Save | "Reminder #N set for ...", and the row says "Today, HH:mm" |
+| S118 | New reminder again, when `banana`, Save | A red message, the box stays open |
+| S119 | Tasks: add `test`, tap its bin, Cancel. Tap the bin again, Delete | Cancel keeps it, Delete removes it |
+| S120 | Notes: tap a bin. Phrases: tap a bin | Both ask first |
+| S121 | Developer > History | The reminder from S117 is listed as set_reminder |
+| S122 | Open the side menu | Groups Plan, Voice, Automate and more. Phrases is under Voice |
+| S123 | Tasks: `call mum`, When `tomorrow at 5pm`, Add task | The row says "Due tomorrow, 17:00" |
+| S124 | Search Home for `drink` (after S117) | A Reminders hit that opens Reminders |
+| S125 | Today: tap Tasks, go back, tap Reminders | Each opens its page |
+| S126 | Activity > Clear, then Cancel. Dictionary: tap a bin on a word of yours | Both ask first, Cancel keeps everything |

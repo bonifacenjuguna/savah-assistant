@@ -1,5 +1,7 @@
 # Handoff: read this first in a new chat
 
+> ## 🟢 0.0.23-beta.1: UI/UX pass (all batches in one) built, waiting for your check (S116 to S126). Next: 6.2.
+
 > ## ✅ Confirmed by the owner (2026-12-23): 0.0.22-beta.2 (Step 6.1b complete), everything passed. ➡️ Next: UI/UX changes and fixes, then Step 6.2.
 
 
@@ -13,6 +15,7 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
+- **0.0.23-beta.1: UI/UX pass, all batches in one build (the owner asked), waiting for check (S116 to S126). Not compiled.** `ShortcutGrid` on Home and matching menu groups, `ui/ConfirmDelete.kt` (`ConfirmDelete`, `rememberConfirm`) for every clear or remove outside editors, New reminder and task time (run `set_reminder`, `create_task`), `data/FriendlyDate.kt`, reminders in search, Today buttons. Menu paths: Phrases, Voice, Dictionary, Learning are now under Menu > Voice; Toolbox under More. Left as they are: removing one list item, Clear done, edits inside the flow and variable editors (they have undo or a save step), Developer console Clear. Notes still cannot be edited. **Next: owner check, then 6.2.** This replaces older "Next" notes below.
 - **2026-12-23: ✅ 0.0.22-beta.2 passed (owner: "everything passed on the second batch"). Step 6.1b is done.** This replaces the "waiting" notes about 0.0.22 below. **Next: the owner's UI/UX changes and fixes, then 6.2 (when he says go).**
 - **GitHub (added after 0.0.22-beta.2):** the owner is setting up a private repo `savah-assistant`. `.github/workflows/ci.yml` runs `scripts/quality.sh` and keeps a debug APK on every push; `release.yml` publishes a pre-release for every `v*` tag. First run not reported yet. The CI APK is signed with a different debug key, so it cannot be installed over the phone's build.
 - **2026-12-23: the owner confirmed 0.0.22-beta.1 (6.1b batch 1) passed.** **0.0.22-beta.2: 6.1b batch 2 built, waiting for check (S108 to S115; no Kotlin compiler, nothing Kotlin compiled or run).** Code: `lists/ListBook.kt` (`filesDir/words/lists.tsv`), `understand/ListWords.kt`, `Questions.kt`, `DateWords.kt`, `tools/AskDataTool.kt`, the list tools, `ui/ListsScreen.kt`, `ui/PhrasesScreen.kt`. Not done: QuickCommandTool and brain_plan still skip the meaning rules; questions and lists are English only; a taught phrase is not applied inside chains. **Next: confirm, then the owner's UI/UX changes and fixes, then 6.2.** This replaces older "Next" notes below.

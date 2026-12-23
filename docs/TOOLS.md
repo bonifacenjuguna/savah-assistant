@@ -278,7 +278,7 @@ Try it: run `{"tool": "echo", "args": {"text": "hello", "times": 2}}` in Develop
 
 A question waits two minutes. Say "stop" to end, "repeat" to hear the last reply, "help" for examples. Yes and no also work in Swahili.
 Speaking uses offline English voices only, one sentence at a time, and never while the microphone is open.
-Limits: it works while Savah is on screen, and there is no wake word. Everything is on screen in Menu > Plan > Voice Control; trust level is set only there.
+Limits: it works while Savah is on screen, and there is no wake word. Everything is on screen in Menu > Voice > Voice Control; trust level is set only there.
 
 ## Not built yet
 Moving the action log into the database (Step 2.1). The Brain that proposes calls (Phase 5).

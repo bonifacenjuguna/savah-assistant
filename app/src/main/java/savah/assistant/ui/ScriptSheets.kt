@@ -393,6 +393,7 @@ fun ScriptGenerateDialog(hasCode: Boolean, generate: () -> GeneratedScript, onAp
 
 @Composable
 fun ScriptLibrarySheet(currentText: String, language: ScriptLanguage, onLoad: (code: String, replace: Boolean) -> Unit, onClose: () -> Unit) {
+    val ask = rememberConfirm()
     val ctx = LocalContext.current
     val cs = MaterialTheme.colorScheme
     val items by ScriptRepo.items.collectAsStateWithLifecycle()
@@ -451,7 +452,7 @@ fun ScriptLibrarySheet(currentText: String, language: ScriptLanguage, onLoad: (c
                         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             PrimaryButton("Use here") { onLoad(it.source, true) }
                             SecondaryButton("Insert") { onLoad(it.source, false) }
-                            IconButton(onClick = { ScriptRepo.remove(it.id) }) { Icon(Icons.Outlined.DeleteOutline, "Delete") }
+                            IconButton(onClick = { ask("Delete this script?", "\"${it.name}\" will be deleted. This cannot be undone.", "Delete") { ScriptRepo.remove(it.id) } }) { Icon(Icons.Outlined.DeleteOutline, "Delete") }
                         }
                     }
                 }

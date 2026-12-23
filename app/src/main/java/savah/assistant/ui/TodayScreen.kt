@@ -40,7 +40,7 @@ private class TodayData(val plan: DayPlan, val calendarNote: String?)
  * The whole page scrolls as one list. Without the calendar permission the page still shows tasks and reminders and offers a button.
  */
 @Composable
-fun TodayScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onBack: () -> Unit) {
+fun TodayScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, go: (Dest) -> Unit, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val zone = remember { ZoneId.systemDefault() }
     var dayText by rememberSaveable { mutableStateOf(LocalDate.now(zone).toString()) }
@@ -73,6 +73,10 @@ fun TodayScreen(requestPerm: (Array<String>, (Boolean) -> Unit) -> Unit, onBack:
                     SecondaryButton("Previous", Modifier.weight(1f)) { dayText = day.minusDays(1).toString() }
                     SecondaryButton("Today", Modifier.weight(1f), enabled = day != LocalDate.now(zone)) { dayText = LocalDate.now(zone).toString() }
                     SecondaryButton("Next", Modifier.weight(1f)) { dayText = day.plusDays(1).toString() }
+                }
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SecondaryButton("Tasks", Modifier.weight(1f), Dest.TASKS.icon) { go(Dest.TASKS) }
+                    SecondaryButton("Reminders", Modifier.weight(1f), Dest.REMINDERS.icon) { go(Dest.REMINDERS) }
                 }
             }
             if (data == null) {

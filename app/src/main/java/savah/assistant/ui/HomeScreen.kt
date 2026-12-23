@@ -1,5 +1,6 @@
 package savah.assistant.ui
 
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -71,8 +72,11 @@ fun HomeScreen(vm: LibraryViewModel, go: (Dest) -> Unit, onMenu: () -> Unit, ope
                     runCatching { savah.assistant.speech.AndroidWords.get(ctx).let { it.phrases.entries() to it.lists.items() } }.getOrDefault(value)
                 }
             }
-            val hits = remember(query, workflows, lib.items, activity, plan, own) {
-                buildHits(query, workflows, lib.items, activity, go, openItem, plan.first, plan.second, own.first, own.second)
+            val reminders by androidx.compose.runtime.produceState(emptyList<savah.assistant.data.ReminderEntity>()) {
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { savah.assistant.reminders.Reminders.dao(ctx).all() }.getOrDefault(value) }
+            }
+            val hits = remember(query, workflows, lib.items, activity, plan, own, reminders) {
+                buildHits(query, workflows, lib.items, activity, go, openItem, plan.first, plan.second, own.first, own.second, reminders)
             }
             SearchPanel(query, hits, recents,
                 onPick = { query = it },
@@ -147,33 +151,43 @@ fun HomeScreen(vm: LibraryViewModel, go: (Dest) -> Unit, onMenu: () -> Unit, ope
         PrimaryButton("Talk to Savah", Modifier.fillMaxWidth().padding(top = 8.dp), Dest.VOICE_CONTROL.icon) { go(Dest.VOICE_CONTROL) }
 
         SectionHeader("Plan")
-        ShortcutList(
+        ShortcutGrid(
             listOf(
-                Shortcut(Dest.VOICE_CONTROL.icon, "Voice Control", "Talk, phrases, settings") { go(Dest.VOICE_CONTROL) },
-                Shortcut(Dest.VOICE.icon, "Voice", "Speech model and accuracy") { go(Dest.VOICE) },
-                Shortcut(Dest.DICTIONARY.icon, "Dictionary", "Teach Savah your words") { go(Dest.DICTIONARY) },
-                Shortcut(Dest.LEARNING.icon, "Learning", "Predictions and recording") { go(Dest.LEARNING) },
-                Shortcut(Dest.TOOLBOX.icon, "Toolbox", "Search tools, maths, text, dates") { go(Dest.TOOLBOX) },
-                Shortcut(Dest.TODAY.icon, "Today", "Events, tasks and reminders") { go(Dest.TODAY) },
+                Shortcut(Dest.TODAY.icon, "Today", "Your day in one list") { go(Dest.TODAY) },
                 Shortcut(Dest.TASKS.icon, "Tasks", "Add and tick off") { go(Dest.TASKS) },
                 Shortcut(Dest.NOTES.icon, "Notes", "Read and search") { go(Dest.NOTES) },
-                Shortcut(Dest.LISTS.icon, "Lists", "Shopping and other lists") { go(Dest.LISTS) },
-                Shortcut(Dest.PHRASES.icon, "Phrases", "Your own wording") { go(Dest.PHRASES) },
-                Shortcut(Dest.REMINDERS.icon, "Reminders", "What will ring, and when") { go(Dest.REMINDERS) }
+                Shortcut(Dest.LISTS.icon, "Lists", "Shopping and more") { go(Dest.LISTS) },
+                Shortcut(Dest.REMINDERS.icon, "Reminders", "What will ring") { go(Dest.REMINDERS) }
             )
         )
 
-        SectionHeader("Shortcuts")
-        ShortcutList(
+        SectionHeader("Voice")
+        ShortcutGrid(
             listOf(
-                // Ordered by how often they are needed: make something, start from a template, check it, run it on a schedule, review it.
-                Shortcut(Icons.Outlined.AccountTree, "Build a flow", "Automate taps and actions") { go(Dest.AUTOMATION) },
-                Shortcut(Icons.Outlined.AutoAwesomeMosaic, "Templates", "Start from a ready-made flow") { go(Dest.TEMPLATES) },
-                Shortcut(Icons.Outlined.Search, "Inspect an app", "See an app's interface elements") { go(Dest.INSPECTOR) },
-                Shortcut(Icons.Outlined.Schedule, "Schedule", "Run flows at set times") { go(Dest.SCHEDULES) },
-                Shortcut(Icons.Outlined.History, "Activity & history", "Events, runs and captures") { go(Dest.ACTIVITY) },
-                Shortcut(Dest.TOOLS.icon, "Tools", "Everything Savah can do") { go(Dest.TOOLS) },
-                Shortcut(Icons.Outlined.Lightbulb, "Help", "Getting started and tips") { go(Dest.HELP) }
+                Shortcut(Dest.PHRASES.icon, "Phrases", "Your own wording") { go(Dest.PHRASES) },
+                Shortcut(Dest.DICTIONARY.icon, "Dictionary", "Teach your words") { go(Dest.DICTIONARY) },
+                Shortcut(Dest.VOICE.icon, "Voice", "Model and accuracy") { go(Dest.VOICE) },
+                Shortcut(Dest.LEARNING.icon, "Learning", "Predictions and recording") { go(Dest.LEARNING) }
+            )
+        )
+
+        SectionHeader("Automate")
+        ShortcutGrid(
+            listOf(
+                Shortcut(Icons.Outlined.AccountTree, "Build a flow", "Automate taps") { go(Dest.AUTOMATION) },
+                Shortcut(Icons.Outlined.AutoAwesomeMosaic, "Templates", "Ready-made flows") { go(Dest.TEMPLATES) },
+                Shortcut(Icons.Outlined.Schedule, "Schedule", "Run at set times") { go(Dest.SCHEDULES) },
+                Shortcut(Icons.Outlined.Search, "Inspect an app", "See its buttons and fields") { go(Dest.INSPECTOR) }
+            )
+        )
+
+        SectionHeader("More")
+        ShortcutGrid(
+            listOf(
+                Shortcut(Icons.Outlined.History, "Activity", "Events, runs, captures") { go(Dest.ACTIVITY) },
+                Shortcut(Dest.TOOLBOX.icon, "Toolbox", "Maths, text, dates") { go(Dest.TOOLBOX) },
+                Shortcut(Dest.TOOLS.icon, "Tools", "All Savah can do") { go(Dest.TOOLS) },
+                Shortcut(Icons.Outlined.Lightbulb, "Help", "Getting started") { go(Dest.HELP) }
             )
         )
         Spacer(Modifier.height(24.dp))
@@ -199,29 +213,24 @@ private fun CaptureButton(icon: ImageVector, label: String, modifier: Modifier, 
 private class Shortcut(val icon: ImageVector, val title: String, val subtitle: String, val onClick: () -> Unit)
 
 /**
- * One tonal row per shortcut with a hairline of space between them. Only the outer corners are large, so the list reads as
- * one object that can still be tapped row by row.
+ * Shortcuts two to a row, so Home is about half as long as one row each. Two lines are kept for every subtitle, which keeps
+ * the two tiles of a row the same height.
  */
 @Composable
-private fun ShortcutList(items: List<Shortcut>) {
+private fun ShortcutGrid(items: List<Shortcut>) {
     val cs = MaterialTheme.colorScheme
-    val big = 20.dp; val small = 6.dp
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        items.forEachIndexed { i, sc ->
-            val shape = RoundedCornerShape(
-                topStart = if (i == 0) big else small, topEnd = if (i == 0) big else small,
-                bottomStart = if (i == items.lastIndex) big else small, bottomEnd = if (i == items.lastIndex) big else small
-            )
-            Row(
-                Modifier.fillMaxWidth().avCardButton(shape = shape, onClick = sc.onClick).heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(sc.icon, null, tint = cs.primary, modifier = Modifier.size(24.dp))
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(sc.title, style = MaterialTheme.typography.bodyLarge, color = cs.onSurface, maxLines = 1)
-                    Text(sc.subtitle, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { sc ->
+                    Column(Modifier.weight(1f).avCardButton(shape = RoundedCornerShape(20.dp), onClick = sc.onClick).padding(14.dp)) {
+                        Icon(sc.icon, null, tint = cs.primary, modifier = Modifier.size(24.dp))
+                        Spacer(Modifier.height(8.dp))
+                        Text(sc.title, style = MaterialTheme.typography.titleSmall, color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(sc.subtitle, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                 }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }

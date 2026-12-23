@@ -22,6 +22,7 @@ import savah.assistant.speech.VoiceOptions
 /** Step 5.2c: how voice behaves, what has been learned, and taking it with you. */
 @Composable
 fun LearningScreen(onBack: () -> Unit) {
+    val ask = rememberConfirm()
     val ctx = LocalContext.current
     val store = remember { AndroidWords.get(ctx).learning }
     val scope = rememberCoroutineScope()
@@ -75,12 +76,12 @@ fun LearningScreen(onBack: () -> Unit) {
                 Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
                     state.changes.forEach { c ->
                         ListRow("${c.heard} means ${c.meant}", "seen ${c.count} time(s)" + if (c.count >= LearnStore.READY) ", in use" else "", trailing = {
-                            IconButton(onClick = { io { store.forget(c.heard); "Forgotten." } }) { Icon(Icons.Outlined.Delete, "Forget") }
+                            IconButton(onClick = { ask("Forget this?", "\"${c.heard}\" is removed from what Savah learned.", "Forget") { io { store.forget(c.heard); "Forgotten." } } }) { Icon(Icons.Outlined.Delete, "Forget") }
                         })
                     }
                     state.phrases.take(50).forEach { p ->
                         ListRow(p.text, "said ${p.count} time(s)", trailing = {
-                            IconButton(onClick = { io { store.forget(p.text); "Forgotten." } }) { Icon(Icons.Outlined.Delete, "Forget") }
+                            IconButton(onClick = { ask("Forget this?", "\"${p.text}\" is removed from what Savah learned.", "Forget") { io { store.forget(p.text); "Forgotten." } } }) { Icon(Icons.Outlined.Delete, "Forget") }
                         })
                     }
                 }

@@ -37,6 +37,7 @@ fun PhrasesScreen(onBack: () -> Unit) {
     var meant by rememberSaveable { mutableStateOf("") }
     var trial by rememberSaveable { mutableStateOf("") }
     var status by remember { mutableStateOf("") }
+    var deleting by remember { mutableStateOf<String?>(null) }
 
     val all by produceState(emptyList<PhraseBook.Entry>(), bump) {
         value = withContext(Dispatchers.IO) { AndroidWords.get(ctx).phrases.entries() }
@@ -56,6 +57,8 @@ fun PhrasesScreen(onBack: () -> Unit) {
             bump++
         }
     }
+
+    deleting?.let { said0 -> ConfirmDelete(said0, { deleting = null }) { deleting = null; run(ToolCall("forget_phrase", mapOf("phrase" to said0))) } }
 
     if (adding) AlertDialog(
         onDismissRequest = { adding = false },
@@ -93,7 +96,7 @@ fun PhrasesScreen(onBack: () -> Unit) {
                     ListRow(
                         p.said, p.meant,
                         onClick = { said = p.said; meant = p.meant; status = ""; adding = true },
-                        trailing = { IconButton(onClick = { run(ToolCall("forget_phrase", mapOf("phrase" to p.said))) }) { Icon(Icons.Outlined.Delete, contentDescription = "Forget ${p.said}") } }
+                        trailing = { IconButton(onClick = { deleting = p.said }) { Icon(Icons.Outlined.Delete, contentDescription = "Forget ${p.said}") } }
                     )
                     RowDivider()
                 }

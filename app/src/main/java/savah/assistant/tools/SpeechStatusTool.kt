@@ -14,6 +14,6 @@ class SpeechStatusTool(private val speech: Speech) : Tool {
     override suspend fun execute(args: Map<String, Any?>): ToolResult {
         val s = speech.status()
         val missing = listOfNotNull(if (s.model == null) "a speech model" else null, if (!s.microphone) "the microphone permission" else null)
-        return ToolResult.Success(if (missing.isEmpty()) "Voice is ready (${s.model})." else "Voice needs ${missing.joinToString(" and ")}. Open Menu > Plan > Voice.")
+        return ToolResult.Success(if (missing.isEmpty()) "Voice is ready (${s.model})." else "Voice needs ${missing.joinToString(" and ")}. Open Menu > Voice > Voice.")
     }
 }

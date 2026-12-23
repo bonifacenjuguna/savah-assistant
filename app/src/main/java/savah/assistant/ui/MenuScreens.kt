@@ -142,6 +142,7 @@ fun DeveloperScreen(onBack: () -> Unit, onOpenTools: () -> Unit = {}) {
 /** The engines' live event log. It has its own scroll area and shows at most [MAX_SHOWN] events, so it can never grow the page. */
 @Composable
 private fun DevEventsPanel(modifier: Modifier) {
+    val ask = rememberConfirm()
     val mode = themeMode()
     val activity by Core.activity.collectAsStateWithLifecycle()
     val shown = activity.take(MAX_SHOWN)
@@ -151,7 +152,7 @@ private fun DevEventsPanel(modifier: Modifier) {
                 if (activity.isEmpty()) "No events yet" else "Showing ${shown.size} of ${activity.size} events",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f)
             )
-            TextButton(onClick = { Core.clearActivity() }) { Text("Clear") }
+            TextButton(onClick = { ask("Clear events?", "The event list is emptied. This cannot be undone.", "Clear") { Core.clearActivity() } }) { Text("Clear") }
         }
         Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer)) {
             if (shown.isEmpty()) {
@@ -198,6 +199,7 @@ private fun DevToolsPanel(onOpenTools: () -> Unit, modifier: Modifier) {
 
 @Composable
 private fun DevStatusPanel(modifier: Modifier) {
+    val ask = rememberConfirm()
     val ctx = LocalContext.current
     val s = Core.store
     val mode = themeMode()
@@ -214,7 +216,7 @@ private fun DevStatusPanel(modifier: Modifier) {
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         SecondaryButton("Copy", Modifier.weight(1f), Icons.Outlined.ContentCopy) { copyToClipboard(ctx, "Savah crash", crash!!) }
-                        SecondaryButton("Clear", Modifier.weight(1f), Icons.Outlined.Delete) { CrashLog.clear(ctx); crash = null }
+                        SecondaryButton("Clear", Modifier.weight(1f), Icons.Outlined.Delete) { ask("Clear the crash report?", "Copy it first if you still need it.", "Clear") { CrashLog.clear(ctx); crash = null } }
                     }
                 }
             }
@@ -232,7 +234,7 @@ private fun DevStatusPanel(modifier: Modifier) {
                     onClick = { copyToClipboard(ctx, "Savah log", AppLog.recent(ctx).ifBlank { "(empty)" }, "Log copied") })
                 RowDivider()
                 ListRow("Clear log", "${logBytes / 1024} KB saved on this phone, never uploaded", Icons.Outlined.Delete,
-                    onClick = { AppLog.clear(ctx); logBytes = 0L })
+                    onClick = { ask("Clear the app log?", "The saved log is removed. This cannot be undone.", "Clear") { AppLog.clear(ctx); logBytes = 0L } })
             }
 
             SectionHeader("Diagnostics")

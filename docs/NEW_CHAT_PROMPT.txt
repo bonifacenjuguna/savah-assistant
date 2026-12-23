@@ -31,7 +31,7 @@ STEP 3. HOW I WANT YOU TO WORK
 - Only the current Savah logo (hexagon with three gears) may be in the project or in any zip. Never bring back the old "A V" logo, in any folder (check drawable-night too).
 - New everyday wording for Savah goes in app/src/main/resources/savah/understand.rules with a line in app/src/test/resources/understand/vectors.tsv.
 - Keep dev tools removable (for example LeakCanary is one line in app/build.gradle.kts). Say so in docs/HANDOFF.md when you add one.
-- UI must be readable on a phone: no cramped buttons, long lists scroll inside their own box, and pages scroll as a whole.
+- UI must be readable on a phone: no cramped buttons, long lists scroll inside their own box, and pages scroll as a whole. Deleting anything saved asks first, and user pages never show developer wording (tools/ui-checks).
 
 STEP 4. AT THE END OF EVERY BUILD YOU MUST GIVE ME ALL OF THIS
 1. A patch zip with only the changed files (in their folder structure, so I can unzip over my project and choose Replace all) and a full project zip (without build and .gradle folders).

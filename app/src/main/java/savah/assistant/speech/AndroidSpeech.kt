@@ -87,8 +87,8 @@ class AndroidSpeech private constructor(private val context: Context) : Speech {
 
     @SuppressLint("MissingPermission")
     override suspend fun listen(options: ListenOptions): ListenOutcome = withContext(Dispatchers.IO) {
-        if (!allowed()) return@withContext ListenOutcome.Failed("The microphone is not allowed yet. Open Menu > Plan > Voice.")
-        if (SpeechModel.name(context.filesDir) == null) return@withContext ListenOutcome.Failed("No speech model yet. Open Menu > Plan > Voice and import one.")
+        if (!allowed()) return@withContext ListenOutcome.Failed("The microphone is not allowed yet. Open Menu > Voice > Voice.")
+        if (SpeechModel.name(context.filesDir) == null) return@withContext ListenOutcome.Failed("No speech model yet. Open Menu > Voice > Voice and import one.")
         if (!claim()) return@withContext ListenOutcome.Failed("Savah is already listening.")
         stopRequested = false
         cancelRequested = false

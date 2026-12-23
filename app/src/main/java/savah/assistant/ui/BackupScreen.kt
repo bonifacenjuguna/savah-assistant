@@ -32,6 +32,7 @@ private class BackupSaveRequest(val created: CreatedBackup, val password: CharAr
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 fun BackupRestoreScreen(onBack: () -> Unit) {
+    val confirmFirst = rememberConfirm()
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val mode = themeMode()
@@ -142,7 +143,7 @@ fun BackupRestoreScreen(onBack: () -> Unit) {
                             }, Icons.Outlined.Description, trailing = { if (h.isPasswordProtected) StatusChip("Protected", Semantic.ok(mode)) })
                         }
                     }
-                    TextButton(onClick = { BackupManager.clearHistory(ctx); refreshLists() }) { Text("Clear history") }
+                    TextButton(onClick = { confirmFirst("Clear backup history?", "Only this list is removed. Your backup files stay.", "Clear") { BackupManager.clearHistory(ctx); refreshLists() } }) { Text("Clear history") }
                 }
 
                 HelpLink("backup", "What is and is not included")

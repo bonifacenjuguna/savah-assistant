@@ -34,11 +34,12 @@ import savah.assistant.core.*
  * Home, Automate, Overlay and Settings are the bottom tabs, so they are not repeated here.
  */
 private val menuGroups: List<Pair<String, List<Dest>>> = listOf(
-    "Plan" to listOf(Dest.TODAY, Dest.TASKS, Dest.NOTES, Dest.LISTS, Dest.PHRASES, Dest.REMINDERS, Dest.VOICE_CONTROL, Dest.VOICE, Dest.DICTIONARY, Dest.LEARNING, Dest.TOOLBOX),
+    "Plan" to listOf(Dest.TODAY, Dest.TASKS, Dest.NOTES, Dest.LISTS, Dest.REMINDERS),
+    "Voice" to listOf(Dest.VOICE_CONTROL, Dest.PHRASES, Dest.DICTIONARY, Dest.VOICE, Dest.LEARNING),
     "Automate" to listOf(Dest.TEMPLATES, Dest.VARIABLES, Dest.SCRIPTS, Dest.SCHEDULES, Dest.NOTIFICATIONS, Dest.ANALYSIS),
     "Capture and inspect" to listOf(Dest.CAPTURE, Dest.INSPECTOR, Dest.ACTIVITY),
     "Your data and safety" to listOf(Dest.PERMISSIONS, Dest.PRIVILEGE, Dest.BACKUP),
-    "More" to listOf(Dest.DEVELOPER, Dest.HELP)
+    "More" to listOf(Dest.TOOLBOX, Dest.DEVELOPER, Dest.HELP)
 )
 
 /** Side menu: compact, logo and version on top, About last as a button. */

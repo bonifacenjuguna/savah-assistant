@@ -1,5 +1,11 @@
 package savah.assistant.ui
 
+import savah.assistant.tools.Tools
+import savah.assistant.tools.ToolRunner
+import savah.assistant.tools.ToolCall
+import savah.assistant.tools.ActionLogs
+import java.time.ZoneId
+import savah.assistant.data.FriendlyDate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -36,9 +42,6 @@ import savah.assistant.data.AddResult
 import savah.assistant.data.Databases
 import savah.assistant.data.TaskEntity
 import savah.assistant.data.TaskRules
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /**
  * Roadmap Step 2.1: a simple screen to add and list tasks, saved in the database (so they survive closing Savah, a reboot and an update).
@@ -52,17 +55,29 @@ fun TasksScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var bump by remember { mutableIntStateOf(0) }
     var title by rememberSaveable { mutableStateOf("") }
+    var due by rememberSaveable { mutableStateOf("") }
+    val registry = remember { Tools.get(ctx) }
     var problem by remember { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var confirmClear by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf<TaskEntity?>(null) }
 
     // The database is read off the main thread. The list is at most a few thousand short rows.
     val tasks by produceState(emptyList<TaskEntity>(), bump) { value = withContext(Dispatchers.IO) { repo.list() } }
-    val footer by produceState("", bump) { value = withContext(Dispatchers.IO) { try { Databases.counts(ctx) } catch (e: Exception) { "" } } }
 
     fun add() {
         val text = title
+        val whenText = due.trim()
         scope.launch {
+            // With a time it goes through the create_task tool, which reads "tomorrow at 5pm" and records it in History.
+            if (whenText.isNotEmpty()) {
+                val call = ToolCall("create_task", mapOf("title" to text, "due" to whenText, "allow_duplicate" to true))
+                val report = withContext(Dispatchers.Default) { ToolRunner.run(registry, call, recorder = ActionLogs.get(ctx)) }
+                if (report.ok) { title = ""; due = ""; problem = null }
+                else problem = report.text().replace(Regex(" \\(\\d+ ms\\)"), "")
+                bump++
+                return@launch
+            }
             when (val r = withContext(Dispatchers.IO) { repo.add(text) }) {
                 is AddResult.Added -> { title = ""; problem = null; AppLog.i("Tasks", "Added task #${r.task.id}") }
                 is AddResult.Invalid -> problem = r.reason
@@ -81,6 +96,8 @@ fun TasksScreen(onBack: () -> Unit) {
     }
 
     val doneCount = tasks.count { it.done }
+
+    deleting?.let { t -> ConfirmDelete(t.title, { deleting = null }) { deleting = null; remove(t) } }
 
     if (confirmClear) {
         AlertDialog(
@@ -108,6 +125,10 @@ fun TasksScreen(onBack: () -> Unit) {
                 isError = problem != null,
                 supportingText = problem?.let { { Text(it) } }
             )
+            OutlinedTextField(
+                due, { due = it.take(30); problem = null }, Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text("When (optional)") }, placeholder = { Text("tomorrow at 5pm") }
+            )
             Spacer(Modifier.height(8.dp))
             PrimaryButton("Add task", Modifier.fillMaxWidth(), Icons.Outlined.Add, enabled = title.isNotBlank()) { add() }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -131,23 +152,17 @@ fun TasksScreen(onBack: () -> Unit) {
                 val (done, open) = tasks.filter { it.title.contains(query.trim(), true) }.partition { it.done }
                 listOf("To do" to open, "Done" to done).forEach { (head, list) ->
                     if (list.isNotEmpty()) item(key = head) { SectionHeader(head, Modifier.padding(16.dp, 12.dp, 16.dp, 0.dp)) }
-                    items(list, key = { it.id }) { t -> TaskRow(t, { toggle(t) }, { remove(t) }); RowDivider() }
+                    items(list, key = { it.id }) { t -> TaskRow(t, { toggle(t) }, { deleting = t }); RowDivider() }
                 }
             }
         }
-        if (footer.isNotBlank()) {
-            Text(
-                "Database: schema ${savah.assistant.data.SavahDatabase.VERSION}. $footer",
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        Spacer(Modifier.height(8.dp))
     }
 }
 
 @Composable
 private fun TaskRow(t: TaskEntity, onToggle: () -> Unit, onDelete: () -> Unit) {
-    val due = t.dueAt?.let { "Due " + SimpleDateFormat("EEE d MMM, HH:mm", Locale.getDefault()).format(Date(it)) }
+    val due = t.dueAt?.let { "Due " + FriendlyDate.show(it, System.currentTimeMillis(), ZoneId.systemDefault()) }
     ListRow(
         t.title, listOfNotNull(if (t.done) "Done" else if (t.dueAt != null && t.dueAt < System.currentTimeMillis()) "Overdue" else null, due).joinToString(", ").ifEmpty { null },
         leading = { Checkbox(checked = t.done, onCheckedChange = { onToggle() }) },
