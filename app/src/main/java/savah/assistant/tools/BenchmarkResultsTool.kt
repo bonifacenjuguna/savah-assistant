@@ -13,6 +13,7 @@ class BenchmarkResultsTool(private val bench: ModelBench) : Tool {
     override suspend fun execute(args: Map<String, Any?>): ToolResult {
         val all = bench.results()
         val text = if (all.isEmpty()) "No model tests yet." else all.take(10).joinToString("\n") { it.line() }
-        return ToolResult.Success(text, historyMessage = "Model tests shown")
+        val exam = bench.scores().take(10).joinToString("\n")
+        return ToolResult.Success(if (exam.isEmpty()) text else "$text\n$exam", historyMessage = "Model tests shown")
     }
 }

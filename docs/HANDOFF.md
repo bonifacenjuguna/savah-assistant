@@ -1,5 +1,7 @@
 # Handoff: read this first in a new chat
 
+> ## 🟢 0.0.25-beta.1: accuracy exam built, waiting for your check (S140 to S143). Then Step 6.3.
+
 > ## ✅ 2026-12-23: 0.0.24-beta.1 confirmed by the owner, everything passed (Step 6.2 done). Leftovers stay open. ➡️ Next: Step 6.3 LocalLlmBrain, ready, not started.
 
 > ## ✅ 2026-12-23: 0.0.23-beta.1 confirmed by the owner, everything passed. Leftovers stay open.
@@ -17,6 +19,8 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
+- **First quick exam (owner, 0.0.25 build 41):** Rules 50%, Gemma 3 1B 50% (right action 7 of 8, 9 s each), Rules then Gemma 62%. No FunctionGemma score appeared; reason unknown. Build 42 fixes the text prompt (the model copied descriptions as values). Scores before it are not comparable.
+- **0.0.25-beta.1: accuracy exam (owner asked, before 6.3), not compiled.** `llm/AccuracyTest.kt`, `llm/ModelAsker.kt` (native tool calls for FunctionGemma, text for others; first use of this API), `ui/AccuracySection.kt`. Processor speed: FunctionGemma 13.9/s, Gemma 3 1B 3.3/s. **Next: owner's scores, then 6.3 when he says go.** This replaces older "Next" notes below.
 - **➡️ NEXT: Step 6.3 LocalLlmBrain, ready, not started** (see ROADMAP). **0.0.24-beta.1 ✅ all passed.** Known: processor test of FunctionGemma mobile-actions: load 0.5 s, first word 0.4 s, 18.2 pieces per second, +396 MB. The graphics chip does not work with it on this phone. No numbers yet for Gemma 3 1B or Gemma 4 E2B. Decide the model at the start of 6.3: the FunctionGemma build is tuned for a few phone actions, not Savah's tools. Use the callback form of `sendMessageAsync`, never the Flow (crash). This replaces older "Next" notes below.
 - **2026-12-23, owner:** S131 (processor: load 0.5 s, first word 0.4 s, 18.2 per second, +396 MB), S136 and S137 passed. The graphics chip does not work with FunctionGemma on this phone; left alone. Bell redesigned (S138, S139, not compiled).
 - **2026-12-23, owner:** Lint passes and the processor test runs fast without crashing. The graphics test hung; it now gives up (S136). Bell shows each notification's age (S137). Other taps not reported.

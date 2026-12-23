@@ -292,3 +292,7 @@ First, once: in the phone browser open alphacephei.com/vosk/models and download 
 | S137 | Tap the bell | Each notification shows `just now`, `10 min ago` and so on |
 | S138 | Tap the bell | Cards with app icons. Tap one: Open, Snooze 1h, Make task appear |
 | S139 | Swipe one card away, then Clear all > Clear | Both leave the list and the phone's shade. Ongoing ones stay |
+| S140 | Model test > Accuracy exam > Quick (8) | Scores for Rules, each model and Rules then model |
+| S141 | Tap a score | Its mistakes show |
+| S142 | Try your own: `it is dark in here` > See what each would do | Both answers; the torch stays off |
+| S143 | Full (22), then Stop after this question | It stops |

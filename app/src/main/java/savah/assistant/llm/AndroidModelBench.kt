@@ -14,6 +14,8 @@ class AndroidModelBench(private val context: Context) : ModelBench {
 
     override fun results() = BenchLog(AndroidWords.folder(context)).items()
 
+    override fun scores() = AccuracyLog(AndroidWords.folder(context)).items().map { it.line() }
+
     override suspend fun run(model: String, gpu: Boolean): BenchResult {
         val file = ModelStore.file(context.filesDir, model) ?: error("No model called $model.")
         check(lock.tryLock()) { "A model test is still running. If it is stuck, close Savah fully." }
@@ -35,11 +37,12 @@ class AndroidModelBench(private val context: Context) : ModelBench {
         return result
     }
 
-    private companion object {
-        const val PROMPT = "In about 60 words, explain why a phone battery drains faster in cold weather."
+    companion object {
+        private const val PROMPT = "In about 60 words, explain why a phone battery drains faster in cold weather."
+        /** One model in memory at a time, shared with the accuracy exam. */
         val lock = Mutex()
-        val apart = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        const val GPU_WAIT_MS = 60_000L
-        const val CPU_WAIT_MS = 110_000L
+        private val apart = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        private const val GPU_WAIT_MS = 60_000L
+        private const val CPU_WAIT_MS = 110_000L
     }
 }

@@ -142,6 +142,8 @@ fun BenchmarkScreen(onBack: () -> Unit) {
                 }
             }
 
+            if (models.isNotEmpty()) AccuracySection(models)
+
             if (results.isNotEmpty()) {
                 SectionHeader("Results")
                 ModelCatalog.fastest(results)?.let { Text("Fastest so far: ${it.model} (${it.backend})", style = MaterialTheme.typography.titleMedium) }

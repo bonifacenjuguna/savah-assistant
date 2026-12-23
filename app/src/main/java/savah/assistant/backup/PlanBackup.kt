@@ -19,8 +19,8 @@ object PlanBackup {
     const val KEY = "plan_data"
     const val MAX_CHARS = 4_000_000
 
-    class Data(val tasks: List<TaskEntity>, val notes: List<NoteEntity>, val reminders: List<ReminderEntity>, val words: List<WordBook.Entry> = emptyList(), val learned: String = "", val talk: String = "", val phrases: String = "", val lists: String = "", val bench: String = "") {
-        val size get() = tasks.size + notes.size + reminders.size + words.size + (if (learned.isEmpty()) 0 else 1) + (if (talk.isEmpty()) 0 else 1) + (if (phrases.isEmpty()) 0 else 1) + (if (lists.isEmpty()) 0 else 1) + (if (bench.isEmpty()) 0 else 1)
+    class Data(val tasks: List<TaskEntity>, val notes: List<NoteEntity>, val reminders: List<ReminderEntity>, val words: List<WordBook.Entry> = emptyList(), val learned: String = "", val talk: String = "", val phrases: String = "", val lists: String = "", val bench: String = "", val accuracy: String = "") {
+        val size get() = tasks.size + notes.size + reminders.size + words.size + (if (learned.isEmpty()) 0 else 1) + (if (talk.isEmpty()) 0 else 1) + (if (phrases.isEmpty()) 0 else 1) + (if (lists.isEmpty()) 0 else 1) + (if (bench.isEmpty()) 0 else 1) + (if (accuracy.isEmpty()) 0 else 1)
     }
 
     fun encode(d: Data): String = JSONObject()
@@ -39,6 +39,7 @@ object PlanBackup {
         .put("phrases", d.phrases)
         .put("lists", d.lists)
         .put("bench", d.bench)
+        .put("accuracy", d.accuracy)
         .put("words", JSONArray(d.words.map { JSONObject().put("heard", it.heard).put("meant", it.meant) }))
         .toString()
 
@@ -57,7 +58,8 @@ object PlanBackup {
             o.optString("talk"),
             o.optString("phrases"),
             o.optString("lists"),
-            o.optString("bench")
+            o.optString("bench"),
+            o.optString("accuracy")
         )
     }
 
@@ -69,7 +71,8 @@ object PlanBackup {
             TalkStore(AndroidWords.folder(context)).settings().let { if (it == TalkSettings()) "" else it.encode() },
             savah.assistant.understand.PhraseBook(AndroidWords.folder(context)).export(),
             savah.assistant.lists.ListBook(AndroidWords.folder(context)).export(),
-            savah.assistant.llm.BenchLog(AndroidWords.folder(context)).export())
+            savah.assistant.llm.BenchLog(AndroidWords.folder(context)).export(),
+            savah.assistant.llm.AccuracyLog(AndroidWords.folder(context)).export())
         return if (d.size == 0) null else encode(d)
     }
 
@@ -94,6 +97,7 @@ object PlanBackup {
         if (d.phrases.isNotEmpty()) added += savah.assistant.understand.PhraseBook(AndroidWords.folder(context)).merge(d.phrases)
         if (d.lists.isNotEmpty()) added += savah.assistant.lists.ListBook(AndroidWords.folder(context)).merge(d.lists)
         if (d.bench.isNotEmpty()) added += savah.assistant.llm.BenchLog(AndroidWords.folder(context)).merge(d.bench)
+        if (d.accuracy.isNotEmpty()) added += savah.assistant.llm.AccuracyLog(AndroidWords.folder(context)).merge(d.accuracy)
         if (d.learned.isNotEmpty()) added += LearnStore(AndroidWords.folder(context)).merge(d.learned)
         // Restoring only adds: your own voice settings are kept if you have changed any.
         val talk = TalkStore(AndroidWords.folder(context))

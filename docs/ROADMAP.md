@@ -1,5 +1,7 @@
 # Savah Roadmap: Build Visible, Catch Errors Early
 
+> ## 🟢 0.0.25-beta.1: accuracy exam built, waiting for your check (S140 to S143). Then Step 6.3.
+
 > ## ✅ 2026-12-23: 0.0.24-beta.1 confirmed by the owner, everything passed (Step 6.2 done). Leftovers stay open. ➡️ Next: Step 6.3 LocalLlmBrain, ready, not started.
 
 > ## ✅ 2026-12-23: 0.0.23-beta.1 confirmed by the owner, everything passed. Leftovers stay open.
@@ -19,7 +21,7 @@ Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your ch
 > ## ➡️ NOW: 6.3 LocalLlmBrain (ready, not started)
 > Done last: 6.2 ✅
 
-**Current version: 0.0.24-beta.1** ✅ (confirmed). **2026-12-23: the owner confirmed everything built up to 0.0.21-beta.2 passed: quality gates and phone checks, including every earlier tap listed as still to do (N1 to N10, S41 to S99).** This replaces any older "waiting", 🔲 or "still to do" note about them. Open: detekt and ktlint (not added yet); accuracy and OCR scores were not written down.
+**Current version: 0.0.25-beta.1** 🟢 (waiting for your check). **2026-12-23: the owner confirmed everything built up to 0.0.21-beta.2 passed: quality gates and phone checks, including every earlier tap listed as still to do (N1 to N10, S41 to S99).** This replaces any older "waiting", 🔲 or "still to do" note about them. Open: detekt and ktlint (not added yet); accuracy and OCR scores were not written down.
 
 ### Integration phase (added 2026-12-22, before 4.1)
 
@@ -60,6 +62,7 @@ Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your ch
 | 4.1 + 4.2 | ✅ | Built in 0.0.15-beta.1, gates and phone taps passed. |
 | UI/UX pass (0.0.23-beta.1) | ✅ | Confirmed: shorter Home, menu groups, New reminder, task times, clear and remove ask first, friendly dates, search finds reminders. |
 | 6.2 Model benchmark | ✅ | Confirmed (0.0.24-beta.1): Model test page. |
+| 6.2b Accuracy exam | 🟢 | Built (0.0.25-beta.1), waiting for your check. |
 | 6.3 LocalLlmBrain | ⚠️ | Ready to start. |
 | 4.3 to 8.x | ⏳ | See the combined build plan below. |
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.0.25-beta.1
+
+### App
+- Model test: accuracy exam (quick 8 or full 22) for the rules and every model, a "rules then model" score, mistakes list and a try-your-own box. Nothing is run.
+- Tool-calling models get the tools natively, others are asked in text. Scores are in backups and in benchmark_results.
+
+- Text models get an example-based question, so they give values instead of copying descriptions.
+
+### Docs and tests
+- New AccuracyTestTest, smoke taps S140 to S143.
+
 ## 0.0.24-beta.1
 
 ### App

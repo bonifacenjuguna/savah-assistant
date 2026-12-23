@@ -29,7 +29,7 @@ class Hit(val group: String, val title: String, val subtitle: String?, val icon:
 private class PageEntry(val dest: Dest, val title: String, val subtitle: String, val keywords: String)
 
 private val pages = listOf(
-    PageEntry(Dest.BENCHMARK, "Model test", "How fast AI models run on this phone", "model models ai benchmark speed test llm gemma offline memory"),
+    PageEntry(Dest.BENCHMARK, "Model test", "How fast AI models run on this phone", "model models ai benchmark speed accuracy exam score try test llm gemma offline memory"),
     PageEntry(Dest.LISTS, "Lists", "Shopping and other lists", "list lists shopping grocery groceries buy items tick packing"),
     PageEntry(Dest.PHRASES, "Phrases", "Teach Savah your own wording", "phrase phrases teach meaning say understand wording alias"),
     PageEntry(Dest.VOICE_CONTROL, "Voice Control", "Talk, what to say, your phrases, voice settings", "voice control center centre talk assistant command phrase routine shortcut reply speak speed pitch quiet hours hands free mode careful reminders"),

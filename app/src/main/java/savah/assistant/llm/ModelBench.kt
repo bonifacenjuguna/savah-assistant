@@ -4,6 +4,8 @@ package savah.assistant.llm
 interface ModelBench {
     fun models(): List<String>
     fun results(): List<BenchResult>
+    /** Accuracy exam scores, one line each. */
+    fun scores(): List<String> = emptyList()
     /** Loads the model, asks the test question, saves and returns the result. */
     suspend fun run(model: String, gpu: Boolean): BenchResult
 
