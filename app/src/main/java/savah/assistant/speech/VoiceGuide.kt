@@ -11,6 +11,8 @@ object VoiceGuide {
         Topic("Find", listOf("navigate to the airport", "search the web for bus times", "call 0700 000 000")),
         Topic("Chains", listOf("torch on then set a timer for 2 minutes", "open chrome then set volume to 30 percent")),
         Topic("Your own words", listOf("save routine good night: torch off then set volume to 0 percent")),
+        Topic("Everyday words", listOf("it is too dark", "how much battery do i have left", "don't let me forget to call mum tomorrow at 5pm", "what should i do now", "what is 15 percent of 2000", "washa tochi")),
+        Topic("Teach me", listOf("when i say movie time i mean volume 80", "when i say buzz me * i mean remind me in 10 minutes to *", "my phrases")),
         Topic("Talking", listOf("say good night", "speak slower", "speak faster", "be quiet", "repeat", "help", "bye"))
     )
 

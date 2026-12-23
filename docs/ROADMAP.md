@@ -1,6 +1,6 @@
 # Savah Roadmap: Build Visible, Catch Errors Early
 
-> ## 🟢 0.0.21-beta.2 (5.3 + 5.4, batch 2: Voice Control Center) built, waiting for check (S91 to S99). 0.0.21-beta.1 ✅ gates passed. ➡️ Next: confirm, then Step 6.2.
+> ## ✅ All confirmed by the owner (2026-12-23): 0.0.21-beta.2 (5.3 + 5.4 and the Voice Control Center), quality gates and phone taps up to S99. ➡️ Next: Step 6.2.
 
 
 > Rule of this roadmap: **every step ends with something you can see or run**, and **every step has a check that catches errors before the next step begins**.
@@ -12,14 +12,10 @@
 
 Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your check on the phone is still to do · ⏳ not started · ⚠️ partly done
 
-> ## ➡️ NEXT STEP: check 5.3 + 5.4 batch 2, then 6.2 Model benchmark
-> Done last: 5.3 + 5.4 batch 1 ✅ (gates)
+> ## ➡️ NOW: 6.1b Smarter understanding (batch 1 built, waiting for check), then 6.2 Model benchmark
+> Done last: 5.3 + 5.4 ✅
 
-**Current version: 0.0.21-beta.2** 🟢 built, 🔲 your check (S91 to S99). 0.0.21-beta.1 ✅ gates passed; phone taps S83 to S90 🔲. 0.0.20-beta.2 (learning from edits fix). 0.0.20-beta.1 ✅ all checks passed. 0.0.19-beta.1 ✅ gates passed. 0.0.18-beta.1 ✅ gates passed. Voice page seen working (S62, S63). S64 to S68 🔲. **Next: 6.2.**
-
-0.0.16-beta.1 ✅ quality gates passed (owner). Phone reported good; taps not reported one by one stay 🔲. 
-
-0.0.15-beta.4 ✅ quality gates passed and Tools page confirmed on the phone (S56); tap fix confirmed (S55). Older phone taps not reported one by one stay 🔲. 4.1 + 4.2 ✅ quality gates passed; phone taps S41 to S49 🔲 still to do. 0.0.14-beta.1 taps N1 to N10 still to do. Open: detekt and ktlint. 
+**Current version: 0.0.22-beta.1** (waiting for check). Last confirmed: 0.0.21-beta.2 ✅. **2026-12-23: the owner confirmed everything built up to 0.0.21-beta.2 passed: quality gates and phone checks, including every earlier tap listed as still to do (N1 to N10, S41 to S99).** This replaces any older "waiting", 🔲 or "still to do" note about them. Open: detekt and ktlint (not added yet); accuracy and OCR scores were not written down.
 
 ### Integration phase (added 2026-12-22, before 4.1)
 
@@ -29,7 +25,7 @@ Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your ch
 | 4.0b | One engine: "Run tool" flow step, answers into variables, high risk refused | ✅ |
 | 4.0c | One look: shared UI parts, search finds tasks and notes, tool actions in Activity | ✅ |
 | 4.0d | One backup: tasks, notes, reminders | ✅ |
-| 4.0e | 44 more tools (phone, planner, maths, text) | ✅ quality gates passed; 🔲 phone taps N1 to N10 still to do |
+| 4.0e | 44 more tools (phone, planner, maths, text) | ✅ quality gates and phone taps passed |
 
 4.1 + 4.2 are postponed by the owner. 4.1 must reuse the flow engine's click and scroll, not add a second way.
 
@@ -57,7 +53,7 @@ Legend: ✅ done and verified · 🟢 built, quality gate passes · 🔲 your ch
 | 3.1 Privilege manager | ✅ | Built in 0.0.11-beta.1, confirmed by the owner. |
 | 3.2 Screen reading | ✅ | Built in 0.0.11-beta.1, `read_screen`, confirmed by the owner. |
 | 3.3 Shizuku | ✅ | Built in 0.0.12-beta.1, confirmed by the owner. |
-| 4.1 + 4.2 | ✅ | Built in 0.0.15-beta.1, gates passed. Phone taps S41 to S49 still to do. |
+| 4.1 + 4.2 | ✅ | Built in 0.0.15-beta.1, gates and phone taps passed. |
 | 4.3 to 8.x | ⏳ | See the combined build plan below. |
 
 ### Combined build plan (decided 2026-12-21)
@@ -69,13 +65,14 @@ The remaining steps are built in this order. This replaces the one-step-per-day 
 | 1 | 2.4 + 2.5 Calendar, daily plan | ✅ Done in 0.0.10-beta.1 |
 | 2 | 3.1 + 3.2 Privileges, screen reading | ✅ Done in 0.0.11-beta.1 |
 | 3 | 3.3 Shizuku | ✅ Done in 0.0.12-beta.1 |
-| 4 | 4.1 + 4.2 Screen tools, verify | ✅ Done in 0.0.15-beta.1 (phone taps still to do) |
+| 4 | 4.1 + 4.2 Screen tools, verify | ✅ Done in 0.0.15-beta.1 (phone taps passed) |
 | 5 | 4.3 + 4.4 Vision, scenarios | ✅ done (S57 ✅ S60 ✅). OCR accuracy not recorded yet |
 | 6 | 5.1 + 6.1 Command rules, brain | ✅ |
 | 7 | 5.2 Speech-to-text | ✅ 0.0.18-beta.1, gates passed |
 | 7b | 5.2b Speech accuracy | ✅ 0.0.19-beta.1, gates passed |
 | 7c | 5.2c Learning, recording controls | ✅ 0.0.20-beta.1, checks passed |
-| 8 | 5.3 + 5.4 Voice in and out | 🟢 0.0.21-beta.1 ✅ gates passed. 0.0.21-beta.2 (Control Center, tile, shortcut, spoken reminders) built, waiting for check |
+| 8 | 5.3 + 5.4 Voice in and out | ✅ 0.0.21-beta.1 and beta.2: gates and phone checks passed (owner) |
+| 8b | 6.1b Smarter understanding, no AI | 🟢 batch 1 built in 0.0.22-beta.1, 🔲 your check. Batch 2: Phrases page, search, Home, lists, smarter dates, questions about your own data |
 | 9 | 6.2 Model benchmark | ⏳ |
 | 10 | 6.3 Local AI | ⏳ |
 | 11 | 6.4 Agent loop | ⏳ |
@@ -304,13 +301,13 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 **Goal: reliable screen and app control, still with no AI.**
 
 ### Step 4.1: Screen tools (Days 20-21)
-- **Status**: ✅ built in 0.0.15-beta.1, gates passed; phone taps still to do. See `docs/TOOLS.md`.
+- **Status**: ✅ built in 0.0.15-beta.1, gates and phone taps passed. See `docs/TOOLS.md`.
 - **Build**: `find_element`, `tap`, `type_text`, `scroll`, `press_key`, `wait_for`.
 - **See it**: a scripted test that opens a settings screen and toggles a harmless switch.
 - **Catch errors**: run each tool 50 times and record success rate; failures show in the console.
 
 ### Step 4.2: Observe-act-verify loop (Days 22-23)
-- **Status**: ✅ built in 0.0.15-beta.1, gates passed; phone taps still to do. See `docs/TOOLS.md`.
+- **Status**: ✅ built in 0.0.15-beta.1, gates and phone taps passed. See `docs/TOOLS.md`.
 - **Build**: after each action, re-read the screen and verify the expected change.
 - **See it**: log shows the "before/after" for each step.
 - **Catch errors**: break the expected state on purpose; the loop must detect it and stop, not continue blindly.
@@ -372,11 +369,13 @@ If "Catch errors" fails, fix it before continuing. Never stack new work on an un
 - **Catch errors**: unit tests for every correction rule, including words that must NOT change; record accuracy before and after. Before building, record the test a few times in a quiet and a noisy room.
 
 ### Step 5.3: Voice to action (Day 31)
+- **Status**: ✅ done, confirmed by the owner (0.0.21-beta.2).
 - **Build**: transcript -> router -> validator -> executor.
 - **See it**: say "open Chrome"; Chrome opens.
 - **Catch errors**: measure end-to-end time (target: fast path under 100 ms after transcript).
 
 ### Step 5.4: Spoken feedback (Day 32)
+- **Status**: ✅ done, confirmed by the owner (0.0.21-beta.2).
 - **Build**: text-to-speech confirmations and questions.
 - **See it**: the app says what it did.
 - **Catch errors**: make sure it never speaks over itself or loops.

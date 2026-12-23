@@ -14,7 +14,7 @@ object VoicePolicy {
 
     /** Removes something, or can press anything on screen. Asked even when the person chose the boldest setting. */
     private val alwaysAsk = setOf(
-        "cancel_reminder", "clear_notifications", "clear_shown_reminders", "learning_forget", "dictionary_remove",
+        "cancel_reminder", "clear_notifications", "clear_shown_reminders", "learning_forget", "dictionary_remove", "teach_phrase", "forget_phrase",
         "shizuku_command", "tap", "type_text", "press_key", "run_scenarios", "quick_command", "voice_turn"
     )
 

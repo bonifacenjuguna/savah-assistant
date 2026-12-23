@@ -101,6 +101,7 @@ class Words(
 ) {
     val book = WordBook(dir)
     val learning = LearnStore(dir)
+    val phrases = savah.assistant.understand.PhraseBook(dir)
     private val imported get() = File(dir, "imported.txt")
     @Volatile private var cache: Lexicon? = null
 

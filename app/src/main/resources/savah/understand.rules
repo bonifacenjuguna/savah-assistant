@@ -1,0 +1,140 @@
+# Savah's offline meaning rules. Read by Rewriter.kt and by tools/understand-checks (keep the syntax simple: both Java and Python run it).
+# D name => regex            a shared piece, used as {name}
+# F regex                    polite words removed from the start or end
+# T regex => text            time wording made standard (only for M/m lines)
+# R regex => command         a sure meaning.   r = a guess, so voice asks first
+# M regex => command         like R, on the time-standard sentence.   m = a guess
+# The first matching R/M line wins. Order matters. Add a line to vectors.tsv with every new rule.
+
+D day => (?:today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)
+D clock => \d{1,2}(?:[:.]\d\d)?(?: ?[ap]m)?
+D when => (?:in \d{1,4} ?(?:minutes?|mins?|hours?|days?)|(?:{day} )?at {clock})
+D num => (?:\+?\d[\d ]{2,})
+
+F ^(?:(?:hey|hi|ok|okay|yo|niaje|sasa) )?savah,? 
+F ^(?:please|kindly|tafadhali|hebu|can you|could you|will you|would you|i want you to|i'd like you to|i would like you to|go ahead and|just) 
+F  (?:please|for me|thanks|thank you|tafadhali)$
+
+# ---- time wording ----
+T \bhalf an hour\b => 30 minutes
+T \ban hour and a half\b => 90 minutes
+T \b(?:a )?couple(?: of)? (?=minutes|hours|days) => 2 
+T \ba few (?=minutes) => 5 
+T \b(?:a|an|one) (?=(?:minute|hour|day)\b) => 1 
+T \btwo (?=(?:minutes|hours|days)\b) => 2 
+T \bfive (?=minutes\b) => 5 
+T \bten (?=minutes\b) => 10 
+T \bfifteen (?=minutes\b) => 15 
+T \btwenty (?=minutes\b) => 20 
+T \bthirty (?=minutes\b) => 30 
+T \b(\d{1,4}) (minutes?|hours?|days?) from now\b => in ${1} ${2}
+T \bafter (\d{1,4}) (minutes?|hours?|days?)\b => in ${1} ${2}
+T \bbaada ya dakika (\d{1,4})\b => in ${1} minutes
+T \bkesho\b => tomorrow
+T \bleo\b => today
+T \b(?:at )?(?:noon|midday)\b => at 12:00 pm
+T \b(?:at )?midnight\b => at 12:00 am
+T \bquarter past (\d{1,2})\b => ${1}:15
+T \bhalf past (\d{1,2})\b => ${1}:30
+T \b(today|tomorrow) (?:in the )?(?:afternoon|evening|night) at (\d{1,2}(?:[:.]\d\d)?)(?![\d:.]| ?[ap]m) => ${1} at ${2} pm
+T \b(today|tomorrow) (?:in the )?morning at  => ${1} at 
+T \btomorrow (?:in the )?morning\b => tomorrow at 8:00
+T \btomorrow (?:in the )?afternoon\b => tomorrow at 15:00
+T \btomorrow (?:in the )?(?:evening|night)\b => tomorrow at 19:00
+T \b(\d{1,2}(?:[:.]\d\d)?) in the morning\b => ${1} am
+T \b(\d{1,2}(?:[:.]\d\d)?) (?:in the (?:afternoon|evening)|at night)\b => ${1} pm
+T \bthis morning\b => today at 9:00
+T \bthis afternoon\b => today at 15:00
+T \bthis evening\b => today at 18:00
+T \btonight at (\d{1,2}(?:[:.]\d\d)?)(?![\d:.]| ?[ap]m) => today at ${1} pm
+T \btonight\b => today at 21:00
+T \bnext week\b => monday at 9:00
+T \b(?:on |next )(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b => ${1}
+T \bat ({clock}) (today|tomorrow)\b => ${2} at ${1}
+T \b(tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b(?! at \d) => ${1} at 9:00
+
+# ---- torch ----
+R ^(?:it'?s|it is) (?:so |too |very |really )?dark(?: in here)?$ => torch on
+r ^i (?:can'?t|cannot|can not) see(?: anything| a thing)?$ => torch on
+R ^(?:i need|give me|put on|light up|open|start|turn on|switch on) (?:some |the |a |my )?(?:light|torch|flash ?light)$ => torch on
+R ^(?:turn|switch|put) (?:the |my )?(?:light|torch|flash ?light) on$ => torch on
+R ^(?:kill|put off|close|stop|turn off|switch off) (?:the |my )?(?:light|torch|flash ?light)$ => torch off
+R ^(?:turn|switch|put) (?:the |my )?(?:light|torch|flash ?light) off$ => torch off
+R ^lights? on$ => torch on
+R ^lights? (?:out|off)$ => torch off
+R ^(?:washa|fungua) (?:tochi|taa)$ => torch on
+R ^(?:zima|funga) (?:tochi|taa)$ => torch off
+
+# ---- volume ----
+R ^(?:(?:make (?:it|the sound|the volume) )?louder|turn (?:it |the (?:volume|sound) )?up|(?:volume|sound) up|increase (?:the )?(?:volume|sound)|ongeza sauti)$ => volume 80
+r ^i (?:can'?t|cannot|can not) hear(?: anything| you| it)?$ => volume 80
+R ^(?:(?:make (?:it|the sound|the volume) )?(?:quieter|softer)|turn (?:it |the (?:volume|sound) )?down|(?:volume|sound) down|(?:reduce|lower|decrease) (?:the )?(?:volume|sound)|(?:it'?s |it is )?too loud|punguza sauti)$ => volume 25
+R ^(?:max(?:imum)?|full) (?:volume|sound)$ => volume 100
+R ^half (?:volume|sound)$ => volume 50
+R ^(?:silence|mute) (?:everything|my phone|the sound)$ => volume 0
+R ^(?:zima sauti|nyamaza)$ => volume 0
+
+# ---- phone facts ----
+R ^how much (?:battery|charge|power)(?: (?:do i have|is left|is there|left|have i got))*$ => battery
+R ^(?:is |am )(?:my )?(?:phone )?(?:battery )?(?:low|charged|dying|charging)(?: enough)?$ => battery
+R ^(?:what'?s |what is )?(?:my |the )?battery (?:level|percentage|status|left)$ => battery
+R ^(?:moto|chaji) (?:iko|imebaki) ngapi$ => battery
+R ^how much (?:space|storage|room)(?: (?:do i have|is left|left|have i got))*$ => storage
+R ^is (?:my )?(?:phone|storage) (?:almost )?full$ => storage
+R ^(?:am i|are we) (?:connected|online)(?: to (?:the )?(?:internet|wifi|network))?$ => network
+R ^is (?:the |my )?(?:wifi|internet|network|data) (?:on|working|connected|up)$ => network
+R ^(?:what'?s |what is |tell me |do you (?:have|know) )(?:the )?(?:current )?time(?: is it)?(?: now)?$ => time
+R ^(?:saa ngapi|ni saa ngapi)$ => time
+
+# ---- your day ----
+R ^what (?:do|should) i (?:have to |need to )?(?:do|work on|start with)(?: now| next| today| first)?$ => what next
+R ^(?:what'?s|what is) (?:on my (?:list|plate)|pending|left to do)$ => my tasks
+R ^(?:show|read|list|check)(?: me)? (?:my |the )?(?:tasks|to ?-?do(?: ?list)?)$ => my tasks
+R ^what are my (?:tasks|to ?-?dos)(?: today)?$ => my tasks
+R ^what (?:am i (?:late|behind) (?:on|with)|did i (?:miss|forget))$ => overdue
+R ^(?:what'?s|what is) (?:happening|on|planned|coming up) this week$ => my week
+R ^how (?:does|is) my week(?: looking| look)?$ => my week
+R ^(?:how'?s|how is) my day(?: looking)?$ => brief me
+R ^what (?:do i have|is on|is happening)(?: on)? today$ => brief me
+R ^(?:what'?s|what is) (?:the )?plan (?:for )?today$ => brief me
+
+# ---- reminders, alarms, timers ----
+M ^(?:remind me|don'?t (?:let me )?forget|do not let me forget|make sure i(?: remember)?|help me remember|i (?:need|have|want) to remember|ping me|alert me|buzz me|nikumbushe)(?: to| that i (?:need to |have to |must |should )?| about)? (?<what>.+?),? (?<when>{when})$ => remind me @${when}@ to ${what}
+M ^(?:remind me|don'?t (?:let me )?forget|make sure i|ping me|alert me|buzz me|nikumbushe) (?<when>{when}),? (?:to |that i (?:need to |have to )?|about )?(?<what>.+)$ => remind me @${when}@ to ${what}
+M ^(?<when>{when}),? (?:please )?(?:remind me|don'?t let me forget|ping me|alert me)(?: to| about)? (?<what>.+)$ => remind me @${when}@ to ${what}
+m ^i (?:need|have|got|'?ve got) to (?<what>.+?),? (?<when>{when})$ => remind me @${when}@ to ${what}
+M ^(?:wake me(?: up)?|get me up|(?:set )?(?:an? )?alarm(?: for)?|i (?:need|have) to (?:wake(?: up)?|be up|get up)|niamshe|niamushe) (?:(?:today|tomorrow) )?(?:at |by )?(?:(?:today|tomorrow) at )?(?<clock>{clock})(?: (?:today|tomorrow))?$ => wake me at ${clock}
+M ^(?:time|count(?: down)?|give me|start counting) (?<n>\d{1,4}) ?(?<unit>seconds?|minutes?|mins?|hours?)(?: for .+)?$ => timer ${n} ${unit}
+M ^(?:set |start )?(?:a )?(?<n>\d{1,4})[ -](?<unit>second|minute|hour) (?:timer|countdown)$ => timer ${n} ${unit}
+M ^(?:set |start )?(?:a )?(?:timer|countdown) (?:of |for )?(?<n>\d{1,4}) ?(?<unit>seconds?|minutes?|hours?) for .+$ => timer ${n} ${unit}
+
+# ---- tasks and notes ----
+R ^(?:add|put) (?<what>.+?) (?:on|to|in) (?:my |the )?(?:to ?-?do|tasks?)(?: list)?$ => add task ${what}
+R ^(?:add|make|create)(?: me)? a (?:task|to ?-?do) (?:to|for|about) (?<what>.+)$ => add task ${what}
+R ^(?:note|write|jot|put)(?: this| that)? down(?: that)? (?<what>.+)$ => add note ${what}
+R ^(?:make|take) a note(?: of| that| about)? (?<what>.+)$ => add note ${what}
+R ^(?:remember that|keep in mind(?: that)?|andika) (?<what>.+)$ => add note ${what}
+R ^(?:don'?t (?:let me )?forget|do not let me forget|help me remember|i (?:need|have|want) to remember|nikumbushe)(?: to)? (?<what>.+)$ => remind me to ${what}
+r ^i (?:need|have|got) to (?<what>(?:buy|call|pay|send|finish|fix|clean|email|text|wash|book|submit|return|pick up|collect|visit) .+)$ => add task ${what}
+
+# ---- going places, calling, finding ----
+r ^(?:take me to|how do i get to|show me the way to|i want to go to) (?<what>.+)$ => navigate to ${what}
+R ^where is the nearest (?<what>.+)$ => navigate to nearest ${what}
+R ^(?:give )?(?<num>{num}) a (?:call|ring)$ => call ${num}
+R ^(?:ring|piga simu|pigia|make a call to|place a call to) (?<num>{num})$ => call ${num}
+r ^(?:look up|search for information (?:about|on)|tafuta|find out(?: about)?) (?<what>.+)$ => google ${what}
+r ^(?:what'?s|what is|how is|how'?s) (?:the )?weather(?<what>.*)$ => google weather${what}
+r ^(?:who is|who was|what is a|what is an|what does) (?<what>[a-z].*)$ => google ${what}
+
+# ---- sums ----
+R ^(?:what'?s |what is )?(?<p>[\d.]+) ?(?:percent|%) of (?<n>[\d.]+)$ => calculate ${n}*${p}/100
+R ^(?:what'?s |what is )?half (?:of )?(?<n>[\d.]+)$ => calculate ${n}/2
+R ^(?:what'?s |what is )?(?<a>[\d.]+) plus (?<b>[\d.]+)$ => calculate ${a}+${b}
+R ^(?:what'?s |what is )?(?<a>[\d.]+) minus (?<b>[\d.]+)$ => calculate ${a}-${b}
+R ^(?:what'?s |what is )?(?<a>[\d.]+) (?:times|multiplied by) (?<b>[\d.]+)$ => calculate ${a}*${b}
+R ^(?:what'?s |what is )?(?<a>[\d.]+) divided by (?<b>[\d.]+)$ => calculate ${a}/${b}
+
+# ---- apps (last, so the lines above win) ----
+r ^(?:take a|snap a) (?:photo|picture|pic|selfie)$ => open camera
+R ^(?:fire up|bring up|go into|load|fungua) (?<what>.+)$ => open ${what}
+r ^(?:take me to|go to|i want to use|let me see) (?:the |my )?(?<what>[a-z]+)(?: app)?$ => open ${what}

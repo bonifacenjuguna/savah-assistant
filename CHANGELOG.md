@@ -1,6 +1,19 @@
 # Changelog
 
-## 0.0.21-beta.2 (built, waiting for check)
+## 0.0.22-beta.1 (built, waiting for check)
+
+### App
+- Step 6.1b, batch 1: Savah understands everyday wording offline ("it's too dark", "don't let me forget to call mum tomorrow at 5", some Swahili).
+- Teach phrases by voice or typing: "when i say movie time i mean volume 80", with one * for any words. In backups.
+- After a miss, say "remember that" (or tap Remember on Home) and the earlier sentence means the same next time.
+- Follow-ups: "make it 10", "louder", "off", "eggs too", "again".
+- "Did you mean" for near misses; a day in a task becomes its due date; saved words get capitals and apostrophes.
+- Tools: teach_phrase, forget_phrase, list_phrases, fix_grammar.
+
+### Docs and tests
+- New UnderstandingTest, understand.rules with vectors.tsv, tools/understand-checks, smoke taps S100 to S107.
+
+## 0.0.21-beta.2 (quality gates passed)
 
 ### App
 - Voice Control Center (Home > Talk to Savah): a talk button that moves with your voice, the conversation, Do it and Cancel, typing.
@@ -29,7 +42,7 @@
 ### Docs and tests
 - New TalkTest, VoiceAgentTest, TalkToolsTest and tools/voice-checks. Smoke taps S83 to S90.
 
-## 0.0.20-beta.2 (built, waiting for check)
+## 0.0.20-beta.2 (quality gates passed)
 
 ### Fixes
 - Editing heard words on Home now teaches Savah; before, the edit was not compared.
@@ -38,7 +51,7 @@
 ### Docs and tests
 - One new LearningTest. 0.0.20-beta.1 marked as passed.
 
-## 0.0.20-beta.1 (built, waiting for check)
+## 0.0.20-beta.1 (quality gates passed)
 
 ### App
 - Savah learns from what you send: finishes your sentences, suggests what you usually say now, applies an edit after seeing it twice.
@@ -50,7 +63,7 @@
 ### Docs and tests
 - New LearningTest. 0.0.19-beta.1 passed the quality gates.
 
-## 0.0.19-beta.1 (built, waiting for check)
+## 0.0.19-beta.1 (quality gates passed)
 
 ### App
 - Step 5.2b: a correction layer that works with any speech model.
@@ -115,7 +128,7 @@
 - Toolbox text boxes take several lines and up to 2000 characters.
 - find_replace can remove text (empty replacement).
 
-## 0.0.16-beta.3 (built, waiting for check)
+## 0.0.16-beta.3 (quality gates passed)
 
 ### App
 - 21 offline quick tools, with Toolbox cards.

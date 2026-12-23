@@ -1,0 +1,64 @@
+# said => command Savah turns it into => first tool
+it's too dark => torch on => flashlight
+It is dark in here. => torch on => flashlight
+i can't see anything => torch on => flashlight
+give me some light => torch on => flashlight
+open the torch => torch on => flashlight
+hey savah, can you switch the light on please => torch on => flashlight
+kill the light => torch off => flashlight
+washa tochi => torch on => flashlight
+zima taa => torch off => flashlight
+louder => volume 80 => set_volume
+i cannot hear => volume 80 => set_volume
+it's too loud => volume 25 => set_volume
+punguza sauti => volume 25 => set_volume
+max volume => volume 100 => set_volume
+mute my phone => volume 0 => set_volume
+how much battery do i have left => battery => battery_status
+is my phone dying => battery => battery_status
+moto iko ngapi => battery => battery_status
+how much space is left => storage => storage_status
+am i online => network => network_status
+is the wifi working => network => network_status
+do you know the time => time => get_time
+saa ngapi => time => get_time
+what should i do now => what next => suggest_next_task
+what's on my plate => my tasks => list_tasks
+show me my to-do list => my tasks => list_tasks
+what did i forget => overdue => overdue_tasks
+how does my week look => my week => week_agenda
+what do i have today => brief me => daily_briefing
+don't let me forget to call mum tomorrow at 5pm => remind me @tomorrow at 5pm@ to call mum => set_reminder
+remind me to pay rent tomorrow => remind me @tomorrow at 9:00@ to pay rent => set_reminder
+ping me in half an hour about the food => remind me @in 30 minutes@ to the food => set_reminder
+remind me tomorrow morning to take the bins out => remind me @tomorrow at 8:00@ to take the bins out => set_reminder
+this evening remind me to water the plants => remind me @today at 18:00@ to water the plants => set_reminder
+i need to submit the form on friday => remind me @friday at 9:00@ to submit the form => set_reminder
+nikumbushe kununua maziwa kesho => remind me @tomorrow at 9:00@ to kununua maziwa => set_reminder
+remind me to turn on the heater at 6 in the evening => remind me @at 6 pm@ to turn on the heater => set_reminder
+help me remember to book the bus in a couple of hours => remind me @in 2 hours@ to book the bus => set_reminder
+i need to be up by 6 am => wake me at 6 am => set_alarm
+wake me tomorrow at 7 => wake me at 7 => set_alarm
+lights on => torch on => flashlight
+give me 10 minutes => timer 10 minutes => set_timer
+set a 5 minute timer => timer 5 minute => set_timer
+count down two minutes => timer 2 minutes => set_timer
+put buy milk on my to do list => add task buy milk => create_task
+make a task to fix the gate => add task fix the gate => create_task
+jot down the wifi code is 4412 => add note the wifi code is 4412 => create_note
+remember that john owes me lunch => add note john owes me lunch => create_note
+i need to buy bread => add task buy bread => create_task
+take me to the airport => navigate to the airport => open_map
+where is the nearest petrol station => navigate to nearest petrol station => open_map
+give 0700 000 000 a ring => call 0700 000 000 => dial_number
+look up bus fares => google bus fares => web_search
+what's the weather in nairobi => google weather in nairobi => web_search
+who is wangari maathai => google wangari maathai => web_search
+what is 15 percent of 2000 => calculate 2000*15/100 => calculate
+half of 90 => calculate 90/2 => calculate
+what is 12 times 8 => calculate 12*8 => calculate
+take a selfie => open camera => open_app
+fungua chrome => open chrome => open_app
+bring up spotify => open spotify => open_app
+blorp the zib => blorp the zib => -
+open chrome => open chrome => -

@@ -15,6 +15,10 @@ class RuleBrain : Brain {
     private fun ask(q: String) = Plan(emptyList(), q)
 
     private val rules = listOf(
+        // Written by the meaning rules: the time sits between two @ so words in the task cannot be mistaken for it.
+        Rule("""remind me @([^@]+)@ to (.+)""") { g, now ->
+            WhenParser.parse(g[1], now)?.let { one("set_reminder", "title" to g[2], "at" to it) } ?: ask("When exactly should I remind you to ${g[2]}?")
+        },
         Rule("""(?:show |check |my )?notifications""") { _, _ -> one("notification_center") },
         Rule("""(?:clear|sweep|clean)(?: up)?(?: my| the)? notifications""") { _, _ -> one("clear_notifications") },
         Rule("""(?:brief me|good morning|what(?:'?s| is) my day(?: like)?)""") { _, _ -> one("daily_briefing") },

@@ -1,6 +1,6 @@
 # Handoff: read this first in a new chat
 
-> ## 🟢 0.0.21-beta.2 (5.3 + 5.4, batch 2: Voice Control Center) built, waiting for check (S91 to S99). 0.0.21-beta.1 ✅ gates passed. ➡️ Next: confirm, then Step 6.2.
+> ## ✅ All confirmed by the owner (2026-12-23): 0.0.21-beta.2 (5.3 + 5.4 and the Voice Control Center), quality gates and phone taps up to S99. ➡️ Next: Step 6.2.
 
 
 This file is the memory of the project. A new chat does not remember earlier chats, so everything it needs is here, in `ROADMAP.md`,
@@ -13,6 +13,8 @@ This file is the memory of the project. A new chat does not remember earlier cha
 - Built one roadmap step at a time (`ROADMAP.md`). Every step must end with something visible and a check that catches errors early.
 
 ## Where we are
+- **0.0.22-beta.1: Step 6.1b batch 1 (owner asked for it before 6.2), built, waiting for check (S100 to S107). No Kotlin compiler in the chat: nothing Kotlin was compiled or run; only `tools/understand-checks` ran (63 sentences).** Code: `understand/` (`Rewriter` + `resources/savah/understand.rules`, `PhraseBook`, `FollowUps`, `Guess`, `Grammar`), `tools/Understand.kt`. New wording = a rule line plus a line in `test/resources/understand/vectors.tsv`. Not built (batch 2): Phrases page, global search and Activity for phrases, shopping lists, calendar dates like "5 January", questions about your own data. QuickCommandTool and brain_plan do not use the meaning rules yet. **Next: batch 2, then 6.2.** This replaces older "Next" notes below.
+- **➡️ NEXT: Step 6.2 (model benchmark), after the owner says go.** **2026-12-23: the owner confirmed everything built up to 0.0.21-beta.2 passed: quality gates and phone checks, including every earlier tap listed as still to do (N1 to N10, S41 to S99).** This replaces any older "waiting", 🔲 or "still to do" note about them. Open: detekt and ktlint (not added yet); accuracy and OCR scores were not written down.
 - **➡️ NEXT: confirm 0.0.21-beta.2 (S91 to S99), then Step 6.2.** This replaces older "Next" notes below.
 - **0.0.21-beta.2: 5.3 + 5.4 batch 2 built, waiting for check.** 0.0.21-beta.1 ✅ gates passed (owner); S83 to S90 not reported one by one. Code: `ui/VoiceControlScreen.kt`, `ui/VoiceSession.kt` (conversation lives here, memory only), `speech/VoiceModes.kt`, `VoiceGuide.kt`, `VoiceHealth.kt`, `TalkTile`, `res/xml/shortcuts.xml`, `Reminders.speak`. The screen and all Android code were **not** compiled here. Rules: the tile and shortcut reach the microphone only through the non-exported `TileActionActivity`; leaving the page closes the microphone; tools cannot change the trust level. A new example in `VoiceGuide` must be understood (unit test). Gaps: no wake word, listening only while Savah is on screen, no widget.
 - **➡️ NEXT: 5.3 + 5.4 batch 2, only after the owner says go.** This replaces older "Next" notes below.

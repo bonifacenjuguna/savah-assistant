@@ -22,6 +22,8 @@ interface VoiceIo {
     fun settings(): TalkSettings
     fun brain(): Brain
     suspend fun routines(): Map<String, String>
+    /** Phrases the person taught. */
+    suspend fun taught(): List<savah.assistant.understand.PhraseBook.Entry> = emptyList()
     suspend fun run(call: ToolCall, approver: Approver): RunReport
     fun risk(tool: String): RiskLevel?
     fun count(edit: (TalkNumbers) -> TalkNumbers) {}
@@ -76,6 +78,14 @@ class VoiceAgent(private val io: VoiceIo, private val onState: (VoiceState) -> U
     private var silent = false
     /** The microphone sentence being worked on, or null when it was typed. */
     private var spoken: String? = null
+    /** The last actions that worked, so "make it 10" or "again" has something to point at. */
+    private var last: List<ToolCall> = emptyList()
+    private var lastAt = 0L
+    /** A sentence that was not understood, then the pair offered for learning. */
+    private var missed: String? = null
+    private var missedAt = 0L
+    private var offer: Pair<String, String>? = null
+    private var meaning = ""
 
     /** A question or a waiting action goes stale: a "yes" much later must not run something forgotten. */
     private fun expire() {
@@ -196,7 +206,13 @@ class VoiceAgent(private val io: VoiceIo, private val onState: (VoiceState) -> U
             null -> {}
         }
 
-        val read = Understand.read(text, io.brain(), io.routines(), asked, io.now())
+        if (Regex("remember (?:that|this)", RegexOption.IGNORE_CASE).matches(text.trimEnd('.', '!'))) offer?.let { (said, meant) ->
+            offer = null
+            return execute(listOf(ToolCall("teach_phrase", mapOf("phrase" to said, "means" to meant))), Approver.DenyAll)
+        }
+        val recent = if ((io.nanoTime() - lastAt) / 1_000_000 > FOLLOW_MS) emptyList() else last
+        val read = Understand.read(text, io.brain(), io.routines(), asked, io.now(), Understand.Context(io.taught(), recent))
+        if (read.unknown && waiting.isEmpty()) { missed = text; missedAt = io.nanoTime() } else if (read.calls.isNotEmpty()) meaning = text
         val routeMs = (io.nanoTime() - start) / 1_000_000
         io.count { it.copy(turns = it.turns + 1, routeMs = it.routeMs + routeMs, routed = it.routed + 1) }
         update { it.copy(routeMs = routeMs) }
@@ -276,7 +292,19 @@ class VoiceAgent(private val io: VoiceIo, private val onState: (VoiceState) -> U
                 break
             }
         }
-        if (replies.size == calls.size && failed == 0) spoken?.let { io.learned(it) }
+        if (replies.size == calls.size && failed == 0) {
+            spoken?.let { io.learned(it) }
+            if (calls.none { it.tool.endsWith("_phrase") || it.tool == "list_phrases" }) {
+                last = calls
+                lastAt = io.nanoTime()
+                val before = missed?.takeIf { (io.nanoTime() - missedAt) / 1_000_000 <= STALE_MS }
+                if (before != null && meaning.isNotEmpty() && before != meaning) {
+                    offer = before to meaning
+                    replies += "If that is what you meant before, say: remember that."
+                }
+                missed = null
+            }
+        }
         tell(replies.filter { it.isNotBlank() }.joinToString(" "))
         // Android gives a background app silence, so there is nothing to listen with once another app is in front.
         return if (leaves || calls.any { it.tool == "stop_speaking" }) Next.END else Next.MORE
@@ -299,13 +327,15 @@ class VoiceAgent(private val io: VoiceIo, private val onState: (VoiceState) -> U
         update { it.copy(pending = emptyList(), phase = VoicePhase.IDLE) }
     }
 
-    fun clear() { asked = ""; lastSaid = ""; doubted = 0; update { VoiceState() } }
+    fun clear() { asked = ""; lastSaid = ""; doubted = 0; last = emptyList(); missed = null; offer = null; update { VoiceState() } }
 
     companion object {
         const val MAX_TURNS = 8
         const val MAX_DOUBTS = 2
         const val MAX_LINES = 60
         const val STALE_MS = 120_000L
+        /** How long "make it 10" can point back. */
+        const val FOLLOW_MS = 300_000L
         /** Below this the words are read back before anything changes. */
         const val SURE = 60
 

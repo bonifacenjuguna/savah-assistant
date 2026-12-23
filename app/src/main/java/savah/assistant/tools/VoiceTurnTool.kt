@@ -57,6 +57,8 @@ class ToolVoiceIo(
         }.getOrDefault(emptyMap())
     }
 
+    override suspend fun taught() = withContext(Dispatchers.IO) { runCatching { words?.phrases?.entries() }.getOrNull().orEmpty() }
+
     override suspend fun run(call: ToolCall, approver: Approver): RunReport = ToolRunner.run(registry, call, approver, recorder = recorder())
 
     override fun risk(tool: String): RiskLevel? = registry.get(tool)?.spec?.risk

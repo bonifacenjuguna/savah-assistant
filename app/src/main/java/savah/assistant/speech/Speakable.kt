@@ -118,6 +118,8 @@ object Speakable {
         "open_map" -> "show ${arg(args, "place")} on the map"
         "web_search" -> "search the web for ${arg(args, "query")}"
         "clear_notifications" -> "clear your unimportant notifications"
+        "teach_phrase" -> "learn that " + args["phrase"] + " means " + args["means"]
+        "forget_phrase" -> "forget the phrase " + args["phrase"]
         else -> tool.replace('_', ' ') + args.values.filterNotNull().joinToString(" ", prefix = " ") { it.toString().take(60) }.trimEnd()
     }
 

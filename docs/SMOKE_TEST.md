@@ -1,5 +1,7 @@
 # Smoke test: 3 minutes on the phone after every build
 
+> ✅ 2026-12-23: the owner confirmed every tap below up to S99 passed (0.0.21-beta.2). Run them again after changes that touch them.
+
 Tests find logic mistakes. This list finds the things that only look or feel wrong. Do it after `gradlew :app:assembleDebug` and `adb install -r`.
 `.\scripts\quality.ps1 -Device` builds, installs and prints this list for you.
 
@@ -184,10 +186,10 @@ Use Developer > Tools > Check a call with `{"tool": "shizuku_command", "args": {
 - S60 ✅: Home > Tools > Run all scenarios: Settings opens, then Savah shows a table with 10 PASS or FAIL rows. The theme ends as it started.
 - S61: Home > Toolbox: tap "What should I do next?", then Split a bill with 100, 4, 10 (each pays 27.50) and tap Copy.
 
-- [ ] Tools > brain_plan, text "opne chrome and then timer ten minutes": two numbered steps, nothing runs.
-- [ ] Tools > quick_command, "torch on and then battery": torch lights, battery shown.
-- [ ] Home bell: badge count matches the shade; try Snooze, Make task, Sweep.
-- [ ] Home box: "remind me to call mom", then reply "at 5pm": one reminder is offered.
+- [x] Tools > brain_plan, text "opne chrome and then timer ten minutes": two numbered steps, nothing runs.
+- [x] Tools > quick_command, "torch on and then battery": torch lights, battery shown.
+- [x] Home bell: badge count matches the shade; try Snooze, Make task, Sweep.
+- [x] Home box: "remind me to call mom", then reply "at 5pm": one reminder is offered.
 
 ## Step 5.2 Voice (Menu > Plan > Voice)
 First, once: in the phone browser open alphacephei.com/vosk/models and download `vosk-model-small-en-us-0.15.zip`. Do not unzip it.
@@ -238,3 +240,13 @@ First, once: in the phone browser open alphacephei.com/vosk/models and download 
 - S97: Settings > Speak reminders on. Type "remind me in 2 minutes to stretch", tap Do it, wait: you hear it. On silent you do not.
 - S98: Status tab > add the Talk tile. Pull the shade and tap it: Savah opens and listens.
 - S99: Hold the Savah icon > Talk: same. While listening, press Back: the recording stops.
+
+## 0.0.22-beta.1 (Home box, type then Go; or Talk to Savah)
+- S100: "it is too dark": torch on (tap Do it on Home).
+- S101: "don't let me forget to call mum tomorrow at 5pm": reminder "Call mum", tomorrow 17:00.
+- S102: "when i say movie time i mean volume 80", Do it. Then "movie time": volume 80.
+- S103: In Talk: "set a timer for 5 minutes", then "make it 10": asks or starts a 10 minute timer.
+- S104: "washa tochi", then "zima tochi".
+- S105: "blorp", then "torch off", then tap Remember (Home). Then "blorp" offers torch off. Then "forget the phrase blorp".
+- S106: "torch onn": previews torch on.
+- S107: Tools: {"tool":"fix_grammar","args":{"text":"i dont have a apple on monday"}} gives "I don't have an apple on Monday".

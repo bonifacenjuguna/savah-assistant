@@ -25,6 +25,10 @@ fun HomeAssistant(go: (Dest) -> Unit) {
     var changes by remember { mutableStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     var asked by remember { mutableStateOf("") }
+    var taught by remember { mutableStateOf(emptyList<savah.assistant.understand.PhraseBook.Entry>()) }
+    var done by remember { mutableStateOf(emptyList<ToolCall>()) }
+    var missed by remember { mutableStateOf("") }
+    var offer by remember { mutableStateOf<ToolCall?>(null) }
     var live by remember { mutableStateOf(emptyList<ToolCall>()) }
 
     suspend fun call(c: ToolCall, record: Boolean = true): String = withContext(Dispatchers.Default) {
@@ -34,6 +38,7 @@ fun HomeAssistant(go: (Dest) -> Unit) {
 
     LaunchedEffect(changes) {
         today = call(ToolCall("daily_briefing", emptyMap()), record = false)
+        taught = withContext(Dispatchers.IO) { runCatching { savah.assistant.speech.AndroidWords.get(ctx).phrases.entries() }.getOrDefault(emptyList()) }
         routines = withContext(Dispatchers.IO) {
             runCatching {
                 AndroidDataAccess(ctx.applicationContext).notes.list().filter { it.title.startsWith(ActionCommands.PREFIX) }.sortedBy { it.id }
@@ -58,6 +63,7 @@ fun HomeAssistant(go: (Dest) -> Unit) {
             try {
                 answer = calls.map { call(it) }.joinToString("\n")
                 if (calls.all { it.tool in LIVE_TOOLS }) live = calls
+                if (calls.none { it.tool.endsWith("_phrase") }) done = calls
                 changes++
             } finally {
                 busy = false
@@ -69,11 +75,17 @@ fun HomeAssistant(go: (Dest) -> Unit) {
         if (input.isBlank()) return
         pending = emptyList()
         live = emptyList()
-        val read = Understand.read(input, savah.assistant.brain.Brains.active(), routines, asked)
+        offer = null
+        val read = Understand.read(input, savah.assistant.brain.Brains.active(), routines, asked, context = Understand.Context(taught, done))
         asked = read.asked
+        if (read.unknown) missed = input
+        else if (read.calls.isNotEmpty() && read.calls.none { it.tool.endsWith("_phrase") }) {
+            if (missed.isNotEmpty() && missed != input) offer = ToolCall("teach_phrase", mapOf("phrase" to missed, "means" to input))
+            missed = ""
+        }
         read.question?.let { answer = it; return }
         val calls = read.calls
-        if (!read.command && calls.all { c -> registry.get(c.tool)?.spec?.risk == RiskLevel.LOW }) execute(calls) else preview(calls)
+        if (!read.command && !read.repaired && calls.all { c -> registry.get(c.tool)?.spec?.risk == RiskLevel.LOW }) execute(calls) else preview(calls)
     }
 
     // Speaking only fills the box. Nothing runs until Go is tapped and, for changes, Do it.
@@ -129,6 +141,7 @@ fun HomeAssistant(go: (Dest) -> Unit) {
             }
             if (pending.isNotEmpty()) PrimaryButton("Do it", Modifier.fillMaxWidth().padding(top = 8.dp)) { execute(pending) }
             if (answer.isNotEmpty()) Text(answer, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)
+            offer?.let { c -> TextButton(onClick = { offer = null; execute(listOf(c)) }) { Text("Remember: \"${c.args["phrase"]}\" means this") } }
             listOf("what next", "overdue", "my week", "battery").forEach { s -> TextButton(onClick = { submit(s) }) { Text(s.replaceFirstChar { it.uppercase() }) } }
             routines.forEach { (name, body) ->
                 TextButton(onClick = { ActionCommands.steps(body)?.let { preview(it) } }) { Text("Routine: $name") }

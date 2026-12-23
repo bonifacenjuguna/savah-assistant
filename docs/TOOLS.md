@@ -20,6 +20,10 @@ Keep this table in step with `BuiltInTools.kt`: `tools/tool-checks` fails when a
 | Tool | Risk | What it does |
 |---|---|---|
 | `echo` | low | Repeats a text (1 to 5 times, optionally in capitals). Changes nothing. A weak tree, or `use_ocr: true`, adds the words read by OCR (Android 11+, 500 characters). |
+| `teach_phrase` | medium | Teaches a phrase and what it means. Try `{"tool":"teach_phrase","args":{"phrase":"movie time","means":"volume 80"}}`. |
+| `forget_phrase` | medium | Forgets a taught phrase. |
+| `list_phrases` | low | Lists taught phrases. |
+| `fix_grammar` | low | Fixes capitals, apostrophes, doubled words and a/an. |
 | `predict_text` | low | Finishes a sentence from what you usually say. |
 | `learning_stats` | low | What has been learned. |
 | `learning_forget` | medium | Forgets one sentence or correction. |
